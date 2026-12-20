@@ -158,6 +158,6 @@
 
 - 仓库：https://github.com/junzhifou0720/xbgd-helper （公开）
 - `update_config.json` 的 `repo` = `junzhifou0720/xbgd-helper`；当前版本 `0.17.0`（`version.py`）
-- 发版：改 `version.py` 的 `VERSION` → `python make_release.py --notes "更新说明"` 生成 `dist/version.json` + `dist/星布谷地小助手_v<版本>.zip` → 把 `dist/version.json` 复制到仓库根目录一并提交 → `git tag v<版本> && git push --tags` → `gh release create v<版本> dist/version.json dist/星布谷地小助手_v<版本>.zip --title "v<版本>" --notes "…"`
+- 发版：改 `version.py` 的 `VERSION` → `python make_release.py --notes "更新说明"` 生成 `dist/version.json` + `dist/星布谷地小助手_v<版本>.zip` → 把 `dist/version.json` 复制到仓库根目录一并提交 → `git tag v<版本> && git push --tags` → 把 zip 复制成英文名 `xbgd-helper_v<版本>.zip`（GitHub 附件名只保留 ASCII，中文会被吞）→ `gh release create v<版本> dist/version.json xbgd-helper_v<版本>.zip --title "v<版本>" --notes "…"`
 - 客户端检查：`releases/latest/download/version.json` → `raw.githubusercontent.com/<repo>/main/version.json` → jsDelivr；文件：raw tag → jsDelivr
 - 个人文件（state.json / settings.json / screenshots / _backup / dist / 日志）已在 `.gitignore` 里，绝不进仓库、不进包
