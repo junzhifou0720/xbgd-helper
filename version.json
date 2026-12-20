@@ -1,18 +1,18 @@
 {
- "version": "0.17.0",
- "tag": "v0.17.0",
- "date": "2026-12-20",
- "notes": "v0.17.0 首个公开版：新增设置页（在线更新、快捷键改键、作者说明）；含图鉴/菜肴扫描、存疑标记等全部功能。",
+ "version": "0.18.0",
+ "tag": "v0.18.0",
+ "date": "2026-12-21",
+ "notes": "v0.18.0：新增「友邻」页 — 10 位友邻的立绘、身份、生日、最爱礼物、喜好与反感标签、讨厌物品，支持搜索。",
  "files": [
   {
    "path": "app.py",
-   "sha256": "e915794e9929f9046a1c49ffdab76db81950da27754ac8f6cf10c426231bcc9d",
-   "size": 57994
+   "sha256": "9f75e3c94e765ae8c7d7fd58c9bd764e0f82905a4ea25a904d9b2742b5f0e68f",
+   "size": 59618
   },
   {
    "path": "ui.py",
-   "sha256": "5eb4e22efbfc2ec1e31362a219ee101f3d963c6e9efd79bb671ef4adce1415fe",
-   "size": 64957
+   "sha256": "f130a06f51c4cc45448f792e1c69269906cd9800b54b8889599eb53a92a34328",
+   "size": 74765
   },
   {
    "path": "store.py",
@@ -28,6 +28,11 @@
    "path": "flowers.py",
    "sha256": "7e36374d0af4f88cd5d038bd98877e184092596276031f38402fefe6099ae4d3",
    "size": 2750
+  },
+  {
+   "path": "neighbors.py",
+   "sha256": "8b51ad4e84bf45b6bbbb314b2f7e8e03faa72fb6bf54642ac820f5ed0d48012d",
+   "size": 1549
   },
   {
    "path": "scan.py",
@@ -46,7 +51,7 @@
   },
   {
    "path": "version.py",
-   "sha256": "0575b32e28e9c229d25ee7967f28cad101032abc51a5d8c8d88d8080e59e68ea",
+   "sha256": "e124e49d467f4e3ba9450c4f8f395e63059ad12bbb629218505510d7fe46e026",
    "size": 132
   },
   {
@@ -61,8 +66,8 @@
   },
   {
    "path": "README.md",
-   "sha256": "668719232b6bbd69d90da40f0c31adcaf49411940677dedcdd946638ef2cb895",
-   "size": 22620
+   "sha256": "74ae7a6ccdf8a384b08e02358a7dbeafc2992e93c8b962850fb482240796667a",
+   "size": 24260
   },
   {
    "path": "data/recipes.json",
@@ -78,6 +83,11 @@
    "path": "data/flowers.json",
    "sha256": "3bba105495f32e691e7d55754c747146907b0ce11232d5eb4ba9befdffcab6d5",
    "size": 39641
+  },
+  {
+   "path": "data/neighbors.json",
+   "sha256": "ad1ad86110bcc0f65dcde3dfdb1fcdaf4ec54f18a89ed3f653365c5ecb17b3a0",
+   "size": 17383
   },
   {
    "path": "data/app_icon_store.png",
@@ -2923,6 +2933,301 @@
    "path": "data/flower_icons/087-frostwhite-winter-adonis.png",
    "sha256": "f0a34c56e7e2f23e7c55bd2aba92814e963097b4b2e43281dc862733979a6cff",
    "size": 52587
+  },
+  {
+   "path": "data/neighbor_avatars/01-yunguo.png",
+   "sha256": "7dba8d1eec96cfa6a3f15ecf7e04bf7b6580fbefc3759260e0a00cce965279f9",
+   "size": 52987
+  },
+  {
+   "path": "data/neighbor_avatars/02-isaki.png",
+   "sha256": "e72b750b094327fc5e33db2d500fe178fba92d32668b86575d5b62e22a718ca4",
+   "size": 48198
+  },
+  {
+   "path": "data/neighbor_avatars/03-harpeno.png",
+   "sha256": "bb44c1f432dfc4749d2fc5df0acf86096d93dec3fd889af08bdb68af2e21d576",
+   "size": 51109
+  },
+  {
+   "path": "data/neighbor_avatars/04-dorjelang.png",
+   "sha256": "795e2ffefadf1d8c00c5c8705dd586973a34aa062348f1a6e713b0a3e4524b71",
+   "size": 53105
+  },
+  {
+   "path": "data/neighbor_avatars/05-rebella.png",
+   "sha256": "41d66cac22a268fb64cfe4b6a87887d907e6acaeb79c23dd79ec5bb9a75e6d38",
+   "size": 55728
+  },
+  {
+   "path": "data/neighbor_avatars/06-medowlyn.png",
+   "sha256": "836534f26d22e012d974a36dfd2af179541a4e64d7eee0a9919e1c82909bec46",
+   "size": 48126
+  },
+  {
+   "path": "data/neighbor_avatars/07-tika.png",
+   "sha256": "ddba2ebbd18568c84a6c021873af81d532cbbd9ee4178d087eb9b2c409158748",
+   "size": 53175
+  },
+  {
+   "path": "data/neighbor_avatars/08-msafiri.png",
+   "sha256": "6496b8dfd93c7316a68af7e26567d9422c784d7dc911d422fa55a1c82eb3505c",
+   "size": 53408
+  },
+  {
+   "path": "data/neighbor_avatars/09-manna.png",
+   "sha256": "38adac9e1d656133062a80ef157846d9e5827100e018e1448b629480a966fe88",
+   "size": 55275
+  },
+  {
+   "path": "data/neighbor_avatars/10-heyu.png",
+   "sha256": "50337c120b4d44944570b5d1d8fa6a3fc7f65e8caece24e713fed11f5f0f6766",
+   "size": 43654
+  },
+  {
+   "path": "data/neighbor_standees/01-yunguo.png",
+   "sha256": "b15573fed3500d8451afd52520dc14651b275128320d2aea1844035946e0d21f",
+   "size": 474399
+  },
+  {
+   "path": "data/neighbor_standees/02-isaki.png",
+   "sha256": "752d21a6c7eda335ec78a036b4f035192da056947b3511a1c3c7406b04345707",
+   "size": 380387
+  },
+  {
+   "path": "data/neighbor_standees/03-harpeno.png",
+   "sha256": "315e215f3abe8ca498fa5a83f442e6eede45a57169d4e1f514be8957f68899c2",
+   "size": 348203
+  },
+  {
+   "path": "data/neighbor_standees/04-dorjelang.png",
+   "sha256": "967f9b12271696e47fb00b23361e0c4ade85efd94cde6d8aa31f1cd0d74ff500",
+   "size": 456322
+  },
+  {
+   "path": "data/neighbor_standees/05-rebella.png",
+   "sha256": "fed9cb8c1da3f6088b62f228bb8e4f6218fd69d35bbf401e5a0e1cb725c39b43",
+   "size": 360372
+  },
+  {
+   "path": "data/neighbor_standees/06-medowlyn.png",
+   "sha256": "52c2d550a6df3d8d1144ecdecc795cc11498cc6c44b111666c0755372ac0e8ee",
+   "size": 428663
+  },
+  {
+   "path": "data/neighbor_standees/07-tika.png",
+   "sha256": "c3e31cbb0e3a1e70c4196d6252fcdc83130c466f0a3a765522d19a54455f5bb6",
+   "size": 344391
+  },
+  {
+   "path": "data/neighbor_standees/08-msafiri.png",
+   "sha256": "e8a954940f1c573886b267acdee046c238aa11aa22bb731f03ff190582902479",
+   "size": 424664
+  },
+  {
+   "path": "data/neighbor_standees/09-manna.png",
+   "sha256": "8f19569249fc9b303dcf7dbfa6edeef32a4479e7afcbdfcd0a1944d328282e74",
+   "size": 388282
+  },
+  {
+   "path": "data/neighbor_standees/10-heyu.png",
+   "sha256": "a52d9708cb32c8393e009b7db950cf6f13ebbf984472663551c5732082776485",
+   "size": 367301
+  },
+  {
+   "path": "data/neighbor_items/apple.png",
+   "sha256": "e1a8aa8cf585a672c782334b986040d614f2ea178843550a671c065d32d224b6",
+   "size": 22991
+  },
+  {
+   "path": "data/neighbor_items/avocado.png",
+   "sha256": "7175e55943100587b80a815872ce470e76de4f02b09be35f5b2c904b82723d6e",
+   "size": 17151
+  },
+  {
+   "path": "data/neighbor_items/avocuddle-experimental-planter-box.png",
+   "sha256": "f3325a22e56c9f244529ac46f45eb3decc5070c643c84da7f1160b28bf6cf74e",
+   "size": 33731
+  },
+  {
+   "path": "data/neighbor_items/bamboo-apple-slushie.png",
+   "sha256": "f0a4ca81d92a1b3d5fc9eee189bc0317fbb858e330aa9bb25dfedbbb28e93d8c",
+   "size": 26443
+  },
+  {
+   "path": "data/neighbor_items/bamboo-log.png",
+   "sha256": "e4e6f18623e1fbbd8be5ece1b297c3530d139413911915c876cfc0999d112b0a",
+   "size": 15606
+  },
+  {
+   "path": "data/neighbor_items/bbq-meatshrooms.png",
+   "sha256": "df2a356bfb21114d9c9031de3b094d5a9174af7c4e3ac75f3864eb9b6484db5e",
+   "size": 30099
+  },
+  {
+   "path": "data/neighbor_items/carapulcra-stew.png",
+   "sha256": "90a04c023eb8fe0cf915ef53395b7b2b568f9291d3ed348ad47d8e07b904a210",
+   "size": 28184
+  },
+  {
+   "path": "data/neighbor_items/caterpillar-fungus-herbal-remedy.png",
+   "sha256": "5cdf3df0bb668f4b4d974a54b30646ce45c6565b0ff2a43531aa33f5a10b160a",
+   "size": 27801
+  },
+  {
+   "path": "data/neighbor_items/chic-black-cat-eye-sunglasses.png",
+   "sha256": "dd1d432392fc984f9df0731325b3767e9841e2168d9909ab8eaae988947da21d",
+   "size": 12978
+  },
+  {
+   "path": "data/neighbor_items/cloudherder-s-hatmaking-chest.png",
+   "sha256": "8bba64edf93618fe7ae0a0372d0c038e7b2ab117c3c5be8c99da95795a8800bb",
+   "size": 27135
+  },
+  {
+   "path": "data/neighbor_items/cloudlet-cookies.png",
+   "sha256": "77a857207cd2aae7651c09e03914d204ae22b5b7995c977ad4375d410b6505cc",
+   "size": 26443
+  },
+  {
+   "path": "data/neighbor_items/crane-of-longevity-calligraphy-set.png",
+   "sha256": "f601ba08fe7c7c22926baaa6eb594394a5521adfe88745fd98006460cf29a4e7",
+   "size": 21823
+  },
+  {
+   "path": "data/neighbor_items/cream-recycling-bin.png",
+   "sha256": "3380f4a122cd068d9d1f347204ab8b90bf6a081ac9ac2ad8302fde6a33953914",
+   "size": 25173
+  },
+  {
+   "path": "data/neighbor_items/di-san-xian.png",
+   "sha256": "080ac791d79266ed7fbeb211fbc648b5dfd6574fd8cd77ac9cd6701850571c9f",
+   "size": 32841
+  },
+  {
+   "path": "data/neighbor_items/ev-charging-station.png",
+   "sha256": "b6938fabd073c363513ec2f97695f6ec396d1eb4ee91ed2b121cd59f60b2112e",
+   "size": 19421
+  },
+  {
+   "path": "data/neighbor_items/field-and-orchard-salad.png",
+   "sha256": "f2c7cad0f44fa4a19ceb479c87669c8ca0c316ae681d03b6f02b3701165a60c5",
+   "size": 34117
+  },
+  {
+   "path": "data/neighbor_items/fluffy-clouds-plushie.png",
+   "sha256": "37c4e7a1df233fb8c9f3a3ea29b3821db8dcab2f2d334b0a173e0dc94efe5403",
+   "size": 25515
+  },
+  {
+   "path": "data/neighbor_items/fruit-fiesta-donut.png",
+   "sha256": "e75506da6d5675e45f16142aca93542e57109ae56d3bf54588f57afffbc437aa",
+   "size": 32276
+  },
+  {
+   "path": "data/neighbor_items/golden-daikabutomaru-statue.png",
+   "sha256": "2db151df29311fb15c848b8976e86bd9b43e6b2d63009a4e351919b955e61fd2",
+   "size": 25810
+  },
+  {
+   "path": "data/neighbor_items/golden-savanna-tumbleweed.png",
+   "sha256": "21b59e6a8b6af0f0b2e44fc4ee396b1e0675e5b1ba1421b241b214e701dd59c8",
+   "size": 30103
+  },
+  {
+   "path": "data/neighbor_items/goldflux-ore.png",
+   "sha256": "744d51d89bfdb0726f3cb6af8b47e2b8692c2e05f63f17c6d7cceb85219e4b90",
+   "size": 24711
+  },
+  {
+   "path": "data/neighbor_items/grainharvester-s-haystacks.png",
+   "sha256": "fc4d20c87c29cf91c0613e7d0ebe411a29a49b0af443f19f63a5c3a90beb738b",
+   "size": 27251
+  },
+  {
+   "path": "data/neighbor_items/granny-s-veggie-fried-rice.png",
+   "sha256": "8be1e982d90e68666bc2f962580f8b26c2a0aebf741d12c34f4b780914636075",
+   "size": 28384
+  },
+  {
+   "path": "data/neighbor_items/handmade-tabby-cat-plushie.png",
+   "sha256": "9c654da67682a0efa02f6ce26df92c87368697ad00e25a88e8194517235adf86",
+   "size": 33426
+  },
+  {
+   "path": "data/neighbor_items/harborlight-charging-bookcase.png",
+   "sha256": "9bbdaed449f208eca15a4af4482f76196fe976b1dc150db5ee77742494654000",
+   "size": 23145
+  },
+  {
+   "path": "data/neighbor_items/harborlight-signal-mood-light.png",
+   "sha256": "57f6da3c022097e3ca67537b2a4b2e362259dd069c4f4779ce3204be2ed2123a",
+   "size": 16178
+  },
+  {
+   "path": "data/neighbor_items/kabuto-beetle.png",
+   "sha256": "c88895d33887f50c39eb1dff4f6f84c7610f4ebe139316f4f1fb082fa53c62da",
+   "size": 21509
+  },
+  {
+   "path": "data/neighbor_items/kabuto-rice-bun.png",
+   "sha256": "fd8c11380371f4da68afb175b8b0e2a311460239b5ef3f4048b62ad7da8547fe",
+   "size": 31082
+  },
+  {
+   "path": "data/neighbor_items/laptop.png",
+   "sha256": "7d952fe8ded166f792442e5d528729bd689849081d7cd49dbf2f6c11745fcf33",
+   "size": 26891
+  },
+  {
+   "path": "data/neighbor_items/leisurely-pause-tea-stove.png",
+   "sha256": "7bcb68bd7a5713479c328b3d19aa830eebdf2de1275007399a53a7e50e159d7b",
+   "size": 20971
+  },
+  {
+   "path": "data/neighbor_items/peach-grove-master-plum-blossom-poles.png",
+   "sha256": "c86fbe079381dc126218f489b95166ca5471ce3d0ae79bc21a0564f60bf6522f",
+   "size": 27209
+  },
+  {
+   "path": "data/neighbor_items/peach-grove-master-wooden-dummy.png",
+   "sha256": "192d2bd414291fc455fc7ec8f9dbf853b66e2c7253dc9f075bde3fac60e5df6f",
+   "size": 20674
+  },
+  {
+   "path": "data/neighbor_items/professional-projector.png",
+   "sha256": "81d98c1cb57b6cdfc988ccd923d987349d1817e93beebae8d68ff9ae0b02f6dd",
+   "size": 21067
+  },
+  {
+   "path": "data/neighbor_items/rustic-dog-house.png",
+   "sha256": "2b4df91401fa0c10571f977411725fd1a1e5c8a25139f65fa11270f287599c93",
+   "size": 32089
+  },
+  {
+   "path": "data/neighbor_items/sleepymoon-nightgown.png",
+   "sha256": "efb52eafd28a06e55248d6d2139f052c69a59955fd554a7f7ddd03a48a7d8a87",
+   "size": 29458
+  },
+  {
+   "path": "data/neighbor_items/sunny-orange-sneakers.png",
+   "sha256": "3ab51041504f733235c5c2e9348560f5115d2eee295fce54f4258d2ccc8ade78",
+   "size": 25500
+  },
+  {
+   "path": "data/neighbor_items/welcoming-pine-seed.png",
+   "sha256": "6869fcca1502fd802567142364c7f9f30058ebc1932fcdf9b63cf53fe53a900f",
+   "size": 19965
+  },
+  {
+   "path": "data/neighbor_items/wildgrass.png",
+   "sha256": "717b9a2162f689ccad78bee4aef2224f62886aef83a0ccee2ba2673379ba9d72",
+   "size": 24568
+  },
+  {
+   "path": "data/neighbor_items/yellowbloom-potted-cactus.png",
+   "sha256": "d2628752aa6e2bbdd182f1278b3b771bfdfc4b72a5f0e78633a4dce4c34c4ce5",
+   "size": 24640
   }
  ]
 }

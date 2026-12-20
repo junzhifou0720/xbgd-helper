@@ -20,9 +20,10 @@ CARD = (16, 16, 396, 696)
 
 COLLAPSE_RECT = (316, 30, 346, 58)
 CLOSE_RECT = (350, 30, 378, 58)
-TAB_REC = (32, 80, 116, 110)
-TAB_CRE = (120, 80, 204, 110)
-TAB_FLW = (208, 80, 292, 110)
+TAB_REC = (32, 80, 98, 110)
+TAB_CRE = (102, 80, 168, 110)
+TAB_FLW = (172, 80, 238, 110)
+TAB_NBR = (242, 80, 308, 110)          # 第 4 个页签：友邻
 SEARCH_RECT = (32, 120, 380, 160)
 SEARCH_CLEAR_RECT = (350, 128, 376, 152)
 SEARCH_EDIT_RECT = (64, 125, 374, 155)   # 原生 EDIT 弹层覆盖的区域
@@ -38,7 +39,8 @@ SCAN_RECT = (92, 275, 148, 301)        # 图鉴页「扫描」按钮
 RSCAN_RECT = (92, 209, 148, 235)       # 菜谱页「扫描」按钮
 SCAN_HINT = "万象收藏对应图鉴内点击扫描自动记录"
 SCAN_HINT_X = 152
-TAB_SET = (296, 80, 380, 110)          # 第 4 个页签：设置
+TAB_SET = (312, 80, 378, 110)          # 第 5 个页签：设置
+NBR_BACK_RECT = (28, 118, 104, 146)    # 友邻详情页「返回」按钮
 SET_UPD_BTN = (48, 308, 148, 336)      # 设置页「检查更新 / 下载并更新 / 重启并安装」小按钮
 HK_EDIT_RECTS = {"corner": (336, 402, 376, 426), "toggle": (336, 440, 376, 464)}   # 设置页「改键」按钮
 ABOUT_ITEMS = [
@@ -182,13 +184,15 @@ def _sparkle_points(cx, cy, r):
 class Renderer:
     S = 2
 
-    def __init__(self, store, cs=None, fs=None):
+    def __init__(self, store, cs=None, fs=None, ns=None):
         self.store = store
         self.cs = cs
         self.fs = fs
+        self.ns = ns
         self._fonts = {}
         self._icons = {}
         self.last_list_rows = []   # [(rid, top, bottom)]
+        self.last_card_rows = []   # [(nid, x0, y0, x1, y1)] 友邻卡片
         self._shadow_exp = None
         self._dd_shadows = {}
         self._coll_cache = {}
@@ -260,6 +264,54 @@ class Renderer:
         if p and os.path.exists(p):
             im = Image.open(p).convert("RGBA")
             ic = im.resize((size * self.S, size * self.S), Image.Resampling.LANCZOS)
+        self._icons[key] = ic
+        return ic
+
+    # ---- 友邻图鉴素材 ----
+    def _n_avatar(self, nid, size):
+        key = ("nav", nid, size)
+        if key in self._icons:
+            return self._icons[key]
+        ic = None
+        try:
+            if self.ns is not None:
+                im = Image.open(self.ns.avatar_path(nid)).convert("RGBA")
+                ic = im.resize((int(round(size * self.S)), int(round(size * self.S))), Image.Resampling.LANCZOS)
+        except Exception:
+            ic = None
+        self._icons[key] = ic
+        return ic
+
+    def _n_standee(self, nid, w, h):
+        """立绘：等比缩进 w×h（逻辑像素）框，返回 (2x图, 宽px, 高px) 或 None。"""
+        key = ("nst", nid, w, h)
+        if key in self._icons:
+            return self._icons[key]
+        res = None
+        try:
+            if self.ns is not None:
+                im = Image.open(self.ns.standee_path(nid)).convert("RGBA")
+                W2, H2 = int(w * self.S), int(h * self.S)
+                r = min(W2 / im.width, H2 / im.height)
+                nw, nh = max(1, int(round(im.width * r))), max(1, int(round(im.height * r)))
+                res = (im.resize((nw, nh), Image.Resampling.LANCZOS), nw, nh)
+        except Exception:
+            res = None
+        self._icons[key] = res
+        return res
+
+    def _n_item(self, key0, size):
+        key = ("ni", key0, size)
+        if key in self._icons:
+            return self._icons[key]
+        ic = None
+        try:
+            if self.ns is not None and key0:
+                p = self.ns.item_icon_path(key0)
+                if os.path.isfile(p):
+                    ic = Image.open(p).convert("RGBA").resize((int(round(size * self.S)), int(round(size * self.S))), Image.Resampling.LANCZOS)
+        except Exception:
+            ic = None
         self._icons[key] = ic
         return ic
 
@@ -336,15 +388,16 @@ class Renderer:
 
     def _render_full(self, page, view, hover, query, editing, items, explored, owned_map, selected_id, scroll,
                      cfilters, selected_cid, dropdown, ffilters, selected_fid, scanning=False, scan_toast=None,
-                     update_state=None):
+                     update_state=None, selected_nid=None):
         return self._down(self._expanded(page, view, hover, query, editing, items, explored, owned_map, selected_id,
                                          scroll, cfilters, selected_cid, dropdown, ffilters, selected_fid,
-                                         scanning, scan_toast, update_state or {}))
+                                         scanning, scan_toast, update_state or {}, selected_nid))
 
     def render(self, page="recipes", view="main", hover=None, query="", editing=False, items=None,
                explored=frozenset(), owned=None, selected_id=None, scroll=0,
                creature_filters=None, selected_cid=None, dropdown=None,
-               flower_filters=None, selected_fid=None, scanning=False, scan_toast=None, update_state=None):
+               flower_filters=None, selected_fid=None, scanning=False, scan_toast=None, update_state=None,
+               selected_nid=None):
         items = items or []
         owned_map = dict(owned or {})
         cf = creature_filters or {}
@@ -354,7 +407,7 @@ class Renderer:
                tuple(sorted((k, tuple(sorted(v))) for k, v in cf.items())), selected_cid, dropdown,
                tuple(sorted((k, tuple(sorted(v))) for k, v in ff.items())), selected_fid,
                bool(scanning), scan_toast,
-               tuple(sorted((k, str(v)) for k, v in (update_state or {}).items())))
+               tuple(sorted((k, str(v)) for k, v in (update_state or {}).items())), selected_nid)
         if page == "creatures" and self.cs is not None:
             key += (tuple(sorted(self.cs.obtained)),)
         if self._base_frame is None or key != self._base_key:
@@ -363,9 +416,10 @@ class Renderer:
             self._base_key = key
             self._base_frame = self._render_full(page, view, None, query, editing, items, explored, owned_map,
                                                  selected_id, scroll, cf, selected_cid, dropdown, ff, selected_fid,
-                                                 scanning, scan_toast, update_state)
+                                                 scanning, scan_toast, update_state, selected_nid)
             self._last_args = (page, view, query, editing, items, explored, owned_map, selected_id, scroll,
-                               cf, selected_cid, dropdown, ff, selected_fid, scanning, scan_toast, update_state)
+                               cf, selected_cid, dropdown, ff, selected_fid, scanning, scan_toast, update_state,
+                               selected_nid)
             self._start_prefetch()
         if hover is None:
             return self._base_frame
@@ -374,7 +428,7 @@ class Renderer:
         if fr is None:
             fr = self._render_full(page, view, hover, query, editing, items, explored, owned_map,
                                    selected_id, scroll, cf, selected_cid, dropdown, ff, selected_fid,
-                                   scanning, scan_toast, update_state)
+                                   scanning, scan_toast, update_state, selected_nid)
             self._frame_cache[fk] = fr
         return fr
 
@@ -411,7 +465,7 @@ class Renderer:
     # ------------------------------------------------------------ 展开态 ---
     def _expanded(self, page, view, hover, query, editing, items, explored, owned_map, selected_id, scroll,
                   cfilters, selected_cid, dropdown, ffilters, selected_fid, scanning=False, scan_toast=None,
-                  update_state=None):
+                  update_state=None, selected_nid=None):
         s = self.S
         W, H = WIN_W * s, WIN_H * s
 
@@ -466,7 +520,7 @@ class Renderer:
         d.line([P(368.6, 39.4), P(359.4, 48.6)], fill=xc, width=RAD(1.8))
 
         # ---- 页签：菜谱 / 图鉴
-        for _key, _rect, _label in (("recipes", TAB_REC, "菜谱"), ("creatures", TAB_CRE, "图鉴"), ("flowers", TAB_FLW, "鲜花"), ("settings", TAB_SET, "设置")):
+        for _key, _rect, _label in (("recipes", TAB_REC, "菜谱"), ("creatures", TAB_CRE, "图鉴"), ("flowers", TAB_FLW, "鲜花"), ("neighbors", TAB_NBR, "友邻"), ("settings", TAB_SET, "设置")):
             _cx = (_rect[0] + _rect[2]) / 2
             _cy = (_rect[1] + _rect[3]) / 2
             if page == _key:
@@ -487,6 +541,8 @@ class Renderer:
             d.ellipse(B((_bx - 4, _by - 4, _bx + 4, _by + 4)), fill=(255, 92, 150, 255))
         if page == "settings":
             return self._settings_page(img, d, s, W, H, B, P, RAD, hover, update_state or {})
+        if page == "neighbors" and selected_nid is not None:
+            return self._neighbor_detail(img, d, s, W, H, B, P, RAD, hover, selected_nid)
 
         # ---- 搜索框
         _fb = B(SEARCH_RECT)
@@ -503,7 +559,7 @@ class Renderer:
                 d.text(P(70, 140), self._ellipsize(self.font(12.5), query, 274),
                        font=self.font(12.5), fill=INK, anchor="lm")
             else:
-                ph = {"creatures": "搜索生物…", "flowers": "搜索鲜花…"}.get(page, "搜索菜品…")
+                ph = {"creatures": "搜索生物…", "flowers": "搜索鲜花…", "neighbors": "搜索友邻…"}.get(page, "搜索菜品…")
                 d.text(P(70, 140), ph, font=self.font(12.5), fill=(167, 155, 184, 255), anchor="lm")
         if query and not editing:
             hov = hover == ("search_clear",)
@@ -520,6 +576,8 @@ class Renderer:
         if page == "flowers":
             return self._flowers_page(img, d, s, W, H, B, P, RAD, hover, query, items,
                                       ffilters, selected_fid, scroll, dropdown)
+        if page == "neighbors":
+            return self._neighbors_page(img, d, s, W, H, B, P, RAD, hover, query, items)
 
         # ---- 配料选择条
         hov = hover == ("bar",)
@@ -698,6 +756,141 @@ class Renderer:
         if acq:
             fa = self.font(10.5)
             d.text(P(46, 633), self._ellipsize(fa, acq, 318), font=fa, fill=DOUBT_COL if _doubt else INK_SOFT, anchor="la")
+        return img
+
+    # ============================================================ 友邻页 ====
+    def _neighbors_page(self, img, d, s, W, H, B, P, RAD, hover, query, items):
+        x0, y0, cw, ch, gx, gy, cols = 33, 174, 166, 94, 14, 8, 2
+        self.last_card_rows = []
+        for i, n in enumerate(items):
+            cx = x0 + (i % cols) * (cw + gx)
+            cy = y0 + (i // cols) * (ch + gy)
+            self.last_card_rows.append((n["id"], cx, cy, cx + cw, cy + ch))
+            hov = hover == ("nrow", n["id"])
+            d.rounded_rectangle(B((cx, cy, cx + cw, cy + ch)), RAD(16),
+                                fill=(255, 246, 252, 255) if hov else (252, 248, 255, 255),
+                                outline=(255, 170, 202, 255) if hov else (238, 228, 248, 255), width=RAD(1.0))
+            av = self._n_avatar(n["id"], 58)
+            if av is not None:
+                img.alpha_composite(av, (int(round((cx + 11) * s)), int(round((cy + 18) * s))))
+                d = ImageDraw.Draw(img)
+            tx = cx + 77
+            d.text(P(tx, cy + 27), n["name_zh"], font=self.font(13, True), fill=INK, anchor="lm")
+            d.text(P(tx, cy + 47), self._ellipsize(self.font(9.5), "%s · %s" % (n["title"], n["origin"]), cw - 86),
+                   font=self.font(9.5), fill=INK_SOFT, anchor="lm")
+            if n.get("limited"):
+                d.text(P(tx, cy + 66), "沐雪季限定", font=self.font(9), fill=(226, 87, 142, 255), anchor="lm")
+            else:
+                d.text(P(tx, cy + 66), "生日 " + n["birthday"], font=self.font(9), fill=(170, 155, 186, 255), anchor="lm")
+        if not items:
+            d.text(P(206, 360), "没有找到相关友邻", font=self.font(12), fill=(176, 162, 192, 255), anchor="mm")
+        return img
+
+    def _chip_flow(self, img, d, s, B, P, RAD, x0, y, x1, texts, bg, fg, f=None, h=22, gap=5):
+        """把标签 chips 从左往右排，放不下换行；返回最后一行底部 y。"""
+        f = f or self.font(10.5)
+        cx = x0
+        last = y
+        for txt in texts:
+            w = f.getlength(txt) / s + 16
+            if cx + w > x1 and cx > x0:
+                cx = x0
+                y += h + gap
+            d.rounded_rectangle(B((cx, y, cx + w, y + h)), RAD(h / 2), fill=bg)
+            d.text(P(cx + w / 2, y + h / 2 - 0.5), txt, font=f, fill=fg, anchor="mm")
+            cx += w + 6
+            last = y + h
+        return last
+
+    def _neighbor_detail(self, img, d, s, W, H, B, P, RAD, hover, nid):
+        n = self.ns.by_id.get(nid) if self.ns is not None else None
+        if n is None:
+            return img
+        # 返回按钮
+        rb = NBR_BACK_RECT
+        hov = hover == ("nback",)
+        d.rounded_rectangle(B(rb), RAD(14), fill=(255, 233, 243, 255) if hov else (248, 243, 253, 255),
+                            outline=(255, 168, 200, 255) if hov else (233, 221, 247, 255), width=RAD(1.0))
+        d.line([P(47, 125), P(40, 132), P(47, 139)], fill=PINK_TEXT, width=RAD(1.8), joint="curve")
+        d.text(P(55, 132), "返回", font=self.font(11, True), fill=PINK_TEXT, anchor="lm")
+        # 标题
+        d.text(P(112, 132), self._ellipsize(self.font(16, True), "%s · %s" % (n["name_zh"], n["name_en"]), 190),
+               font=self.font(16, True), fill=INK, anchor="lm")
+        ids = [x["id"] for x in self.ns.neighbors]
+        order = ids.index(nid) + 1
+        d.text(P(374, 133), "%02d / %02d" % (order, len(ids)), font=self.font(9.5),
+               fill=(170, 155, 186, 255), anchor="rm")
+
+        # 立绘（左）
+        sx, sy, sw, sh = 32, 150, 204, 202
+        st = self._n_standee(nid, sw, sh)
+        if st is not None:
+            simg, nw, nh = st
+            px = int(round(sx * s)) + (int(round(sw * s)) - nw) // 2
+            py = int(round(sy * s)) + (int(round(sh * s)) - nh) // 2
+            img.alpha_composite(simg, (px, py))
+            d = ImageDraw.Draw(img)
+
+        # 右列信息
+        tx = 246
+        d.text(P(tx, 168), n["name_zh"], font=self.font(19, True), fill=INK, anchor="lm")
+        d.text(P(tx, 192), n["name_en"], font=self.font(10.5), fill=INK_SOFT, anchor="lm")
+        f_t = self.font(10.5, True)
+        tw = f_t.getlength(n["title"]) / s + 18
+        d.rounded_rectangle(B((tx, 206, tx + tw, 228)), RAD(11), fill=(255, 230, 242, 255))
+        d.text(P(tx + tw / 2, 216.5), n["title"], font=f_t, fill=(214, 76, 131, 255), anchor="mm")
+        d.text(P(tx, 248), "出身 · " + n["origin"], font=self.font(10.5), fill=(96, 78, 114, 255), anchor="lm")
+        d.text(P(tx, 268), "生日 · " + n["birthday"], font=self.font(10.5), fill=(96, 78, 114, 255), anchor="lm")
+        if n.get("limited"):
+            d.text(P(tx, 290), "沐雪季限定", font=self.font(9.5, True), fill=(214, 76, 131, 255), anchor="lm")
+
+        # 下方：最爱礼物 / 喜欢标签 / 反感标签 / 讨厌物品
+        yy = 362
+        f_sec = self.font(11.5, True)
+        d.text(P(42, yy), "最爱礼物", font=f_sec, fill=PINK_TEXT, anchor="lm")
+        d.text(P(108, yy + 1), "%d 件" % len(n["favorites"]), font=self.font(9.5), fill=(180, 160, 196, 255), anchor="lm")
+        yy += 22
+        f_item = self.font(10.5)
+        fav = n.get("favorites", [])
+        for i, it in enumerate(fav):
+            ix = 42 + (i % 2) * 168
+            iy = yy + (i // 2) * 26
+            ic = self._n_item(it.get("icon"), 22)
+            if ic is not None:
+                img.alpha_composite(ic, (int(round(ix * s)), int(round(iy * s))))
+                d = ImageDraw.Draw(img)
+            d.text(P(ix + 27, iy + 11), self._ellipsize(f_item, it["zh"], 140), font=f_item, fill=(86, 66, 102, 255), anchor="lm")
+        if fav:
+            yy += ((len(fav) + 1) // 2) * 26
+        else:
+            d.text(P(42, yy + 8), "—", font=f_item, fill=INK_SOFT, anchor="lm")
+            yy += 20
+        yy += 12
+
+        d.text(P(42, yy), "喜欢标签", font=f_sec, fill=PINK_TEXT, anchor="lm")
+        yy += 20
+        yy = self._chip_flow(img, d, s, B, P, RAD, 42, yy, 374,
+                             [t["zh"] for t in n.get("likes", [])], (255, 233, 244, 255), (200, 80, 135, 255))
+        yy += 12
+        d.text(P(42, yy), "反感标签", font=f_sec, fill=(126, 114, 150, 255), anchor="lm")
+        yy += 20
+        yy = self._chip_flow(img, d, s, B, P, RAD, 42, yy, 374,
+                             [t["zh"] for t in n.get("dislikes", [])], (236, 232, 244, 255), (116, 100, 138, 255))
+        yy += 12
+        d.text(P(42, yy), "讨厌物品（会被退回）", font=f_sec, fill=(126, 114, 150, 255), anchor="lm")
+        yy += 20
+        hates = n.get("hates", [])
+        if hates:
+            for i, it in enumerate(hates):
+                ix = 42 + (i % 2) * 168
+                iy = yy + (i // 2) * 26
+                ic = self._n_item(it.get("icon"), 22)
+                if ic is not None:
+                    img.alpha_composite(ic, (int(round(ix * s)), int(round(iy * s))))
+                    d = ImageDraw.Draw(img)
+                d.text(P(ix + 27, iy + 11), self._ellipsize(f_item, it["zh"], 140), font=f_item, fill=(86, 66, 102, 255), anchor="lm")
+        else:
+            d.text(P(42, yy + 8), "无", font=f_item, fill=(176, 162, 192, 255), anchor="lm")
         return img
 
     # ============================================================ 设置页 ====

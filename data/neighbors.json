@@ -1,0 +1,888 @@
+{
+ "meta": {
+  "title": "星布谷地 · 友邻喜好图鉴（公测版 · 多源交叉核验）",
+  "as_of": "2026-12-20",
+  "note": "偏好由 8 个来源交叉核验：至少 2 个来源明确列出才采信；未列为缺失而非反对。仅为玩家整理，非官方数据。",
+  "verified_count": 111,
+  "sources": [
+   "Bugu 离线花谱",
+   "GameNavi",
+   "Tooltip.GG",
+   "Polygon",
+   "OutputLag",
+   "MeowDB",
+   "九游",
+   "LDPlayer TW"
+  ],
+  "unverified": [
+   {
+    "neighbor": "哈佩诺",
+    "kind": "喜欢标签",
+    "name": "Shoes",
+    "reason": "仅 OutputLag 单一来源，其余来源写 Stew；不采信"
+   }
+  ]
+ },
+ "neighbors": [
+  {
+   "id": 1,
+   "key": "yunguo",
+   "name_zh": "云果",
+   "name_en": "Yunguo",
+   "title": "种植家",
+   "origin": "禾夏",
+   "birthday": "9月19日",
+   "limited": false,
+   "avatar": "neighbor_avatars/01-yunguo.png",
+   "standee": "neighbor_standees/01-yunguo.png",
+   "favorites": [
+    {
+     "icon": "apple",
+     "zh": "苹果",
+     "en": "Apple",
+     "sources": 8
+    },
+    {
+     "icon": "bamboo-apple-slushie",
+     "zh": "竹香苹果冰",
+     "en": "Bamboo Apple Slushie",
+     "sources": 8
+    },
+    {
+     "icon": "bamboo-log",
+     "zh": "竹子",
+     "en": "Bamboo Log",
+     "sources": 8
+    },
+    {
+     "icon": "granny-s-veggie-fried-rice",
+     "zh": "外婆菜饭",
+     "en": "Granny's Veggie Fried Rice",
+     "sources": 8
+    }
+   ],
+   "likes": [
+    {
+     "icon": null,
+     "zh": "农牧装饰",
+     "en": "Farm Decor",
+     "sources": 8
+    },
+    {
+     "icon": null,
+     "zh": "绿色",
+     "en": "Green",
+     "sources": 8
+    },
+    {
+     "icon": null,
+     "zh": "竹制",
+     "en": "Bamboo",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "肥料",
+     "en": "Fertilizer",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "红色",
+     "en": "Red",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "神秘料理",
+     "en": "Mysterious Dish",
+     "sources": 3
+    }
+   ],
+   "dislikes": [
+    {
+     "icon": null,
+     "zh": "黑色",
+     "en": "Black",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "塑料",
+     "en": "Plastic",
+     "sources": 7
+    }
+   ],
+   "hates": []
+  },
+  {
+   "id": 2,
+   "key": "isaki",
+   "name_zh": "伊佐奇",
+   "name_en": "Isaki",
+   "title": "斗虫训练师",
+   "origin": "禾夏",
+   "birthday": "7月22日",
+   "limited": false,
+   "avatar": "neighbor_avatars/02-isaki.png",
+   "standee": "neighbor_standees/02-isaki.png",
+   "favorites": [
+    {
+     "icon": "golden-daikabutomaru-statue",
+     "zh": "黄金大兜丸雕像",
+     "en": "Golden Daikabutomaru Statue",
+     "sources": 8
+    },
+    {
+     "icon": "kabuto-beetle",
+     "zh": "独角仙",
+     "en": "Kabuto Beetle",
+     "sources": 8
+    },
+    {
+     "icon": "kabuto-rice-bun",
+     "zh": "独角仙米面包",
+     "en": "Kabuto Rice Bun",
+     "sources": 8
+    },
+    {
+     "icon": "rustic-dog-house",
+     "zh": "野趣犬屋",
+     "en": "Rustic Dog House",
+     "sources": 8
+    }
+   ],
+   "likes": [
+    {
+     "icon": null,
+     "zh": "甲虫",
+     "en": "Beetle",
+     "sources": 8
+    },
+    {
+     "icon": null,
+     "zh": "运动",
+     "en": "Sporty",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "街道装饰",
+     "en": "Street Decor",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "木制",
+     "en": "Wood",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "黄色",
+     "en": "Yellow",
+     "sources": 7
+    }
+   ],
+   "dislikes": [
+    {
+     "icon": null,
+     "zh": "水生生物（含鱼类）",
+     "en": "Aquatic Creature",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "古典",
+     "en": "Classic",
+     "sources": 7
+    }
+   ],
+   "hates": []
+  },
+  {
+   "id": 3,
+   "key": "harpeno",
+   "name_zh": "哈佩诺",
+   "name_en": "Harpeno",
+   "title": "星海巡查员",
+   "origin": "塔法",
+   "birthday": "12月7日",
+   "limited": false,
+   "avatar": "neighbor_avatars/03-harpeno.png",
+   "standee": "neighbor_standees/03-harpeno.png",
+   "favorites": [
+    {
+     "icon": "carapulcra-stew",
+     "zh": "卡拉红汁炖肉",
+     "en": "Carapulcra Stew",
+     "sources": 8
+    },
+    {
+     "icon": "ev-charging-station",
+     "zh": "有电充电桩",
+     "en": "EV Charging Station",
+     "sources": 8
+    },
+    {
+     "icon": "harborlight-charging-bookcase",
+     "zh": "泊光充能书柜",
+     "en": "Harborlight Charging Bookcase",
+     "sources": 8
+    },
+    {
+     "icon": "harborlight-signal-mood-light",
+     "zh": "泊光启航氛围灯",
+     "en": "Harborlight Signal Mood Light",
+     "sources": 8
+    }
+   ],
+   "likes": [
+    {
+     "icon": null,
+     "zh": "眼镜",
+     "en": "Glasses",
+     "sources": 8
+    },
+    {
+     "icon": null,
+     "zh": "彩色",
+     "en": "Multicolor",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "木制",
+     "en": "Wood",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "炖菜",
+     "en": "Stew",
+     "sources": 6
+    }
+   ],
+   "dislikes": [
+    {
+     "icon": null,
+     "zh": "玻璃",
+     "en": "Glass",
+     "sources": 8
+    }
+   ],
+   "hates": [
+    {
+     "icon": "laptop",
+     "zh": "笔记本电脑",
+     "en": "Laptop",
+     "sources": 7
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "key": "dorjelang",
+   "name_zh": "多杰朗",
+   "name_en": "Dorjelang",
+   "title": "制帽师",
+   "origin": "禾夏",
+   "birthday": "5月2日",
+   "limited": false,
+   "avatar": "neighbor_avatars/04-dorjelang.png",
+   "standee": "neighbor_standees/04-dorjelang.png",
+   "favorites": [
+    {
+     "icon": "caterpillar-fungus-herbal-remedy",
+     "zh": "冬虫夏草煲",
+     "en": "Caterpillar Fungus Herbal Remedy",
+     "sources": 8
+    },
+    {
+     "icon": "cloudherder-s-hatmaking-chest",
+     "zh": "牧流云制帽箱",
+     "en": "Cloudherder's Hatmaking Chest",
+     "sources": 8
+    }
+   ],
+   "likes": [
+    {
+     "icon": null,
+     "zh": "头部饰品",
+     "en": "Headwear",
+     "sources": 8
+    },
+    {
+     "icon": null,
+     "zh": "藤草",
+     "en": "Natural Fiber",
+     "sources": 8
+    },
+    {
+     "icon": null,
+     "zh": "红色",
+     "en": "Red",
+     "sources": 8
+    },
+    {
+     "icon": null,
+     "zh": "烧烤",
+     "en": "Grilled Dish",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "橙色",
+     "en": "Orange",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "浪漫",
+     "en": "Romantic",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "含海鲜",
+     "en": "Contains Seafood",
+     "sources": 6
+    }
+   ],
+   "dislikes": [
+    {
+     "icon": null,
+     "zh": "甲虫",
+     "en": "Beetle",
+     "sources": 8
+    },
+    {
+     "icon": null,
+     "zh": "金属",
+     "en": "Metal",
+     "sources": 7
+    }
+   ],
+   "hates": []
+  },
+  {
+   "id": 5,
+   "key": "rebella",
+   "name_zh": "热贝尔",
+   "name_en": "Rebella",
+   "title": "宝石小匠",
+   "origin": "诺森",
+   "birthday": "2月9日",
+   "limited": true,
+   "avatar": "neighbor_avatars/05-rebella.png",
+   "standee": "neighbor_standees/05-rebella.png",
+   "favorites": [
+    {
+     "icon": "bbq-meatshrooms",
+     "zh": "轰炸大菇肉",
+     "en": "BBQ Meatshrooms",
+     "sources": 7
+    },
+    {
+     "icon": "goldflux-ore",
+     "zh": "流金石",
+     "en": "Goldflux Ore",
+     "sources": 7
+    }
+   ],
+   "likes": [
+    {
+     "icon": null,
+     "zh": "绿色",
+     "en": "Green",
+     "sources": 6
+    },
+    {
+     "icon": null,
+     "zh": "荤菜",
+     "en": "Meat Dish",
+     "sources": 6
+    },
+    {
+     "icon": null,
+     "zh": "石制",
+     "en": "Stone",
+     "sources": 6
+    },
+    {
+     "icon": null,
+     "zh": "青色",
+     "en": "Teal",
+     "sources": 6
+    },
+    {
+     "icon": null,
+     "zh": "冰箱",
+     "en": "Fridge",
+     "sources": 5
+    }
+   ],
+   "dislikes": [
+    {
+     "icon": null,
+     "zh": "古典",
+     "en": "Classic",
+     "sources": 6
+    },
+    {
+     "icon": null,
+     "zh": "塑料",
+     "en": "Plastic",
+     "sources": 6
+    },
+    {
+     "icon": null,
+     "zh": "素菜",
+     "en": "Vegetarian Dish",
+     "sources": 6
+    }
+   ],
+   "hates": []
+  },
+  {
+   "id": 6,
+   "key": "medowlyn",
+   "name_zh": "绵朵莉",
+   "name_en": "Medowlyn",
+   "title": "玩偶设计师",
+   "origin": "诺森",
+   "birthday": "7月5日",
+   "limited": true,
+   "avatar": "neighbor_avatars/06-medowlyn.png",
+   "standee": "neighbor_standees/06-medowlyn.png",
+   "favorites": [
+    {
+     "icon": "cloudlet-cookies",
+     "zh": "云朵小饼干",
+     "en": "Cloudlet Cookies",
+     "sources": 7
+    },
+    {
+     "icon": "fluffy-clouds-plushie",
+     "zh": "毛绒天空玩偶",
+     "en": "Fluffy Clouds Plushie",
+     "sources": 7
+    },
+    {
+     "icon": "sleepymoon-nightgown",
+     "zh": "眠月睡袍",
+     "en": "Sleepymoon Nightgown",
+     "sources": 7
+    },
+    {
+     "icon": "wildgrass",
+     "zh": "杂草",
+     "en": "Wildgrass",
+     "sources": 7
+    }
+   ],
+   "likes": [
+    {
+     "icon": null,
+     "zh": "蓝色",
+     "en": "Blue",
+     "sources": 6
+    },
+    {
+     "icon": null,
+     "zh": "连衣裙",
+     "en": "Dress",
+     "sources": 6
+    },
+    {
+     "icon": null,
+     "zh": "鲜花",
+     "en": "Flower",
+     "sources": 6
+    },
+    {
+     "icon": null,
+     "zh": "玩偶",
+     "en": "Plushie",
+     "sources": 6
+    },
+    {
+     "icon": null,
+     "zh": "白色",
+     "en": "White",
+     "sources": 6
+    },
+    {
+     "icon": null,
+     "zh": "含番茄",
+     "en": "Contains Tomato",
+     "sources": 5
+    }
+   ],
+   "dislikes": [
+    {
+     "icon": null,
+     "zh": "含海鲜",
+     "en": "Contains Seafood",
+     "sources": 6
+    },
+    {
+     "icon": null,
+     "zh": "金属",
+     "en": "Metal",
+     "sources": 6
+    },
+    {
+     "icon": null,
+     "zh": "海岸生物",
+     "en": "Shore-Dweller",
+     "sources": 6
+    }
+   ],
+   "hates": []
+  },
+  {
+   "id": 7,
+   "key": "tika",
+   "name_zh": "缇卡",
+   "name_en": "Tika",
+   "title": "农学生",
+   "origin": "塔法",
+   "birthday": "8月16日",
+   "limited": false,
+   "avatar": "neighbor_avatars/07-tika.png",
+   "standee": "neighbor_standees/07-tika.png",
+   "favorites": [
+    {
+     "icon": "avocado",
+     "zh": "牛油果",
+     "en": "Avocado",
+     "sources": 8
+    },
+    {
+     "icon": "avocuddle-experimental-planter-box",
+     "zh": "果果乐实验箱",
+     "en": "Avocuddle Experimental Planter Box",
+     "sources": 8
+    },
+    {
+     "icon": "chic-black-cat-eye-sunglasses",
+     "zh": "时尚黑猫眼墨镜",
+     "en": "Chic Black Cat-Eye Sunglasses",
+     "sources": 8
+    },
+    {
+     "icon": "fruit-fiesta-donut",
+     "zh": "百果甜甜圈",
+     "en": "Fruit Fiesta Donut",
+     "sources": 8
+    }
+   ],
+   "likes": [
+    {
+     "icon": null,
+     "zh": "含水果",
+     "en": "Contains Fruit",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "农牧装饰",
+     "en": "Farm Decor",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "绿色",
+     "en": "Green",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "树生水果",
+     "en": "Tree Fruit",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "木制",
+     "en": "Wood",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "毛线",
+     "en": "Yarn",
+     "sources": 7
+    }
+   ],
+   "dislikes": [
+    {
+     "icon": null,
+     "zh": "学术用品",
+     "en": "Study Supplies",
+     "sources": 7
+    }
+   ],
+   "hates": [
+    {
+     "icon": "wildgrass",
+     "zh": "杂草",
+     "en": "Wildgrass",
+     "sources": 7
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "key": "msafiri",
+   "name_zh": "萨飞里",
+   "name_en": "Msafiri",
+   "title": "探险向导",
+   "origin": "塔法",
+   "birthday": "8月8日",
+   "limited": false,
+   "avatar": "neighbor_avatars/08-msafiri.png",
+   "standee": "neighbor_standees/08-msafiri.png",
+   "favorites": [
+    {
+     "icon": "golden-savanna-tumbleweed",
+     "zh": "落日原风滚草",
+     "en": "Golden Savanna Tumbleweed",
+     "sources": 8
+    },
+    {
+     "icon": "grainharvester-s-haystacks",
+     "zh": "拾穗麦草垛",
+     "en": "Grainharvester's Haystacks",
+     "sources": 8
+    },
+    {
+     "icon": "handmade-tabby-cat-plushie",
+     "zh": "手作虎斑猫玩偶",
+     "en": "Handmade Tabby Cat Plushie",
+     "sources": 8
+    },
+    {
+     "icon": "sunny-orange-sneakers",
+     "zh": "骄阳橙运动鞋",
+     "en": "Sunny Orange Sneakers",
+     "sources": 8
+    },
+    {
+     "icon": "yellowbloom-potted-cactus",
+     "zh": "黄花仙人球盆栽",
+     "en": "Yellowbloom Potted Cactus",
+     "sources": 8
+    }
+   ],
+   "likes": [
+    {
+     "icon": null,
+     "zh": "棕色",
+     "en": "Brown",
+     "sources": 8
+    },
+    {
+     "icon": null,
+     "zh": "烧烤",
+     "en": "Grilled Dish",
+     "sources": 8
+    },
+    {
+     "icon": null,
+     "zh": "藤草",
+     "en": "Natural Fiber",
+     "sources": 7
+    }
+   ],
+   "dislikes": [
+    {
+     "icon": null,
+     "zh": "浴缸",
+     "en": "Bathtub",
+     "sources": 8
+    },
+    {
+     "icon": null,
+     "zh": "饮品",
+     "en": "Drink",
+     "sources": 7
+    }
+   ],
+   "hates": [
+    {
+     "icon": "field-and-orchard-salad",
+     "zh": "果蔬沙拉",
+     "en": "Field & Orchard Salad",
+     "sources": 7
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "key": "manna",
+   "name_zh": "蛮蛮",
+   "name_en": "Manna",
+   "title": "武打演员",
+   "origin": "禾夏",
+   "birthday": "2月22日",
+   "limited": false,
+   "avatar": "neighbor_avatars/09-manna.png",
+   "standee": "neighbor_standees/09-manna.png",
+   "favorites": [
+    {
+     "icon": "peach-grove-master-plum-blossom-poles",
+     "zh": "桃林侠风梅花桩",
+     "en": "Peach Grove Master Plum Blossom Poles",
+     "sources": 8
+    },
+    {
+     "icon": "peach-grove-master-wooden-dummy",
+     "zh": "桃林侠风木人桩",
+     "en": "Peach Grove Master Wooden Dummy",
+     "sources": 8
+    },
+    {
+     "icon": "professional-projector",
+     "zh": "专业放映机",
+     "en": "Professional Projector",
+     "sources": 8
+    }
+   ],
+   "likes": [
+    {
+     "icon": null,
+     "zh": "含水果",
+     "en": "Contains Fruit",
+     "sources": 8
+    },
+    {
+     "icon": null,
+     "zh": "黑色",
+     "en": "Black",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "拖鞋",
+     "en": "Slippers",
+     "sources": 7
+    },
+    {
+     "icon": null,
+     "zh": "白色",
+     "en": "White",
+     "sources": 7
+    }
+   ],
+   "dislikes": [
+    {
+     "icon": null,
+     "zh": "辣椒（种类）",
+     "en": "Pepper",
+     "sources": 7
+    }
+   ],
+   "hates": [
+    {
+     "icon": "cream-recycling-bin",
+     "zh": "浅黄循环回收箱",
+     "en": "Cream Recycling Bin",
+     "sources": 7
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "key": "heyu",
+   "name_zh": "鹤玉",
+   "name_en": "Heyu",
+   "title": "温泉馆老板",
+   "origin": "禾夏",
+   "birthday": "2月15日",
+   "limited": true,
+   "avatar": "neighbor_avatars/10-heyu.png",
+   "standee": "neighbor_standees/10-heyu.png",
+   "favorites": [
+    {
+     "icon": "crane-of-longevity-calligraphy-set",
+     "zh": "鹤长生书法组",
+     "en": "Crane of Longevity Calligraphy Set",
+     "sources": 7
+    },
+    {
+     "icon": "di-san-xian",
+     "zh": "地三鲜",
+     "en": "Di San Xian",
+     "sources": 7
+    },
+    {
+     "icon": "leisurely-pause-tea-stove",
+     "zh": "得闲茶炉",
+     "en": "Leisurely Pause Tea Stove",
+     "sources": 7
+    },
+    {
+     "icon": "welcoming-pine-seed",
+     "zh": "迎客松种子",
+     "en": "Welcoming Pine Seed",
+     "sources": 4
+    }
+   ],
+   "likes": [
+    {
+     "icon": null,
+     "zh": "浴缸",
+     "en": "Bathtub",
+     "sources": 6
+    },
+    {
+     "icon": null,
+     "zh": "白色",
+     "en": "White",
+     "sources": 6
+    },
+    {
+     "icon": null,
+     "zh": "黑色",
+     "en": "Black",
+     "sources": 5
+    },
+    {
+     "icon": null,
+     "zh": "甜点",
+     "en": "Dessert",
+     "sources": 5
+    },
+    {
+     "icon": null,
+     "zh": "水景",
+     "en": "Water Feature",
+     "sources": 5
+    }
+   ],
+   "dislikes": [
+    {
+     "icon": null,
+     "zh": "荤菜",
+     "en": "Meat Dish",
+     "sources": 4
+    },
+    {
+     "icon": null,
+     "zh": "含鱼",
+     "en": "Contains Fish",
+     "sources": 3
+    },
+    {
+     "icon": null,
+     "zh": "含海鲜",
+     "en": "Contains Seafood",
+     "sources": 3
+    }
+   ],
+   "hates": []
+  }
+ ]
+}

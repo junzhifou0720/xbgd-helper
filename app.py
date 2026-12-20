@@ -24,6 +24,7 @@ import ui
 from store import RecipeStore, ALL_PICK
 from creatures import CreatureStore, CREATURE_FILTERS
 from flowers import FlowerStore, FLOWER_FILTERS
+from neighbors import NeighborStore
 from ui import Renderer
 import updater
 
@@ -308,7 +309,8 @@ class SearchBox:
                                            WS_POPUP, 0, 0, 310, 30, None, None, self._hinst, None)
         self.edit = user32.CreateWindowExW(0, "EDIT", "", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL,
                                            0, 0, 310, 30, self.hwnd, ctypes.c_void_p(101), self._hinst, None)
-        self._font = gdi32.CreateFontW(-18, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, "Microsoft YaHei UI")
+        # 与自绘搜索文字对齐：自绘是 msyh 12.5 号（2 倍画布缩小），原生 EDIT 用 -13px 微软雅黑
+        self._font = gdi32.CreateFontW(-13, 0, 0, 0, 400, 0, 0, 0, 1, 0, 0, 5, 0, "Microsoft YaHei")
         user32.SendMessageW(self.edit, WM_SETFONT, self._font, 1)
         user32.SendMessageW(self.edit, EM_SETLIMITTEXT, 50, 0)
         cue_buf = ctypes.create_unicode_buffer("搜索菜品…")
@@ -327,7 +329,7 @@ class SearchBox:
                 return 0
             if msg == WM_CTLCOLOREDIT:
                 hdc = wparam
-                gdi32.SetTextColor(hdc, 0x004B3A57)   # COLORREF BGR of INK
+                gdi32.SetTextColor(hdc, 0x00573A4B)   # COLORREF of INK (RGB 75,58,87)
                 gdi32.SetBkColor(hdc, 0x00FAF0F6)
                 return self._brush or 0
         except Exception:
@@ -400,7 +402,8 @@ class OverlayApp:
         self.store = RecipeStore()
         self.cs = CreatureStore()
         self.fs = FlowerStore()
-        self.r = Renderer(self.store, self.cs, self.fs)
+        self.ns = NeighborStore()
+        self.r = Renderer(self.store, self.cs, self.fs, self.ns)
         self.view = "main"          # main | picker
         self.page = "recipes"       # recipes | creatures | flowers
         self.state = "expanded"     # expanded | collapsed
@@ -413,6 +416,7 @@ class OverlayApp:
         self.cfilters = self.cs.blank_filters()
         self.selected_fid = None
         self.ffilters = self.fs.blank_filters()
+        self.selected_nid = None
         self.dropdown = None        # 当前打开的下拉筛选 key
         self.corner = "tr"          # 窗口位置：tr 右上角 / tl 左上角（热键切换）
         self.scroll = 0
@@ -451,6 +455,8 @@ class OverlayApp:
             self.items = self.fs.query(self.query, self.ffilters)
         elif self.page == "settings":
             self.items = []
+        elif self.page == "neighbors":
+            self.items = self.ns.query(self.query)
         else:
             self.items = self.store.query_recipes(self.query, self.store.owned, self.store.explored)
         if reset_scroll:
@@ -463,12 +469,14 @@ class OverlayApp:
         elif self.page == "flowers":
             if self.selected_fid is not None and not any(x["id"] == self.selected_fid for x in self.items):
                 self.selected_fid = None
+        elif self.page == "neighbors":
+            pass
         else:
             if self.selected_id is not None and not any(r["id"] == self.selected_id for r, _c, _t in self.items):
                 self.selected_id = None
 
     def _max_scroll(self):
-        if self.page == "settings":
+        if self.page in ("settings", "neighbors"):
             return 0
         view_h = (ui.CLIST_BOTTOM - ui.CLIST_TOP) if self.page in ("creatures", "flowers") else (ui.LIST_BOTTOM - ui.LIST_TOP)
         return max(0, len(self.items) * ui.ROW_H - view_h)
@@ -486,7 +494,7 @@ class OverlayApp:
                                 dropdown=self.dropdown,
                                 flower_filters=self.ffilters, selected_fid=self.selected_fid,
                                 scanning=self.scanning, scan_toast=self.scan_toast,
-                                update_state=self._update_state())
+                                update_state=self._update_state(), selected_nid=self.selected_nid)
         self._update_layered(img)
 
     def _update_layered(self, img):
@@ -563,6 +571,8 @@ class OverlayApp:
             return ("tab", "creatures")
         if self._in(x, y, ui.TAB_FLW):
             return ("tab", "flowers")
+        if self._in(x, y, ui.TAB_NBR):
+            return ("tab", "neighbors")
         if self._in(x, y, ui.TAB_SET):
             return ("tab", "settings")
         if self.page == "settings":
@@ -571,6 +581,10 @@ class OverlayApp:
             for _which in ("corner", "toggle"):
                 if self._in(x, y, ui.HK_EDIT_RECTS[_which]):
                     return ("hk_edit", _which)
+            return None
+        if self.page == "neighbors" and self.selected_nid is not None:
+            if self._in(x, y, ui.NBR_BACK_RECT):
+                return ("nback",)
             return None
         if self._in(x, y, ui.SEARCH_RECT):
             if self.query and not self.search.open and self._in(x, y, ui.SEARCH_CLEAR_RECT):
@@ -603,6 +617,11 @@ class OverlayApp:
                     if top <= y < bottom:
                         if 26 <= x <= 381:
                             return ("row", fid)
+            return None
+        if self.page == "neighbors":
+            for nid, x0, y0, x1, y1 in self.r.last_card_rows:
+                if x0 <= x <= x1 and y0 <= y <= y1:
+                    return ("nrow", nid)
             return None
         if self.view == "picker":
             if self._in(x, y, ui.PICKER_DONE_RECT):
@@ -658,6 +677,7 @@ class OverlayApp:
                 self.selected_id = None
                 self.selected_cid = None
                 self.selected_fid = None
+                self.selected_nid = None
                 self.hover = None
                 self._reload_items(reset_scroll=True)
                 self._refresh()
@@ -667,6 +687,18 @@ class OverlayApp:
             return
         if kind == "update_primary":
             self._update_primary_action()
+            return
+        if kind == "nrow":
+            self.selected_nid = hit[1]
+            self.hover = None
+            self.query = ""
+            self._refresh()
+            return
+        if kind == "nback":
+            self.selected_nid = None
+            self.hover = None
+            self._reload_items(reset_scroll=False)
+            self._refresh()
             return
         if kind == "hk_edit":
             which = hit[1]
@@ -1345,9 +1377,10 @@ def _preview():
     store = RecipeStore()
     cs = CreatureStore()
     fs = FlowerStore()
+    ns = NeighborStore()
     store.explored = {5, 12}
     store.owned = {"番茄": "紫", "小麦": "普通", "蛋": "金"}
-    r = Renderer(store, cs, fs)
+    r = Renderer(store, cs, fs, ns)
 
     def save(img, name):
         bg = ui._vgrad(900, 860, (120, 172, 228), (172, 212, 244)).convert("RGBA")
@@ -1391,6 +1424,10 @@ def _preview():
                                                  "notes": "新增设置页与在线更新；菜肴扫描更准；修复若干小问题。",
                                                  "repo": "owner/xbgd-helper"}),
          "preview_settings_update.png")
+    alln = ns.query("")
+    save(r.render(page="neighbors", items=alln), "preview_neighbors.png")
+    save(r.render(page="neighbors", items=alln, selected_nid=1), "preview_neighbor_1.png")
+    save(r.render(page="neighbors", items=alln, selected_nid=8), "preview_neighbor_8.png")
     print("saved previews")
 
 

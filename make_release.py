@@ -25,10 +25,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(HERE, "dist")
 TOP = "星布谷地小助手"
 
-FILES = ["app.py", "ui.py", "store.py", "creatures.py", "flowers.py", "scan.py", "winocr.ps1",
+FILES = ["app.py", "ui.py", "store.py", "creatures.py", "flowers.py", "neighbors.py", "scan.py", "winocr.ps1",
          "updater.py", "version.py", "update_config.json", "start.bat", "README.md"]
-DATA_FILES = ["recipes.json", "creatures.json", "flowers.json", "app_icon_store.png"]
-DATA_DIRS = ["icons", "creature_icons", "flower_icons"]
+DATA_FILES = ["recipes.json", "creatures.json", "flowers.json", "neighbors.json", "app_icon_store.png"]
+DATA_DIRS = ["icons", "creature_icons", "flower_icons", "neighbor_avatars", "neighbor_standees", "neighbor_items"]
 
 
 def _sha(path):

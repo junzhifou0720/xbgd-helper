@@ -161,3 +161,10 @@
 - 发版：改 `version.py` 的 `VERSION` → `python make_release.py --notes "更新说明"` 生成 `dist/version.json` + `dist/星布谷地小助手_v<版本>.zip` → 把 `dist/version.json` 复制到仓库根目录一并提交 → `git tag v<版本> && git push --tags` → 把 zip 复制成英文名 `xbgd-helper_v<版本>.zip`（GitHub 附件名只保留 ASCII，中文会被吞）→ `gh release create v<版本> dist/version.json xbgd-helper_v<版本>.zip --title "v<版本>" --notes "…"`
 - 客户端检查：`releases/latest/download/version.json` → `raw.githubusercontent.com/<repo>/main/version.json` → jsDelivr；文件：raw tag → jsDelivr
 - 个人文件（state.json / settings.json / screenshots / _backup / dist / 日志）已在 `.gitignore` 里，绝不进仓库、不进包
+
+**v20（友邻页）**：新增第 5 个页签「友邻」（菜谱 / 图鉴 / 鲜花 / 友邻 / 设置 五个等宽页签）。页面数据来自 `D:\dsh\workspaces\其他项目\星布谷地菜谱\友邻图鉴\星布谷地友邻喜好图鉴.md`（公测版 10 位友邻，8 个来源交叉核验，111 条已采信：最爱礼物 36、喜欢标签 51、反感标签 20、讨厌物品 4）。
+- 友邻列表：2 列 × 5 行卡片（头像 + 名字 + 身份 · 出身 + 生日 / 「沐雪季限定」标签），支持搜索（名字/英文名/身份/出身/标签/礼物名）。
+- 点卡片进详情页：返回按钮 + 名字 + 编号（01/10）、左侧立绘、右侧名字/英文名/身份、出身、生日、限定标记；下方「最爱礼物」（图标 + 名称，2 列）、「喜欢标签」「反感标签」（chips）、「讨厌物品（会被退回）」。
+- 数据文件：`data/neighbors.json`；素材：`data/neighbor_avatars/`（10）、`data/neighbor_standees/`（10）、`data/neighbor_items/`（39）。`neighbors.py` 为数据读取/搜索模块；Renderer(store, cs, fs, ns) 新增 ns 参数；render() 新增 `selected_nid`。`make_release.py` / `pack_release.py` 的文件清单已加上这些新文件。沙盒实测：页签→列表→点云果→返回→点绵朵莉 全部正常，无报错。
+
+**v0.18.0（2026-12-21 发布）**：正式发布「友邻」页（10 位友邻立绘、身份、生日、最爱礼物、喜欢 / 反感标签、讨厌物品，可搜索）；同步补充数据文件 `data/neighbors.json` 与三套素材目录；`make_release.py` 清单同步。其余功能同 v0.17.0。
