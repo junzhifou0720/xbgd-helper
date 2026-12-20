@@ -767,7 +767,7 @@ class Renderer:
             d.text(P(48, top), "正在检查更新…", font=self.font(11.5), fill=INK_SOFT, anchor="lm")
             btn_label, btn_on = "检查中…", False
         elif status == "uptodate":
-            d.text(P(48, top - 2), "已是最新版本 ✓", font=self.font(12, True), fill=(66, 150, 110, 255), anchor="lm")
+            d.text(P(48, top - 2), "已是最新版本", font=self.font(12, True), fill=(66, 150, 110, 255), anchor="lm")
             d.text(P(48, top + 20), "有新版本时再点一次检查更新", font=self.font(10), fill=INK_SOFT, anchor="lm")
             btn_label = "检查更新"
         elif status == "error":

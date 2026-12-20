@@ -11,8 +11,8 @@
   },
   {
    "path": "ui.py",
-   "sha256": "c8b037b8fda82702376417fe2086e44bec3fe3663b3f26b54659d088890dfa74",
-   "size": 64961
+   "sha256": "5eb4e22efbfc2ec1e31362a219ee101f3d963c6e9efd79bb671ef4adce1415fe",
+   "size": 64957
   },
   {
    "path": "store.py",
