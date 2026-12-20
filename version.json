@@ -1,0 +1,2928 @@
+{
+ "version": "0.17.0",
+ "tag": "v0.17.0",
+ "date": "2026-12-20",
+ "notes": "v0.17.0 首个公开版：新增设置页（在线更新、快捷键改键、作者说明）；含图鉴/菜肴扫描、存疑标记等全部功能。",
+ "files": [
+  {
+   "path": "app.py",
+   "sha256": "e915794e9929f9046a1c49ffdab76db81950da27754ac8f6cf10c426231bcc9d",
+   "size": 57994
+  },
+  {
+   "path": "ui.py",
+   "sha256": "c8b037b8fda82702376417fe2086e44bec3fe3663b3f26b54659d088890dfa74",
+   "size": 64961
+  },
+  {
+   "path": "store.py",
+   "sha256": "b5fcb8e65cae1bd7de78c27af6fa7d2746e95f39112b59d8f28bf14263224e54",
+   "size": 7317
+  },
+  {
+   "path": "creatures.py",
+   "sha256": "981453ca63cb4d29d834063e4c3855232a72b64045b976a9b9c62751d05c6229",
+   "size": 3785
+  },
+  {
+   "path": "flowers.py",
+   "sha256": "7e36374d0af4f88cd5d038bd98877e184092596276031f38402fefe6099ae4d3",
+   "size": 2750
+  },
+  {
+   "path": "scan.py",
+   "sha256": "fbdcd7b500e86d92115df8b469259f89e87b900481a5ddf54a6aea3a10a084c4",
+   "size": 13375
+  },
+  {
+   "path": "winocr.ps1",
+   "sha256": "8328968a589b1024902cd3b2ca6d178aa72c35b692ceaaf712e2ceaf76ba1f35",
+   "size": 3210
+  },
+  {
+   "path": "updater.py",
+   "sha256": "195156da7916249cafb39e88a662425e0ec71eaaca40afa76070744f89e6a277",
+   "size": 9730
+  },
+  {
+   "path": "version.py",
+   "sha256": "0575b32e28e9c229d25ee7967f28cad101032abc51a5d8c8d88d8080e59e68ea",
+   "size": 132
+  },
+  {
+   "path": "update_config.json",
+   "sha256": "e3a1a863e269e706a1f79cdeb178c20610a9c93f54798a050fe8368413a439e4",
+   "size": 42
+  },
+  {
+   "path": "start.bat",
+   "sha256": "c3479c295721066214d2a49a60f7ac7aea58d1dae9ac69eba07c418b1b5d80d0",
+   "size": 192
+  },
+  {
+   "path": "README.md",
+   "sha256": "19e6819de15f71799ef8e452f797214c056457fb3fcfe20af0dc3c27268976fc",
+   "size": 22522
+  },
+  {
+   "path": "data/recipes.json",
+   "sha256": "cb7d0e677bfd06442a2d54f278fa613df783b6bdc9470ec3fc7a30e79d8cbe62",
+   "size": 123664
+  },
+  {
+   "path": "data/creatures.json",
+   "sha256": "0f1a04f7601ad46df1210dbff0a2055c39d09730005784643d0872b5c2f1b339",
+   "size": 116201
+  },
+  {
+   "path": "data/flowers.json",
+   "sha256": "3bba105495f32e691e7d55754c747146907b0ce11232d5eb4ba9befdffcab6d5",
+   "size": 39641
+  },
+  {
+   "path": "data/app_icon_store.png",
+   "sha256": "556c520872f277c97dcec7defe7838e32a21cdefea0db7c01e1ad3efacc520b4",
+   "size": 548802
+  },
+  {
+   "path": "data/icons/001.png",
+   "sha256": "636363cba3cd234febc38fa687a379310958ac250cb6dfcacfd28ca3e38c53d4",
+   "size": 18976
+  },
+  {
+   "path": "data/icons/002.png",
+   "sha256": "be1b44df6aadd0ec581d13d0bb9379f22db6a4564dbc73d2b6af009367f4e98d",
+   "size": 18964
+  },
+  {
+   "path": "data/icons/003.png",
+   "sha256": "a398d26d0afa2c8901740abe7434e37e22897b63c4ac85fb257d5240b4862fb4",
+   "size": 22812
+  },
+  {
+   "path": "data/icons/004.png",
+   "sha256": "c4ba8b7e1f3a2a59ff1de86b963675b1da361e9ff7b17f1ce44659be2e4953f5",
+   "size": 23710
+  },
+  {
+   "path": "data/icons/005.png",
+   "sha256": "ae1f247bdaa7b808b00eba7e06dac1932a6c99a369389169f614d3f90852fbb5",
+   "size": 21748
+  },
+  {
+   "path": "data/icons/006.png",
+   "sha256": "bc1044075aca0e006433901e836abce7ed050486692d254bcd27f60f7b559ba2",
+   "size": 19638
+  },
+  {
+   "path": "data/icons/007.png",
+   "sha256": "7a37ddfa9099e57ad24e25b0d59e559c1f12687df47ab55b51225756ab01da68",
+   "size": 22744
+  },
+  {
+   "path": "data/icons/008.png",
+   "sha256": "2e2a4bb1a314c27189e4bbfefd55089fdbe32ad7d593438dbea6de6a0b771afb",
+   "size": 23411
+  },
+  {
+   "path": "data/icons/009.png",
+   "sha256": "b191b21f843cb0027ea5a91148f353803a0a02168a5b5ad01e508688a2e4ab4e",
+   "size": 22776
+  },
+  {
+   "path": "data/icons/010.png",
+   "sha256": "25f94028e8c92a1121561662a9840d5ea8098c5fef7842e480e5a680588e7d1a",
+   "size": 22368
+  },
+  {
+   "path": "data/icons/011.png",
+   "sha256": "49aa0f0345ce2caca2ec8245a001e5fe2868ac2a57096737feccc12cb4897722",
+   "size": 23158
+  },
+  {
+   "path": "data/icons/012.png",
+   "sha256": "f2ba32e830a76892975c97774f6a3866f4d136ce4dbd7faab3420c8da29d1a71",
+   "size": 23649
+  },
+  {
+   "path": "data/icons/013.png",
+   "sha256": "f9c67d0267e6f7f1715728f1aa1423e4b912c662c2a29199caf0a6f0c506d718",
+   "size": 22253
+  },
+  {
+   "path": "data/icons/014.png",
+   "sha256": "bc9cef9d7c6a851b627321fa1d08c587150bb9c428405e71f8375fbea7e7f1fa",
+   "size": 20895
+  },
+  {
+   "path": "data/icons/015.png",
+   "sha256": "18c0ede044e2b058d28d5eb8e7c845e920fdde57f4b38d1e8a6a15c6fa556319",
+   "size": 23090
+  },
+  {
+   "path": "data/icons/016.png",
+   "sha256": "0cf97da9a769a3472ec4193055e94cde95257df2c45376f3c54a2dcebc834bc0",
+   "size": 16161
+  },
+  {
+   "path": "data/icons/017.png",
+   "sha256": "0dd09831cb94415551b5764a0dea97aac14e59a7472b316eb1bf7d40657e97ee",
+   "size": 16631
+  },
+  {
+   "path": "data/icons/018.png",
+   "sha256": "ba9c889280def3a9d1f3d55a582e5aad96a745100b98eeb0a9b1134d9f64ce40",
+   "size": 20330
+  },
+  {
+   "path": "data/icons/019.png",
+   "sha256": "0d95b17f7abe6abe1e787eb5c6ab5ee4992132dd2f43fe6150328446b4703023",
+   "size": 19786
+  },
+  {
+   "path": "data/icons/020.png",
+   "sha256": "d5cca3ee0b65f56b9d3c932b6de20627af6804e1ca39f5647a4a1ca4548ee971",
+   "size": 23086
+  },
+  {
+   "path": "data/icons/021.png",
+   "sha256": "6feb40ae5da8495a048846d59c9b783c28a0d6e9dd64578ab96657c29bef8eb9",
+   "size": 24382
+  },
+  {
+   "path": "data/icons/022.png",
+   "sha256": "c49a3b5d8947b377f4f221cdacd4035d9926791b6ec3ab72019a69b78ce82cf5",
+   "size": 23034
+  },
+  {
+   "path": "data/icons/023.png",
+   "sha256": "36e5c135058134107b614f7af1bef5f3816da6d38414c2dd5bb83cdc98df9afe",
+   "size": 11409
+  },
+  {
+   "path": "data/icons/024.png",
+   "sha256": "db5162f56a461fdc46b90e12adc4468f9cffdef0482ef065757d3853694cbfe0",
+   "size": 12511
+  },
+  {
+   "path": "data/icons/025.png",
+   "sha256": "4745ace998398d2d48c146755961b388b22396d3234bd06be007cdaedccd2ab2",
+   "size": 22058
+  },
+  {
+   "path": "data/icons/026.png",
+   "sha256": "c1a2db8c2087ef1fb2c8e66d524200024f6a12e5f850fca1e177ad4d3fa47931",
+   "size": 20961
+  },
+  {
+   "path": "data/icons/027.png",
+   "sha256": "19e0329908ffa230941e75dfa172d213735d9d72c5ed5732aade6460abd350db",
+   "size": 20281
+  },
+  {
+   "path": "data/icons/028.png",
+   "sha256": "52f7d4f7a94a762b7b9c824e739fc399d9a060794a2bda229f052477d34be29c",
+   "size": 18825
+  },
+  {
+   "path": "data/icons/029.png",
+   "sha256": "7df715fe6de716e4a6a56e943a17bd51786efb3cd5808334e1975912064f7295",
+   "size": 25283
+  },
+  {
+   "path": "data/icons/030.png",
+   "sha256": "bd4daefcfc5ec322d721a869f07ebc137b5a47877b47b11ab1d13a906e0f866f",
+   "size": 11997
+  },
+  {
+   "path": "data/icons/031.png",
+   "sha256": "62505689d9f45cff5a588c568a2977be96cfd2315421a782aef14d405da33825",
+   "size": 21641
+  },
+  {
+   "path": "data/icons/032.png",
+   "sha256": "1bf18c394a0392b3da4a9fbae2a18d423f41b35871ed055238aac5dbf9d4c701",
+   "size": 17798
+  },
+  {
+   "path": "data/icons/033.png",
+   "sha256": "f32626a9334238d4e7017e81d76fcc0e3179d2ba0078888cad052f3142ebc3d4",
+   "size": 23144
+  },
+  {
+   "path": "data/icons/034.png",
+   "sha256": "6057389263bff8a82b3cd232e730d49445b83ee10e06e1760f04a14039396aa1",
+   "size": 23045
+  },
+  {
+   "path": "data/icons/035.png",
+   "sha256": "7ab56053b93f804c8383f0a5bc6abcadba02e464f7745103098ce36f14025dcb",
+   "size": 22036
+  },
+  {
+   "path": "data/icons/036.png",
+   "sha256": "f14a9ac72fa8011a0dda31d83152797f4772debf13bcd9db8eb652c04c29df8f",
+   "size": 21540
+  },
+  {
+   "path": "data/icons/037.png",
+   "sha256": "c511baccfec1d79381a4130fe4949b45dd7cc975fa33463d1a4c38ebe9baf36e",
+   "size": 24309
+  },
+  {
+   "path": "data/icons/038.png",
+   "sha256": "c5cf75e5052aac90789ab8781c7fbff621a2ef2b459b7aa9ddf9f83d74859cf7",
+   "size": 20367
+  },
+  {
+   "path": "data/icons/039.png",
+   "sha256": "08a8681c5e9116a49588f30c2d0becdb3275502ee9c6b0bf2fe25ae230f90f91",
+   "size": 14692
+  },
+  {
+   "path": "data/icons/040.png",
+   "sha256": "4ca9d5f48a379f8adf31593023f4121d33b94ba96c647dce899f57608ed17555",
+   "size": 18575
+  },
+  {
+   "path": "data/icons/041.png",
+   "sha256": "7049ba00b49cc391bee736d308922ecf7240718737052eb0ebd4d433e0b24f49",
+   "size": 23422
+  },
+  {
+   "path": "data/icons/042.png",
+   "sha256": "7f461ecef9957eb71f73dae8e673e75adc87177ee3af0a9915a53e74352498af",
+   "size": 20713
+  },
+  {
+   "path": "data/icons/043.png",
+   "sha256": "ea01f38ebadce0dfe3e004a26284840996b3d5e895463f9adbb054726c442105",
+   "size": 22175
+  },
+  {
+   "path": "data/icons/044.png",
+   "sha256": "79d740ba328266e83f4e5c56bc61ed4155ac2ff68aa7dff8cba4fa4c6a690af7",
+   "size": 19490
+  },
+  {
+   "path": "data/icons/045.png",
+   "sha256": "0dd09831cb94415551b5764a0dea97aac14e59a7472b316eb1bf7d40657e97ee",
+   "size": 16631
+  },
+  {
+   "path": "data/icons/046.png",
+   "sha256": "0dd09831cb94415551b5764a0dea97aac14e59a7472b316eb1bf7d40657e97ee",
+   "size": 16631
+  },
+  {
+   "path": "data/icons/047.png",
+   "sha256": "0dd09831cb94415551b5764a0dea97aac14e59a7472b316eb1bf7d40657e97ee",
+   "size": 16631
+  },
+  {
+   "path": "data/icons/048.png",
+   "sha256": "e514e05fd5a95d8e3ac5e1839b68ae51a4897c448d9f7f3a66e17b9bde9d482b",
+   "size": 22730
+  },
+  {
+   "path": "data/icons/049.png",
+   "sha256": "e514e05fd5a95d8e3ac5e1839b68ae51a4897c448d9f7f3a66e17b9bde9d482b",
+   "size": 22730
+  },
+  {
+   "path": "data/icons/050.png",
+   "sha256": "e514e05fd5a95d8e3ac5e1839b68ae51a4897c448d9f7f3a66e17b9bde9d482b",
+   "size": 22730
+  },
+  {
+   "path": "data/icons/051.png",
+   "sha256": "f9097269388d3f318421c1c231c3d6aa2e712014395392a56fec44628561ded1",
+   "size": 22838
+  },
+  {
+   "path": "data/icons/052.png",
+   "sha256": "f9097269388d3f318421c1c231c3d6aa2e712014395392a56fec44628561ded1",
+   "size": 22838
+  },
+  {
+   "path": "data/icons/053.png",
+   "sha256": "f9097269388d3f318421c1c231c3d6aa2e712014395392a56fec44628561ded1",
+   "size": 22838
+  },
+  {
+   "path": "data/icons/054.png",
+   "sha256": "4581ecaac3d8ed2af415a25f90715a0d3866361146ae165fd81b0c7928cdf555",
+   "size": 18075
+  },
+  {
+   "path": "data/icons/055.png",
+   "sha256": "f83ec7164651c28ee204bb2307082d5af58d3e710c9ea82547970877132d7f56",
+   "size": 18858
+  },
+  {
+   "path": "data/icons/056.png",
+   "sha256": "7eedc713479025e7de413c159de03052a02229d3f1d7c272e7d9671dee71975c",
+   "size": 21025
+  },
+  {
+   "path": "data/icons/057.png",
+   "sha256": "acb697840c6c8c66e751402793fe22144458ace3cae76d4130dd15c0f9a09e26",
+   "size": 23373
+  },
+  {
+   "path": "data/icons/058.png",
+   "sha256": "af4f4227eb92ae9fc6d71e132c845d1d2ac094135f93e129a7fe991776e64923",
+   "size": 13057
+  },
+  {
+   "path": "data/icons/059.png",
+   "sha256": "1fadf6b5229130552503d52bdb4dae97096d301d298a7118da1eeda4ac43eaa6",
+   "size": 23422
+  },
+  {
+   "path": "data/icons/060.png",
+   "sha256": "c0b846f5a2ccf4a950e875f9afa1b4ea01deea0d17d5dc45a42cffa40f2d0395",
+   "size": 14330
+  },
+  {
+   "path": "data/icons/061.png",
+   "sha256": "2be37f1a0831b4a9878c7db373b5d9318dd4dd42f9b53c6a5f9c81c9bce05fa1",
+   "size": 20899
+  },
+  {
+   "path": "data/icons/062.png",
+   "sha256": "f9097269388d3f318421c1c231c3d6aa2e712014395392a56fec44628561ded1",
+   "size": 22838
+  },
+  {
+   "path": "data/icons/063.png",
+   "sha256": "eec8bd5e70a515e6355b319f8613435cc04af2270772fb9a4711ade259276391",
+   "size": 14408
+  },
+  {
+   "path": "data/icons/064.png",
+   "sha256": "045926ef15189fceef101142fe2de1b5260d53200de1d844199fb1a16a6b3636",
+   "size": 19961
+  },
+  {
+   "path": "data/icons/065.png",
+   "sha256": "821a4a1c5b770b5e3850d0f5fb01ab0ff210d22b0d684ea1ca65dca6167934c3",
+   "size": 23279
+  },
+  {
+   "path": "data/icons/066.png",
+   "sha256": "c499fa4355140a4131fe57393d8163aab2547d6703b2c0cea1dd65ad583d940f",
+   "size": 19114
+  },
+  {
+   "path": "data/icons/067.png",
+   "sha256": "40c3d1d3bb31c3ffac4ea8921a4fd977bb81724afdda2bdf5a890326cd63088e",
+   "size": 14608
+  },
+  {
+   "path": "data/icons/068.png",
+   "sha256": "ae8685d3fe72f6a5dcda4f2173cc93c996cec8c852507c6868e02f74d09a5d06",
+   "size": 22123
+  },
+  {
+   "path": "data/icons/069.png",
+   "sha256": "be12c6db02a816d994323827f0975a06923e634432a14c7823df65ae900035bf",
+   "size": 19486
+  },
+  {
+   "path": "data/icons/070.png",
+   "sha256": "b4001016878367ed11c78e9502a3c174f7c9bca40fdab1918976991184aca961",
+   "size": 13184
+  },
+  {
+   "path": "data/icons/071.png",
+   "sha256": "45cca37057bc3504f8eac789574d626dbd3c026c343864b6e767c7db450ca14d",
+   "size": 18313
+  },
+  {
+   "path": "data/icons/072.png",
+   "sha256": "9b5b690f7e85477a0ba53a718068677df2f876cd44f29bfdf4390d34f818e0e7",
+   "size": 18010
+  },
+  {
+   "path": "data/icons/073.png",
+   "sha256": "8a2d0132a19e27008fed0384f0a627208b25efbe5062756f47dc2ea47d4b5ce0",
+   "size": 22474
+  },
+  {
+   "path": "data/icons/074.png",
+   "sha256": "18bfb4a1fb4a5ad8bf29372c50e9d5c9e7aee80a2e3b700e8870ee04dababe59",
+   "size": 21720
+  },
+  {
+   "path": "data/icons/075.png",
+   "sha256": "a71766200fe5c726d6e2adf8b6ae806d21e4e6b1274f771172caf0b917603307",
+   "size": 24378
+  },
+  {
+   "path": "data/icons/076.png",
+   "sha256": "5fc42ae07422fa10f65b61f12edd2b3879e7b1bc8e5e7ed1a293f599fdef8ab1",
+   "size": 21779
+  },
+  {
+   "path": "data/icons/077.png",
+   "sha256": "4d78ba21d7de85d4d92eb8b2458de26db4a933b3d87842ce472fa1d33e8189a8",
+   "size": 15921
+  },
+  {
+   "path": "data/icons/078.png",
+   "sha256": "b60003b157b7964f345dc9469e639f288a4d5b11151e435e37ce0a2c0cd002d9",
+   "size": 16045
+  },
+  {
+   "path": "data/icons/079.png",
+   "sha256": "472a9b2b460f57477350268662cbe15a0a58658026b30c3202568ac9716f83ba",
+   "size": 18103
+  },
+  {
+   "path": "data/icons/080.png",
+   "sha256": "7e16bd66e0dc1910efa83ad47145b3dad1299e679f6f2b7fb0dabf32ab335186",
+   "size": 22030
+  },
+  {
+   "path": "data/icons/081.png",
+   "sha256": "81204d84a8535cc0cb63f00c572fa6d89e356b4aec786e561401e30877feac45",
+   "size": 21707
+  },
+  {
+   "path": "data/icons/082.png",
+   "sha256": "e46b4cafc93ba35650b73b10b6c0d1c104c3b66241678bb3f14ab511ae0ed58f",
+   "size": 20010
+  },
+  {
+   "path": "data/icons/083.png",
+   "sha256": "84b2e1b15a8e51f8cb11d2c0bf90f602b4e2e3915cc7c6dd1dce43251864c1f3",
+   "size": 15277
+  },
+  {
+   "path": "data/icons/084.png",
+   "sha256": "61e771422f13887ea82d5e837a4acc2ae6323bd231d59070f6410d0a3d02c818",
+   "size": 20821
+  },
+  {
+   "path": "data/icons/085.png",
+   "sha256": "0dd09831cb94415551b5764a0dea97aac14e59a7472b316eb1bf7d40657e97ee",
+   "size": 16631
+  },
+  {
+   "path": "data/icons/086.png",
+   "sha256": "cb8a074c5ec20294a21d7a9fd91cee4d4a41923d87f3973eda40dbd7ef649016",
+   "size": 20790
+  },
+  {
+   "path": "data/icons/087.png",
+   "sha256": "07e6fd148d456dfbaa170552db2a9bc8a71a6ed634c915eb27753dceb5399102",
+   "size": 14060
+  },
+  {
+   "path": "data/icons/088.png",
+   "sha256": "80ea685d3450a5518cf48478a56f57fb241435f410c6fda084c0baf905961f4b",
+   "size": 20467
+  },
+  {
+   "path": "data/icons/089.png",
+   "sha256": "305177d87257ca0c352b380f74adc694da9b0e05908ef1f4b4deb812d603513b",
+   "size": 21046
+  },
+  {
+   "path": "data/icons/090.png",
+   "sha256": "5a6e5e8aa3dca69f3429c59d72abe131b2b51a0c8984fff2e40cf58cfecadefe",
+   "size": 21964
+  },
+  {
+   "path": "data/icons/091.png",
+   "sha256": "4ee1b291d502a4f17a53d371ca8fe9fec3da57284d02f858ba60e7157fa27c83",
+   "size": 20687
+  },
+  {
+   "path": "data/icons/092.png",
+   "sha256": "818f6b4dab38079957cc55a4e768993b0b6be8fc62ef6691d16cfe66e9236a86",
+   "size": 23272
+  },
+  {
+   "path": "data/icons/093.png",
+   "sha256": "772fb6468d5d45d69f1484720ec7c4f677307c8029412829a8d63dbb3f421083",
+   "size": 22235
+  },
+  {
+   "path": "data/icons/094.png",
+   "sha256": "6232a1a206d9d11e31987e9c60cac675d41177846d44107b995f1e7c5f63d6a0",
+   "size": 21790
+  },
+  {
+   "path": "data/icons/095.png",
+   "sha256": "faf9e7f8a4dd3f2f907802678c32eea551cc4408a832602f8dbbd6ec31dc24e8",
+   "size": 18493
+  },
+  {
+   "path": "data/icons/096.png",
+   "sha256": "206f29d30d748323cebf99ee306b3e5d95fb605911585a941c19b1511fb3fe9e",
+   "size": 19573
+  },
+  {
+   "path": "data/icons/097.png",
+   "sha256": "c0bcb017ae6062940af73491a35d3f4928e212cc973d06efbf491a4482175b18",
+   "size": 19217
+  },
+  {
+   "path": "data/icons/098.png",
+   "sha256": "6e56fc0074e20f5ab3b13740697948bac8656e052481280351004788fd37f909",
+   "size": 21316
+  },
+  {
+   "path": "data/icons/099.png",
+   "sha256": "c55c6cdf2d8d17ceab21e932d685c79943c70a3db0d00949f4d9817b058de6a3",
+   "size": 23221
+  },
+  {
+   "path": "data/icons/100.png",
+   "sha256": "c436f4dbec7775cfd2ccd7d6dbdc0d685789c162cfc4d4e6d374eeae7dd61b7c",
+   "size": 20607
+  },
+  {
+   "path": "data/icons/101.png",
+   "sha256": "f0258776dd5647469180fbc735eccef5ff732765200419f1e723effa2ac6f8d3",
+   "size": 20322
+  },
+  {
+   "path": "data/icons/102.png",
+   "sha256": "242ee2eb112dfcc470ea63435c227a56bc2c144e5e675df54da86c21b92ae18c",
+   "size": 20858
+  },
+  {
+   "path": "data/icons/103.png",
+   "sha256": "4168f8cdc8c6759d85e427d077131a3fd603370088c8a6ec2f475729022ec170",
+   "size": 19219
+  },
+  {
+   "path": "data/icons/104.png",
+   "sha256": "af107a08b179c950c6df85a4df6a109e7d0fda56161ebdfc892a52bbf730d58a",
+   "size": 21406
+  },
+  {
+   "path": "data/icons/105.png",
+   "sha256": "36a4254d8ff8a3f1f749cef4e225592707b4f15e2c983d6b0a2c710bcb60ba50",
+   "size": 19139
+  },
+  {
+   "path": "data/icons/106.png",
+   "sha256": "86595f9844bdcb1a48c53066d142b412fca7596b7b319f842e1285b3a4344b89",
+   "size": 13541
+  },
+  {
+   "path": "data/icons/107.png",
+   "sha256": "9d599065398e7dd8a80e93442ac87993c200c7f52f5d1f9429b3d3c397b81128",
+   "size": 20121
+  },
+  {
+   "path": "data/icons/108.png",
+   "sha256": "82b9706c116783ecf37176308d34d1da27bea2bd77892359644456ecc49c57c8",
+   "size": 20982
+  },
+  {
+   "path": "data/icons/109.png",
+   "sha256": "ef24ea908c01aaff50cd158efb4f8debb3f9647ce807eb0462fdba76faf9e73b",
+   "size": 21629
+  },
+  {
+   "path": "data/icons/110.png",
+   "sha256": "3dd29d4bfaac64a86d3b7f5a81a83373153850bd13cbce214d833a15b58c7e9a",
+   "size": 18189
+  },
+  {
+   "path": "data/icons/111.png",
+   "sha256": "8dd1ce58868d977d3f8733f807b0d9969aa340eb36a72c91c0e6a8ca5b83d047",
+   "size": 21263
+  },
+  {
+   "path": "data/icons/112.png",
+   "sha256": "26bc5ac4daf5c8a20dc5e8a61e0bc8f98a9a5c25b2795fdcea3684ed8198beff",
+   "size": 21220
+  },
+  {
+   "path": "data/icons/113.png",
+   "sha256": "ab7ee70a04d3768993ad2dc4c4094c1d1a3efade2084acc8edd338df89a17c62",
+   "size": 19384
+  },
+  {
+   "path": "data/icons/114.png",
+   "sha256": "c8fbd4c8f756c1b5782d186dade3ff25ce8a960f18a1c75f26df506fdb079f45",
+   "size": 19314
+  },
+  {
+   "path": "data/icons/115.png",
+   "sha256": "040cef6a91e7bbcf8e165d1b26b813eb0acaab7a77ce786e78b520921eb6439a",
+   "size": 22301
+  },
+  {
+   "path": "data/icons/116.png",
+   "sha256": "fd9b4cb213288181f2763d1b753f9f8232c949024c804c55a58e43306fb1adc3",
+   "size": 22064
+  },
+  {
+   "path": "data/icons/117.png",
+   "sha256": "9d611d329b3dc651aff15264ce7246d23873004e4031e5fb6696a8c857779de0",
+   "size": 23474
+  },
+  {
+   "path": "data/icons/118.png",
+   "sha256": "f256f41c05d5044102ce78b2b94fedf1e63f140c36e8297e99e1c2d9d7b20075",
+   "size": 21246
+  },
+  {
+   "path": "data/icons/119.png",
+   "sha256": "8a143700c8d0ea9abfb7b28bd1a0ce99fa006d3cf5f6461031f3aa942d40c2c4",
+   "size": 21841
+  },
+  {
+   "path": "data/icons/120.png",
+   "sha256": "a3ffa0d153928fe23b767b88eff13b356c0ce767f5bf31d6c7ef26af61868a5e",
+   "size": 18715
+  },
+  {
+   "path": "data/icons/121.png",
+   "sha256": "df68c6072d510fa03509ceea2696cc743470cf2bd2e616b165a3d3fb4ab160be",
+   "size": 22096
+  },
+  {
+   "path": "data/icons/122.png",
+   "sha256": "682c0fb28092696814adba307fd16a277127b04b5034c7e0f18cfb9fb3459166",
+   "size": 23428
+  },
+  {
+   "path": "data/icons/123.png",
+   "sha256": "a98b751974c435759c190060ec2de4c65c00b01c6602a2bc6900af0c2c97461e",
+   "size": 23591
+  },
+  {
+   "path": "data/icons/124.png",
+   "sha256": "fe593c547ea2812aa76e5d0367f4403c151d88e3443f7d5acda6e2131f6b8bab",
+   "size": 23213
+  },
+  {
+   "path": "data/icons/125.png",
+   "sha256": "54236aa015d77a9731b542a77f73f90246b9b4e5f6ae084a5ed9b737163c3c65",
+   "size": 20357
+  },
+  {
+   "path": "data/icons/126.png",
+   "sha256": "158dcb987924b7ad92ed7593377bc8f4fec4816010e9b81068ea43dfce3e989a",
+   "size": 21746
+  },
+  {
+   "path": "data/icons/127.png",
+   "sha256": "c806b1f9f4de89ef4bd3af6966c512e050f757b6358457bf5f0a9d5c1c29afa7",
+   "size": 20733
+  },
+  {
+   "path": "data/icons/128.png",
+   "sha256": "c0d50ae65aca923e48244d7afb45293b953f2ca807a767eb204847c20d7ade6a",
+   "size": 19888
+  },
+  {
+   "path": "data/icons/129.png",
+   "sha256": "1bbecde7b0ac3d5c2565957e0faa0474bd2e37877aff456abb1b8715ff2789bb",
+   "size": 19484
+  },
+  {
+   "path": "data/icons/130.png",
+   "sha256": "3c034f8123e8db3dbd116baf1794c261978ed4074942777dae81cd87136b77af",
+   "size": 19959
+  },
+  {
+   "path": "data/icons/131.png",
+   "sha256": "979f300b741231d9ee16cddcefe5f6ee2c54907aaacbf9dd98045bacba31a6c0",
+   "size": 17800
+  },
+  {
+   "path": "data/icons/132.png",
+   "sha256": "6e634738d80b8fbcbafa231f96bd96b432cfdfbbf76ae7a87ed35c2506c69383",
+   "size": 18856
+  },
+  {
+   "path": "data/icons/133.png",
+   "sha256": "dac63abff102654077ff0d1dc95892198614f1ab91e39689c97d980e84f9ec8d",
+   "size": 19343
+  },
+  {
+   "path": "data/icons/134.png",
+   "sha256": "73a5718bda1178bfc31f1ad3b61ba7aab30e112c985a50f30431606e5229fd20",
+   "size": 18176
+  },
+  {
+   "path": "data/icons/135.png",
+   "sha256": "8c0d4cc44a2d20a94cecc039c64ea839f6335f304b871d174a61ceeebe12418a",
+   "size": 18581
+  },
+  {
+   "path": "data/icons/136.png",
+   "sha256": "7df85eaf340b5a307f823fce08b6e7f98b4d51526dd11c905985630ff50cc76c",
+   "size": 22869
+  },
+  {
+   "path": "data/icons/137.png",
+   "sha256": "60eb938ec28f5af8a617f27a15a6aceb2c00f296a4ab26f3e6ee25662e384819",
+   "size": 18581
+  },
+  {
+   "path": "data/icons/138.png",
+   "sha256": "83cd773e2ee0638543938adf0352dcd5897a4862be63a693146b9ff76ba77a78",
+   "size": 17344
+  },
+  {
+   "path": "data/icons/139.png",
+   "sha256": "0811f6c53f21c524e8c43156202f43e9d62e7367caeaeaa89f22cd1027328dce",
+   "size": 18215
+  },
+  {
+   "path": "data/icons/140.png",
+   "sha256": "db78b8c3f5386c265667e209216bdb1f177d78606d746a0ec33d9fa41a80c834",
+   "size": 21471
+  },
+  {
+   "path": "data/icons/141.png",
+   "sha256": "f792f5161735873a8a50f4e41cd1d5a60791efd370a4f8fe36e80366d822d1e6",
+   "size": 21444
+  },
+  {
+   "path": "data/icons/142.png",
+   "sha256": "67e2fe8fa628638787e73f66ad1ab1a1558a1ad67f0485c6973698b3bd80b2ff",
+   "size": 22063
+  },
+  {
+   "path": "data/icons/143.png",
+   "sha256": "1381de016d82cfd0fdc82683182f6bd3030c49d80f0ec4fab0542f7b194cf13f",
+   "size": 22271
+  },
+  {
+   "path": "data/icons/144.png",
+   "sha256": "e18f0f8b6e0bea247d0032c4b7ea3cc05d4f9f0ed8ee507cbbe7c09d8773f60e",
+   "size": 24460
+  },
+  {
+   "path": "data/icons/145.png",
+   "sha256": "3626278186998d41753e251d81d951ac6ba79e29a96cf04195c23063b6c3ed71",
+   "size": 20173
+  },
+  {
+   "path": "data/icons/146.png",
+   "sha256": "208f9ab0e7f99e597c41a643b2c108290b792cc883e639f004ec65ef8b1c36cc",
+   "size": 21184
+  },
+  {
+   "path": "data/icons/147.png",
+   "sha256": "f7b2dd7fda049a845dfdbc53b630da70f5cef85b8dd02274b84ab9cc45ea5bcb",
+   "size": 18997
+  },
+  {
+   "path": "data/icons/148.png",
+   "sha256": "c6dcf8316fc9b3a0c6ec83412c25be7dc3ef3933d716dcc1858baa158f253cba",
+   "size": 20850
+  },
+  {
+   "path": "data/icons/149.png",
+   "sha256": "399b072bf115e6c411dcb948e4a12e2116f0a9d5915342f1c423ec742d5b15b1",
+   "size": 21536
+  },
+  {
+   "path": "data/icons/150.png",
+   "sha256": "29c7917abf5d79af8469e00b5c49607b188780a0b3390cb1e4e6b5321129cdb5",
+   "size": 25140
+  },
+  {
+   "path": "data/icons/151.png",
+   "sha256": "2c91757a107fff95e8e9df0c1ea2a8dfb6f4aa50046eaa32d4d97472c44872e6",
+   "size": 24616
+  },
+  {
+   "path": "data/icons/152.png",
+   "sha256": "5126a296dee13a5a4aa118691e2a67f75a3d1077181fa99b6a49a9a1f4d35bb1",
+   "size": 13625
+  },
+  {
+   "path": "data/icons/153.png",
+   "sha256": "e1035b488012acc06cabc445a9b80bbe10a222b0d607fa560500b333347b49ee",
+   "size": 17111
+  },
+  {
+   "path": "data/icons/154.png",
+   "sha256": "bd65f1a0571dedef72eee92ddd6ccbe080ca700cdfcf74397d062d374bc0587f",
+   "size": 15696
+  },
+  {
+   "path": "data/icons/155.png",
+   "sha256": "1af32b508b054052ab5cf03956ba2eda5205797dc45532c834d7097ca4e927f4",
+   "size": 15558
+  },
+  {
+   "path": "data/icons/156.png",
+   "sha256": "5d094bce5bbf82e1e3e3c214f7d650187abad686f58d2731363b3214de7722bc",
+   "size": 23881
+  },
+  {
+   "path": "data/icons/157.png",
+   "sha256": "184b3831de7d0973549b85c7b0e39ff6b37e32f66a5153efc9154a91a30f606a",
+   "size": 27174
+  },
+  {
+   "path": "data/icons/158.png",
+   "sha256": "bfa4821026f5c86070e3a99373021c464387e015a68557376081f96cae8888e1",
+   "size": 21112
+  },
+  {
+   "path": "data/icons/159.png",
+   "sha256": "2c6a4fd55b2d3aab4a8788138c037acd8f4795c4bbe7857c1db6b5a0523cc150",
+   "size": 18728
+  },
+  {
+   "path": "data/icons/160.png",
+   "sha256": "ff355628b83951f955a2dc133605df004a3b482198ee4c64d439fdbb11fa52af",
+   "size": 15832
+  },
+  {
+   "path": "data/icons/161.png",
+   "sha256": "72708fed473f22c620c8b1b7d96ddd72af6d96e27550c908f6a76ffe3b125c2d",
+   "size": 24707
+  },
+  {
+   "path": "data/icons/162.png",
+   "sha256": "96934b862cefa786c3c51685076b60b42069ba51cd3f3015b4baaadc9f36c7e2",
+   "size": 17077
+  },
+  {
+   "path": "data/icons/163.png",
+   "sha256": "da3200623568267e89b6d96b907ef2e86a04d21a77d72df8e8714649b403ead0",
+   "size": 11846
+  },
+  {
+   "path": "data/icons/164.png",
+   "sha256": "84ecc3be9382d0c3a08271d93718731a151076c367fe8e4af1094f203921ba69",
+   "size": 19638
+  },
+  {
+   "path": "data/creature_icons/001-calico-koi.png",
+   "sha256": "6fff082f595726b827af48655a232b1d4827e9ad08998782929f0d348ac9ddbe",
+   "size": 20895
+  },
+  {
+   "path": "data/creature_icons/002-grass-carp.png",
+   "sha256": "3de8df48d6eee4e18f588ad6120f1c22a353e220250607e8d779bf9b38a3f1cc",
+   "size": 18967
+  },
+  {
+   "path": "data/creature_icons/003-rainbow-trout.png",
+   "sha256": "b22b648cba6a20805f898d595cba4d5ef9b311b53ed03e246d3e8ea009685b64",
+   "size": 21509
+  },
+  {
+   "path": "data/creature_icons/004-mosquitofish.png",
+   "sha256": "21b61a837cdd6c4c72295f3dca4b591737a2faaee39cd0d3ef8ccfbeb718e90d",
+   "size": 21325
+  },
+  {
+   "path": "data/creature_icons/005-red-line-torpedo-barb.png",
+   "sha256": "2558f31ece88d54691a0ad85a2bdcd86cc2cef00e18325533b5489c30b6f0eb0",
+   "size": 20483
+  },
+  {
+   "path": "data/creature_icons/006-redmoon-snakehead.png",
+   "sha256": "77395eb811a3235176d2f4fec6355f6eda7d7f1d845123071738cc38e474f496",
+   "size": 19787
+  },
+  {
+   "path": "data/creature_icons/007-bluegill.png",
+   "sha256": "4da784b240ed0ca6f89db4d8f0d77eb4f67efc5219520c13017202630c9a1977",
+   "size": 30963
+  },
+  {
+   "path": "data/creature_icons/008-black-carp.png",
+   "sha256": "8ff3aa9a8461a6dd4c0c84be8e85f40cb4c47cffa794047daa462a56e846fd57",
+   "size": 20042
+  },
+  {
+   "path": "data/creature_icons/009-rice-fish.png",
+   "sha256": "0dbddc32ee6c58bf7a3efc530123e7c43b581e4f16f018460563c36c7c55dbc7",
+   "size": 19946
+  },
+  {
+   "path": "data/creature_icons/010-shadow-bass.png",
+   "sha256": "255f3454c95333fddbf2e015e5012189fba41480f2dae894fa4eb6f0c7ba9f6f",
+   "size": 25505
+  },
+  {
+   "path": "data/creature_icons/011-white-cloud-minnow.png",
+   "sha256": "30a21f25b0d397c68bccf668253ac75664e57b5f2e79d5eac5cd50235a5b772a",
+   "size": 26318
+  },
+  {
+   "path": "data/creature_icons/012-golden-rainbow-trout.png",
+   "sha256": "b1749ef3fe7e549f0d7508974927ec92a6574af4a820e6b8deb60a8d2efa5798",
+   "size": 19824
+  },
+  {
+   "path": "data/creature_icons/013-sockeye-salmon.png",
+   "sha256": "4942e5f51eb515d959c44a3eb67b509eab2804c35ab0fdcde2bbd6fa234a2079",
+   "size": 18491
+  },
+  {
+   "path": "data/creature_icons/014-black-tilapia.png",
+   "sha256": "9f72feea43b929665f279dc0bb8966f9bdb8877ae8910023b5e862729b67929e",
+   "size": 30857
+  },
+  {
+   "path": "data/creature_icons/015-red-tilapia.png",
+   "sha256": "32309254e0ec70f5da070a02848c48acd63d178f89efdf75e2d60f658c8615c6",
+   "size": 28411
+  },
+  {
+   "path": "data/creature_icons/016-golden-wonder-killifish.png",
+   "sha256": "9a118656a67140837a2bcb8ed9c1bd8c3045b0a95dd7fa05747912e3ef95d3dc",
+   "size": 20613
+  },
+  {
+   "path": "data/creature_icons/017-phoenix-barb.png",
+   "sha256": "07a146f4d789e37e645e2607bc38196c34f8444097b94628ba9c7cc15af7a44f",
+   "size": 19920
+  },
+  {
+   "path": "data/creature_icons/018-giant-snakehead.png",
+   "sha256": "dc2aab2c2f69ed7f09d43a45b39c668c8db5e3ef11ee767a5747f24b2f7b30cf",
+   "size": 23130
+  },
+  {
+   "path": "data/creature_icons/019-piranha.png",
+   "sha256": "b3a78d0f9863941f9e86eea756e23c7de9a307f6ef56220ff4b1d3c815dc314b",
+   "size": 26580
+  },
+  {
+   "path": "data/creature_icons/020-oscar.png",
+   "sha256": "e8117abc50d270d73a0f10bd95e3c7eeb8244db95001664ff1106e36a63458c8",
+   "size": 24588
+  },
+  {
+   "path": "data/creature_icons/021-blackfin-pearlfish.png",
+   "sha256": "515b679a5a42b7b021363f125ee0333266dcb9efffdfcb82be99e05592601e7d",
+   "size": 21843
+  },
+  {
+   "path": "data/creature_icons/022-speckled-peacock-bass.png",
+   "sha256": "4f56b2cd25194d642c26d6691638d904bcf7a60e65db237c0b8280105fee244e",
+   "size": 26913
+  },
+  {
+   "path": "data/creature_icons/023-ropefish.png",
+   "sha256": "bcb8fbd81484c4fdfe35f80d39a74f0fb2f89bc8a0f7bfbeeeb7d68f8ae760d3",
+   "size": 13666
+  },
+  {
+   "path": "data/creature_icons/024-blue-neon-cichlid.png",
+   "sha256": "d0441865da88f14079fc11485e4ef82dfb15f9378418d7ed3e82d24c58b4775a",
+   "size": 21695
+  },
+  {
+   "path": "data/creature_icons/025-orange-blotched-pacu.png",
+   "sha256": "aa541b7ad27f696ad03e3acd8a6db8764ee2de95a2c3297e638c044101b07a07",
+   "size": 25517
+  },
+  {
+   "path": "data/creature_icons/026-red-spotted-loach.png",
+   "sha256": "17bd4e17ed4ffc89dbe2418bef9104207bf46e978895b88fd437b0b5262fc592",
+   "size": 17094
+  },
+  {
+   "path": "data/creature_icons/027-eel-loach.png",
+   "sha256": "ec27a543f50090bc224394317b6331214d15e7be601af6582c8b27ce1500eb61",
+   "size": 17995
+  },
+  {
+   "path": "data/creature_icons/028-yellow-dappled-koi.png",
+   "sha256": "ba50fbe2711ca2fa2c9567f7089858fd66d56d502d57188c0e1d076e5bbc4f89",
+   "size": 22697
+  },
+  {
+   "path": "data/creature_icons/029-hooksnout-carp.png",
+   "sha256": "578133a9b543c650c9b33e08e7ae300695c07714d01c45adef210784fbf2dcd8",
+   "size": 19741
+  },
+  {
+   "path": "data/creature_icons/030-light-s-bitterling.png",
+   "sha256": "10fe75da97228492c33afbe02a5468ed4d013201c17a29934096e41ca1a305d1",
+   "size": 26597
+  },
+  {
+   "path": "data/creature_icons/031-river-tonguesole.png",
+   "sha256": "6a737d61dcefd1e63902792471611ab8dd6015f01ff4a3b8ae00efd2b6fd69a2",
+   "size": 25666
+  },
+  {
+   "path": "data/creature_icons/032-dwarf-snakehead.png",
+   "sha256": "d277c9593297d77d0e3de10d6571ab3bdb74f8f4eb7830a2fd1fc4aa86eeb711",
+   "size": 20864
+  },
+  {
+   "path": "data/creature_icons/033-red-striped-perch.png",
+   "sha256": "c2c1e9f239261514deea7b5631808569dc0896796f6fafcfaf787105543fc4e1",
+   "size": 27837
+  },
+  {
+   "path": "data/creature_icons/034-spined-loach.png",
+   "sha256": "9f09aec6544ff2a24d7933acfd92c95cfcfdb5f62448be7b68f9b7216efe4b3c",
+   "size": 17087
+  },
+  {
+   "path": "data/creature_icons/035-electric-yellow-cichlid.png",
+   "sha256": "5d3e49895609c322d27da9729d252a2b2599b3bff6e312866995e4f15e5370fc",
+   "size": 23319
+  },
+  {
+   "path": "data/creature_icons/036-hummingbird-tetra.png",
+   "sha256": "232adbcb62ccf5e233f67d163b5af37c353133bb7cb9565d7da4fc6ef77e4c3a",
+   "size": 21829
+  },
+  {
+   "path": "data/creature_icons/037-royal-tetra.png",
+   "sha256": "e8f3dd8a6d0767c691f6367534e37bcc6efb9db5eddbbf4780baa6287ca2369c",
+   "size": 23287
+  },
+  {
+   "path": "data/creature_icons/038-golden-threadfin-bream.png",
+   "sha256": "5915a15601b244d403a8ddffba9218c110e11edfcd2b483df555957d1edcaa20",
+   "size": 20253
+  },
+  {
+   "path": "data/creature_icons/039-blackspot-tuskfish.png",
+   "sha256": "1fad88c52bbc461d585a3a6ca0ac97d38d7b5c96bb06aefff2bd47e616c29a53",
+   "size": 27037
+  },
+  {
+   "path": "data/creature_icons/040-silver-pomfret.png",
+   "sha256": "f6b0fadf29f874b7de2351cb1ed4d5d72d386dfe53b85b266470cb6b7f301ac8",
+   "size": 22356
+  },
+  {
+   "path": "data/creature_icons/041-longtail-butterfly-ray.png",
+   "sha256": "976834d057ae08d0369dc3d1c6fc05fcf40b56e5634603a3092fd6ae0fe93b87",
+   "size": 18440
+  },
+  {
+   "path": "data/creature_icons/042-regal-tang.png",
+   "sha256": "c1dc370558231a7e69398ff1a2f2b6ced321b59b0ec1cd8bef17cf0c8d830ea1",
+   "size": 24965
+  },
+  {
+   "path": "data/creature_icons/043-blue-blanquillo.png",
+   "sha256": "0674705488670ba4fb16a264a0b41101f53d87aa08a50ec7c276764a7ca76f31",
+   "size": 19381
+  },
+  {
+   "path": "data/creature_icons/044-moonfish.png",
+   "sha256": "5dc9f1d0bd9b45d66b97d3bc1033099ebc12088cb06d15618d8b9e321cb35c77",
+   "size": 15708
+  },
+  {
+   "path": "data/creature_icons/045-emperor-angelfish.png",
+   "sha256": "8c0edccc10c22a02e1a8e503785a402ec493aac99ef0860c773086d79f21c907",
+   "size": 28636
+  },
+  {
+   "path": "data/creature_icons/046-large-yellow-croaker.png",
+   "sha256": "8b84c99d1dc8b7656e3397fcf31aed8d2cdc9ec10e56df2b07a72281acfacbe0",
+   "size": 19357
+  },
+  {
+   "path": "data/creature_icons/047-sardine.png",
+   "sha256": "a48d69261156513b319475283fd129ee389ed55f3bbe5b58fad1fe1f0496afb4",
+   "size": 17959
+  },
+  {
+   "path": "data/creature_icons/048-pink-square-anthias.png",
+   "sha256": "5bc7d54e757f481b1109c254bd8836f985821a255e600a022861d382e9d0541f",
+   "size": 27628
+  },
+  {
+   "path": "data/creature_icons/049-ornate-angelfish.png",
+   "sha256": "9772a6cf4c79fbec43203c3974ad1f813474603b3a808a24aea1febb1306b7d3",
+   "size": 23880
+  },
+  {
+   "path": "data/creature_icons/050-bluelined-angelfish.png",
+   "sha256": "1dbea0c227869e2139e113e8d395a9092e3f64daa826bccb440555a8432af8f4",
+   "size": 28113
+  },
+  {
+   "path": "data/creature_icons/051-bay-salmon.png",
+   "sha256": "24efdb824e19003276c25888a96c9ad08fb5ee2ba42daca98cb8cf9f2de998ca",
+   "size": 20996
+  },
+  {
+   "path": "data/creature_icons/052-small-yellow-croaker.png",
+   "sha256": "6faaab46f85f43bb0db401149949db977b92afc4af5e05e7af1b05148498ad99",
+   "size": 23171
+  },
+  {
+   "path": "data/creature_icons/053-blue-trim-parrotfish.png",
+   "sha256": "3e933e3eff0f58481fcabda78d8a8ef9d3115a463c90f67ab90079905c392c9c",
+   "size": 26382
+  },
+  {
+   "path": "data/creature_icons/054-red-breasted-wrasse.png",
+   "sha256": "51f30f057eafaff2c8572cf7b5dd2255d6b21c0e91cb3fc89cd88e0a894fad01",
+   "size": 29664
+  },
+  {
+   "path": "data/creature_icons/055-royal-angelfish.png",
+   "sha256": "2b1d52bc3a48366c6e2a89139b4774c9e4326ed5c45062baeac633b21802da65",
+   "size": 26854
+  },
+  {
+   "path": "data/creature_icons/056-leopard-whipray.png",
+   "sha256": "a21f2e58e9e20de026ad77925166baa615bb174f8c58506747f0288bb9c00622",
+   "size": 24843
+  },
+  {
+   "path": "data/creature_icons/057-blue-tang.png",
+   "sha256": "26893177cf8797a8337bd5b8d0e9396c95fab8702b4df569a9a3de632521a5aa",
+   "size": 24266
+  },
+  {
+   "path": "data/creature_icons/058-anchovy.png",
+   "sha256": "27164a57f862d7e67d845f1fd3be8600c6f6e36ca24982a8692d42edd102944b",
+   "size": 18074
+  },
+  {
+   "path": "data/creature_icons/059-red-hind.png",
+   "sha256": "5eadb4ffc97dda8681f5c2ea92e1a10db4ba1352668fcaf55948345a6ffbebc3",
+   "size": 28927
+  },
+  {
+   "path": "data/creature_icons/060-four-line-wrasse.png",
+   "sha256": "31fcc4dc30f89c22cc93290edd93e43334ed2faf45354f23537b3195de02258a",
+   "size": 21663
+  },
+  {
+   "path": "data/creature_icons/061-yellowfin-tuna.png",
+   "sha256": "6daff65c4b2bdc4e730d50f061ff33605a2a589f038adb16813cc444549cef3c",
+   "size": 19732
+  },
+  {
+   "path": "data/creature_icons/062-rainbow-parrotfish.png",
+   "sha256": "4a7a9151194756a1f829c651f10c2b27ce3bda426ea4ccd985db09521e770a5c",
+   "size": 23634
+  },
+  {
+   "path": "data/creature_icons/063-whiptail-stingray.png",
+   "sha256": "98df435ccbf2f217cbd23061ebf942110974ee8b3966cf7400948758e43bb467",
+   "size": 14609
+  },
+  {
+   "path": "data/creature_icons/064-yellow-boxfish.png",
+   "sha256": "d08e77d584c1f3de09fe3f54d6ad9731fe81ee4e80c0100b1ad7a8a27c20ae51",
+   "size": 23924
+  },
+  {
+   "path": "data/creature_icons/065-milkfish.png",
+   "sha256": "8416e0a286ff7452c5800bac41f39a6e5246e3f2f0cf96c6269b078eff578e3c",
+   "size": 19859
+  },
+  {
+   "path": "data/creature_icons/066-clownfish.png",
+   "sha256": "1ed89a283bb5ae22d06e3d05c9d4eea56df01aa6c3189109f1fcceac190c7338",
+   "size": 29692
+  },
+  {
+   "path": "data/creature_icons/067-barred-spinefoot.png",
+   "sha256": "6916a771c5fa6935ca3e502bcf8c6ebab64f83eda6ce1a34e01bc7b66375bf79",
+   "size": 29684
+  },
+  {
+   "path": "data/creature_icons/068-giant-bluefin-tuna.png",
+   "sha256": "8268eec49f5188acb549a1624bd277a37de0c2a7f3d7d53a42065f92a9dc0d10",
+   "size": 20573
+  },
+  {
+   "path": "data/creature_icons/069-fairy-basslet.png",
+   "sha256": "a40f8c106c295d615b0eb7784212b148817fa6e193534a93913858aa9b5ef2b6",
+   "size": 25916
+  },
+  {
+   "path": "data/creature_icons/070-turbot.png",
+   "sha256": "c442487ecdcb900a306b2a69165cacf7e1e13deb91f7d91b22e2c6639f4d4899",
+   "size": 26477
+  },
+  {
+   "path": "data/creature_icons/071-gray-angelfish.png",
+   "sha256": "cb91bda8948ec83f5b8ffbdc0f0463b12ddffab1f895f3767bb356124ed15ed1",
+   "size": 23119
+  },
+  {
+   "path": "data/creature_icons/072-kaluga.png",
+   "sha256": "2a839dcd3c1d1f08997b14e5a873dd3b00a0e5e4d733f53949ae6460f2a91a6e",
+   "size": 15532
+  },
+  {
+   "path": "data/creature_icons/073-arapaima.png",
+   "sha256": "cd716ed93afdefe34d2bd7df0764d8c403e641b7b291af88329e75235b21aed7",
+   "size": 19406
+  },
+  {
+   "path": "data/creature_icons/074-largetooth-flounder.png",
+   "sha256": "37f704c0568a4746ab1047fd76ac17e21fb50293a85f4e3a9911a635dcd32cf0",
+   "size": 26393
+  },
+  {
+   "path": "data/creature_icons/075-alligator-gar.png",
+   "sha256": "f15adfa0da2b62d4a8bddd0da980535e4702bf4ab042db0f1f95b14a5a483e55",
+   "size": 16965
+  },
+  {
+   "path": "data/creature_icons/076-obscure-pufferfish.png",
+   "sha256": "b8d5761f897002c1843a04749184c5380af7c995b4c413942a7bb61602cf3991",
+   "size": 25677
+  },
+  {
+   "path": "data/creature_icons/077-unicorn-sole.png",
+   "sha256": "cb03731b8e6a59bb4178b36cc9e0f436fd64d4163c3aa0e093045cb5ee7be03d",
+   "size": 26292
+  },
+  {
+   "path": "data/creature_icons/078-goldfish.png",
+   "sha256": "995248f80ac7899a551275d51587025136b9ec6e86d60fb4be913476d0271e12",
+   "size": 26367
+  },
+  {
+   "path": "data/creature_icons/079-orangeback-fairy-wrasse.png",
+   "sha256": "deb2af286637147faf1c6d5069f2f01247a1e24cdcbded5cbd74c799a4682535",
+   "size": 26102
+  },
+  {
+   "path": "data/creature_icons/080-pond-smelt.png",
+   "sha256": "2f8d553b517e423516e0e21c9c79ca480185ef8e1b4310fa46e96787a8a22f03",
+   "size": 18454
+  },
+  {
+   "path": "data/creature_icons/081-cod.png",
+   "sha256": "6ada80dd7262809bc0cdfce7c8e3aae8aec00c9c6078d2d4c2f22cb819d528e6",
+   "size": 21028
+  },
+  {
+   "path": "data/creature_icons/082-seagrass-wrasse.png",
+   "sha256": "0916f1fdf0a7730dfdb909c2332b00824ac3c4754db95ce749dfd783c62cb959",
+   "size": 26552
+  },
+  {
+   "path": "data/creature_icons/083-yellowfin-seabream.png",
+   "sha256": "005c38f3131253da2cb48f4de1dbbad8bef3ed14cd3dd0942bfceccbba91cfd4",
+   "size": 27018
+  },
+  {
+   "path": "data/creature_icons/084-ocean-sunfish.png",
+   "sha256": "13fb83fe9212c29b0200c94848fe726f125e0329f91f82642bce29c62c375129",
+   "size": 16211
+  },
+  {
+   "path": "data/creature_icons/085-tiger-puffer.png",
+   "sha256": "a18d06c767f0ca5028bca5d3374165446e23bffae829a9488529b68e60e191e7",
+   "size": 25847
+  },
+  {
+   "path": "data/creature_icons/086-snowflake-moray.png",
+   "sha256": "c0e6f6ca9db85848a0dbc3421cd2acb3bec73cfe3c67c5be199ad1c36da2b6ef",
+   "size": 11152
+  },
+  {
+   "path": "data/creature_icons/087-chum-salmon.png",
+   "sha256": "b8befa184a05f53206bdabc04135321f28a2109c4ff2208054e82818ca214d96",
+   "size": 18987
+  },
+  {
+   "path": "data/creature_icons/088-noodlefish.png",
+   "sha256": "67ab0e07896c6936872fdb8028548f8c75ac4a50f750f1cb07a6d2e606255da5",
+   "size": 15847
+  },
+  {
+   "path": "data/creature_icons/089-cherry-salmon.png",
+   "sha256": "9cd34a235c407f2a0a58386b5f6bf7315ebea3a6c6df439b46a407b434bb8b0b",
+   "size": 21000
+  },
+  {
+   "path": "data/creature_icons/090-red-garra.png",
+   "sha256": "a73f2bc428c620701c0fec07c25b7224dc2b6d43a0da2ad65158f2e01a0ec33b",
+   "size": 22173
+  },
+  {
+   "path": "data/creature_icons/091-silver-arowana.png",
+   "sha256": "a2902923f04652633fdc10b469d2c105c290c262951b7db4e268a1c5a9548435",
+   "size": 15154
+  },
+  {
+   "path": "data/creature_icons/092-giant-freshwater-stingray.png",
+   "sha256": "cc84351de744d9d45a52c0c6ff412018091710be1b9ac7ccdc9de75baa7adad5",
+   "size": 13982
+  },
+  {
+   "path": "data/creature_icons/093-zebrafish.png",
+   "sha256": "efd0a92045a139a0c56aedaa4d5b0468685e33d677d48f05289b6730230e1fd0",
+   "size": 20573
+  },
+  {
+   "path": "data/creature_icons/094-rainbow-shiner.png",
+   "sha256": "403f5362f0925aa9a96621b752842dd3cef229a9ca204db3ac3834ad56bfee2b",
+   "size": 22540
+  },
+  {
+   "path": "data/creature_icons/095-whitespotted-pike.png",
+   "sha256": "c37823159a866dfd430eafdd798d102eaffc833f399e2a5099a3f5cec1e84801",
+   "size": 18068
+  },
+  {
+   "path": "data/creature_icons/096-blackspotted-pike.png",
+   "sha256": "f803e2282b1b85fea689e007c9abef497dd6114649bf5fc2b889eb783caebed7",
+   "size": 17721
+  },
+  {
+   "path": "data/creature_icons/097-silver-pacu.png",
+   "sha256": "5105ca760979ccbc7c8b09a4ba82d8b3d4be30c8c6097e155bc2657dacacad51",
+   "size": 24135
+  },
+  {
+   "path": "data/creature_icons/098-gold-leopard-dojo-loach.png",
+   "sha256": "884813f7b76727f4e5ca0bd3eeefc330c743bdd84d0d7a9f51e1c00c79b6f08b",
+   "size": 16613
+  },
+  {
+   "path": "data/creature_icons/099-pinktail-triggerfish.png",
+   "sha256": "38a2a817f152871416ebd003ada61f7d37e1fc5206dc6feb6de9c01c3087975e",
+   "size": 25137
+  },
+  {
+   "path": "data/creature_icons/100-brown-marbled-grouper.png",
+   "sha256": "e5b8520623d87e5e0d0d55784911ee42663d56cdf065f77b07ccbdc567d0ea1f",
+   "size": 27679
+  },
+  {
+   "path": "data/creature_icons/101-spaghetti-eel.png",
+   "sha256": "3d07dc3a6f357b240959ef4497115a5fe927457d7e9a98573072b0a24d1615ac",
+   "size": 8174
+  },
+  {
+   "path": "data/creature_icons/102-sweetfish.png",
+   "sha256": "4b2e48ffb30d928540b147d2b607d03d0884315bb23e345b279b0a2f70b1422f",
+   "size": 18393
+  },
+  {
+   "path": "data/creature_icons/103-sharpbelly.png",
+   "sha256": "a6afa24248a246c553189f22a760947d9d656ec158e1e453f92be2f0af827c01",
+   "size": 18457
+  },
+  {
+   "path": "data/creature_icons/104-yellowback-demoiselle.png",
+   "sha256": "47429fab0bc14a8686792f532f7c5493f9872214eb9f27b327669771a03ef913",
+   "size": 22984
+  },
+  {
+   "path": "data/creature_icons/105-round-ribbontail-ray.png",
+   "sha256": "c372c6f5b6d9b2fb437b502413768917490e95ec862ecbdb669655159effcea4",
+   "size": 16412
+  },
+  {
+   "path": "data/creature_icons/106-mint-tetra.png",
+   "sha256": "d154acf0200f402dea8630975cc94bacb2f26956475f47f3b795063e61b100e2",
+   "size": 21555
+  },
+  {
+   "path": "data/creature_icons/107-peacock-flounder.png",
+   "sha256": "d3a63f4540340ae750b7bc6fca6ad7a0c8d322db5dc072f12498e3cfb044e280",
+   "size": 27995
+  },
+  {
+   "path": "data/creature_icons/108-bluefin-tuna.png",
+   "sha256": "f629725adf89455920bed0566662dbe3cacf0698d5f955043ef1eea238b7f14b",
+   "size": 20463
+  },
+  {
+   "path": "data/creature_icons/109-burton-s-mouthbrooder.png",
+   "sha256": "be957baaf78e01adef4f60051a68d856f5a268ff3091e76ea6c0fa2c79b5dee0",
+   "size": 28249
+  },
+  {
+   "path": "data/creature_icons/110-lyretail-killifish.png",
+   "sha256": "8cc17d4385f40fae9d70ff4696ff435449f5490abbe82b32170746e1ad8f6ffd",
+   "size": 21798
+  },
+  {
+   "path": "data/creature_icons/111-sheepshead-wrasse.png",
+   "sha256": "88527fd1fb4817f565d3f050e3e1a7f2d8ea2562663c4ac37a8e552d95d1d72d",
+   "size": 21953
+  },
+  {
+   "path": "data/creature_icons/112-redfin-pickerel.png",
+   "sha256": "72c34f74feff22cc933074127f3fbc74c3dd36f9630e1d788f0f9d6143211871",
+   "size": 18196
+  },
+  {
+   "path": "data/creature_icons/113-taimen.png",
+   "sha256": "6dfc22370da1ac600f2e5094b4a254f9df5cc3c042dbc1079b897f5f9b30899c",
+   "size": 20761
+  },
+  {
+   "path": "data/creature_icons/114-obscure-snakehead.png",
+   "sha256": "d5a28a0cfe8b2836eecb500686c80aaf3392910d835879473c27c5d14df67763",
+   "size": 20540
+  },
+  {
+   "path": "data/creature_icons/115-shiro-utsuri-koi.png",
+   "sha256": "19dc9336a1497b5ffe9271f3d90059b6602bb10ba269391b4fcb6a515344935a",
+   "size": 20945
+  },
+  {
+   "path": "data/creature_icons/116-argus-snakehead.png",
+   "sha256": "84ba8fe02b4622cbf1e8762f1a9825f642823f5f126a6556e24aee3802cfce6f",
+   "size": 20525
+  },
+  {
+   "path": "data/creature_icons/117-river-trout.png",
+   "sha256": "7dcb5fd1760285f55d481c36ac5189c70d3ac435c75fbb3b02202a7c788d33a0",
+   "size": 21113
+  },
+  {
+   "path": "data/creature_icons/118-peppermint-angelfish.png",
+   "sha256": "c09323f9b62741e7b4a6fdd1c94f29c6fa2e88e1bc9570dad7c56f174c30e66b",
+   "size": 26505
+  },
+  {
+   "path": "data/creature_icons/119-bluecheek-butterflyfish.png",
+   "sha256": "95e9e1550cd84e02363c42c03b904a283969f9283931b11bdc73ff9f6ec8401a",
+   "size": 25538
+  },
+  {
+   "path": "data/creature_icons/120-black-saddled-coral-grouper.png",
+   "sha256": "b63429a62bd716e980a19f680c46f4d500cb7ca6fff5d714edb913993f0865ef",
+   "size": 26115
+  },
+  {
+   "path": "data/creature_icons/121-smallscale-toothfish.png",
+   "sha256": "20c4e0f92d004c082d5b6c75999c61a2e55cb1c3b1c53f9ed7f3f02e9e0c1c29",
+   "size": 20810
+  },
+  {
+   "path": "data/creature_icons/122-red-stingray.png",
+   "sha256": "a6212289eae58d4d613e9e09941c8f1f9e6ddd536e1f14a41f35be13b9a661b5",
+   "size": 18836
+  },
+  {
+   "path": "data/creature_icons/123-leopard-coral-grouper.png",
+   "sha256": "4a40fc4cf365dbddaac199e2bb2dd285fc65a304df7123fadf9ca81f2ae76ede",
+   "size": 25490
+  },
+  {
+   "path": "data/creature_icons/124-king-salmon.png",
+   "sha256": "39ee8d321256312b15b56e5ccd65f7f2f338ca86821fff2be81f9022081fde0d",
+   "size": 17570
+  },
+  {
+   "path": "data/creature_icons/125-orangeside-triggerfish.png",
+   "sha256": "9db7bd722782f6791a5abf8baf41741d3f6c016a77613cfd2a83265c71f98cd8",
+   "size": 24680
+  },
+  {
+   "path": "data/creature_icons/126-half-and-half-chromis.png",
+   "sha256": "a9d5976e5d40bfe16cc92cad216b9971fe550768466c763b58d749bf95f42301",
+   "size": 22107
+  },
+  {
+   "path": "data/creature_icons/127-leopard-flounder.png",
+   "sha256": "58ab43bf04d3a0ae8c0a4da6cf3f728b900623bf7beae06938765ad488f5c731",
+   "size": 26252
+  },
+  {
+   "path": "data/creature_icons/128-peacock-sole.png",
+   "sha256": "6a789e9ea0f4d889a4db2ac0cb0d9be376a1feb19e1f4d16e569a7a3c3ef93f1",
+   "size": 23932
+  },
+  {
+   "path": "data/creature_icons/129-bluespotted-ribbontail-ray.png",
+   "sha256": "24c9257776cca264611b0d28f0cf244c6041eaefe0e844708710042af76619aa",
+   "size": 17163
+  },
+  {
+   "path": "data/creature_icons/130-target-puffer.png",
+   "sha256": "3172bcc35d4ea923dbe9f168d450f119b81edeceacb62fd15a57891f86482a68",
+   "size": 23979
+  },
+  {
+   "path": "data/creature_icons/131-golden-puffer.png",
+   "sha256": "c505ce22a8fb93cd12557b0fb087b73877e6a93422d9490db749cfe0e1f83220",
+   "size": 24291
+  },
+  {
+   "path": "data/creature_icons/132-fire-eel.png",
+   "sha256": "e28b51d805188c0ecc132238313190db9bb6aaacb32429803fdaedd94f212485",
+   "size": 12937
+  },
+  {
+   "path": "data/creature_icons/133-rose-danio.png",
+   "sha256": "6e6e3389e0c2285105e0514ace5e374f19a7e8132b95935fca249bc1a00ad7b9",
+   "size": 22143
+  },
+  {
+   "path": "data/creature_icons/134-neon-tetra.png",
+   "sha256": "735cfb524b1edd8fa975f71221e4834017784df4b993537e13fcac5e8941d8c2",
+   "size": 21829
+  },
+  {
+   "path": "data/creature_icons/135-whitetail-dascyllus.png",
+   "sha256": "ea217dd62b690ee43977c791ceadc4284f3c061cb2e80a0f9b81a818396b5b83",
+   "size": 26950
+  },
+  {
+   "path": "data/creature_icons/136-golden-pinecone-fish.png",
+   "sha256": "4c6e5514e35abdc450d1f742662f45ee434371232b74a610f374d690fc33d5db",
+   "size": 25902
+  },
+  {
+   "path": "data/creature_icons/137-spiny-hatchetfish.png",
+   "sha256": "7c114c9376bfb9140ce7e6e92654335836093f0a1ce0a1dc892a7414d0764d32",
+   "size": 23591
+  },
+  {
+   "path": "data/creature_icons/138-canary-wrasse.png",
+   "sha256": "3fff0b94e8d170d861823f8d54dbfead777277affa39b94fca34178b1c4c112a",
+   "size": 23079
+  },
+  {
+   "path": "data/creature_icons/139-leatherjacket-fish.png",
+   "sha256": "f11b5ea79b4c36dc72e46c8ddb617357e211025ebdf0d27ee1290226e6afd11a",
+   "size": 17500
+  },
+  {
+   "path": "data/creature_icons/140-kabuto-beetle.png",
+   "sha256": "27cb88f0f343e141ecc96fbdb7feaf2d2f840035bbfc1f89a8310762ac8b2972",
+   "size": 19072
+  },
+  {
+   "path": "data/creature_icons/141-ground-beetle.png",
+   "sha256": "2c16ac0be072d2e0fe038bd46056a9db8d06e5638f4630c72bdcc91f409b7d49",
+   "size": 20838
+  },
+  {
+   "path": "data/creature_icons/142-common-tiger.png",
+   "sha256": "8365c521d76b98e561c21574e8d9de8bfa2def76c985b35d738f8dc135ce3606",
+   "size": 30423
+  },
+  {
+   "path": "data/creature_icons/143-mantis.png",
+   "sha256": "2625aec923a059a0ead9d979948c6ee6ec486256a78b9aac14aa8a43853b9c1b",
+   "size": 14262
+  },
+  {
+   "path": "data/creature_icons/144-orchid-mantis.png",
+   "sha256": "35de856df17fa146c323b445e4e7b0779d535e7713eb4e31a7bbb640be70e53a",
+   "size": 13857
+  },
+  {
+   "path": "data/creature_icons/145-crimson-marsh-glider.png",
+   "sha256": "b1898eb94c5c9b3d771cd2d5b95222cd6b678c31916671f01d27d4dbf158ebd2",
+   "size": 19153
+  },
+  {
+   "path": "data/creature_icons/146-honey-bee.png",
+   "sha256": "2e9dd669b97111bdd891a6c6415c5935d40bcb134e3e62e3d2f3b37abadc570f",
+   "size": 22351
+  },
+  {
+   "path": "data/creature_icons/147-five-bar-swordtail.png",
+   "sha256": "328ddb44e91e757bb0cd4ad836fd99d593367560e8ff0ba9f7052de959be54b6",
+   "size": 26010
+  },
+  {
+   "path": "data/creature_icons/148-oleander-hawk-moth.png",
+   "sha256": "7dc72e0d5d907009295cf1628c0b0f5af5a60ee396ded654874236bcc6abb910",
+   "size": 21658
+  },
+  {
+   "path": "data/creature_icons/149-silk-moth.png",
+   "sha256": "028c51d82014a3aa35e4150ba8b5b8a8d38b4bd9d62f588e72dd7f12ae1692e0",
+   "size": 27707
+  },
+  {
+   "path": "data/creature_icons/150-firefly.png",
+   "sha256": "88679c9dc61ff2c71ccc1203330b49512e83f77a700cd9314d5e8efbc68ce907",
+   "size": 17536
+  },
+  {
+   "path": "data/creature_icons/151-unicolored-scarab-beetle.png",
+   "sha256": "a441979491696265a7ca279ed2853993f0d9a63f0763364af439a947e143ca71",
+   "size": 19806
+  },
+  {
+   "path": "data/creature_icons/152-indigo-beetle.png",
+   "sha256": "034742c0477c47deb805221854118b256ce332a1793e141cbebb864ad19c5416",
+   "size": 19349
+  },
+  {
+   "path": "data/creature_icons/153-crimson-tip.png",
+   "sha256": "c681331f0ff8aa28419ef956e58418b29e6c3732de823375dbdbee08c1a664d3",
+   "size": 25707
+  },
+  {
+   "path": "data/creature_icons/154-azure-metallic-hedge-blue.png",
+   "sha256": "e168b367b9ffe3bdfbded08532145017867497c495801931fe8bac630b365bfc",
+   "size": 26396
+  },
+  {
+   "path": "data/creature_icons/155-elephant-hawk-moth.png",
+   "sha256": "f1234a8f2065a25a9ced349a52e5570e86a97c623fc08547181a2796b6b6288f",
+   "size": 17925
+  },
+  {
+   "path": "data/creature_icons/156-butterfly-dragonfly.png",
+   "sha256": "80e8ec7e7195a9e4791e3e7ecf9259ce38121e10f4bbd2901da80a3315acb893",
+   "size": 18911
+  },
+  {
+   "path": "data/creature_icons/157-common-bluebottle.png",
+   "sha256": "98ea4a4d4356ff8de13c6cc25e2a7edc3dadd5692ec7b36f17bbc8cd9ce05981",
+   "size": 22832
+  },
+  {
+   "path": "data/creature_icons/158-coffee-clearwing-moth.png",
+   "sha256": "bace8ce673c7e76bf3caaeac2e3936962fd107d150c9e053d7c3cc3a0cda2367",
+   "size": 17569
+  },
+  {
+   "path": "data/creature_icons/159-milu-stag-beetle.png",
+   "sha256": "4c97d456071d588e5adff90026175f947b835382735a34083c8f4babcdec45ae",
+   "size": 17329
+  },
+  {
+   "path": "data/creature_icons/160-jewel-beetle.png",
+   "sha256": "7124b33cd51eb2b029f1fcd7640ddbc8f99eaf9e317cb872da797ffebf537885",
+   "size": 19686
+  },
+  {
+   "path": "data/creature_icons/161-forest-caterpillar-hunter.png",
+   "sha256": "8af48c743818f54cc07916e6f35079d0257347e4ddabe5a1376dc1e54901a08d",
+   "size": 23233
+  },
+  {
+   "path": "data/creature_icons/162-aurora-swallowtail.png",
+   "sha256": "57487b203cc67881a41235a5afc79b819c7ddeb3d9ab96f722f71bba5e470a2d",
+   "size": 22564
+  },
+  {
+   "path": "data/creature_icons/163-constable-butterfly.png",
+   "sha256": "0ad7369fdb4207750004d88adae37d4df4b1a82244852ea2e7dd893dad0b1c83",
+   "size": 30865
+  },
+  {
+   "path": "data/creature_icons/164-jade-baron.png",
+   "sha256": "1fba6d66ffaebd8f423a9e4492860042fe40f2789f8d7e741044906f723605f1",
+   "size": 27030
+  },
+  {
+   "path": "data/creature_icons/165-moon-moth.png",
+   "sha256": "2676005ce66e498be23e554e5dafc17cbfb93ec5ebd25535b114656b214cb9a5",
+   "size": 22277
+  },
+  {
+   "path": "data/creature_icons/166-veil-hook-moth.png",
+   "sha256": "52af19ffab172ea57df1a7bdc51356b1937ea5d4ce430ae0d004aa2888e0285f",
+   "size": 21411
+  },
+  {
+   "path": "data/creature_icons/167-redbase-jezebel.png",
+   "sha256": "fa1e3113b541c42e3fe97c2f3cd12e01a291ef99b7070c971ab4eb4eb569f7e6",
+   "size": 26039
+  },
+  {
+   "path": "data/creature_icons/168-sixbar-swordtail.png",
+   "sha256": "6dd7ebeb42cc0d2196b8584b8567940b4943d1b9628823461ffe0bde08b8b7ed",
+   "size": 25066
+  },
+  {
+   "path": "data/creature_icons/169-green-flat-horned-leaf-beetle.png",
+   "sha256": "3b2ed7830a9e6576f36830dad86ac39159a96eef5f02e380a8043780a318ec0a",
+   "size": 18967
+  },
+  {
+   "path": "data/creature_icons/170-empress-butterfly.png",
+   "sha256": "b9e8302c5db4a13cd3f666c5f5cf37b24786d299e2191e1695611882022f31d1",
+   "size": 22685
+  },
+  {
+   "path": "data/creature_icons/171-black-chafer-beetle.png",
+   "sha256": "bdb2cb90cfbbe8c6519f8607f92c52c33ecf068e5a6a5369f6dd095d8ca95628",
+   "size": 21251
+  },
+  {
+   "path": "data/creature_icons/172-six-spot-ground-beetle.png",
+   "sha256": "74eaa96f2c6bcf673ad36f2bb761b82812fffb666ed08915565ff566b05e9e1e",
+   "size": 23213
+  },
+  {
+   "path": "data/creature_icons/173-helena-morpho.png",
+   "sha256": "2da9fb54c92e7fb841fc03bcead08fe5a07e5e9f3a2b3cace25f85a8081f7ae4",
+   "size": 22903
+  },
+  {
+   "path": "data/creature_icons/174-green-banded-urania.png",
+   "sha256": "122dcb0712037bc336ae250279e3a3259aede382e957c27b450319043e3d07e2",
+   "size": 27828
+  },
+  {
+   "path": "data/creature_icons/175-sunset-moth.png",
+   "sha256": "d60a23e3bc140c11654e638a00a995865a56aa356fc5a8991bcbcdca1d47574e",
+   "size": 30430
+  },
+  {
+   "path": "data/creature_icons/176-metallic-wood-boring-beetle.png",
+   "sha256": "d69656008592f8a635929a0c680a1ed3d3ac1e7124d8d9f24feca5afe05418d0",
+   "size": 21578
+  },
+  {
+   "path": "data/creature_icons/177-cape-honey-bee.png",
+   "sha256": "b32b3bf57511baee216d5d31e05363d48e5d39180f39980ec8725848dbe01fce",
+   "size": 23943
+  },
+  {
+   "path": "data/creature_icons/178-red-false-acraea.png",
+   "sha256": "09a20027272e3b81ab99711d02d6bac5016c1d1fa2557c44911a1b5fc8a6be6e",
+   "size": 25222
+  },
+  {
+   "path": "data/creature_icons/179-goliath-beetle.png",
+   "sha256": "3226644102c945da4f2449b7cd1ed33dc5946e04d9a8d74f430311c54ce84b90",
+   "size": 22615
+  },
+  {
+   "path": "data/creature_icons/180-owl-butterfly.png",
+   "sha256": "213673e0111490e0adbde47a41dc1bb9c11be89b27d42b4f8276b92d59b9bd73",
+   "size": 25161
+  },
+  {
+   "path": "data/creature_icons/181-bumblebee.png",
+   "sha256": "bf3b3711aaa963a75069e91ab1f6836ee083f35650121445985eb2ebf837c774",
+   "size": 21452
+  },
+  {
+   "path": "data/creature_icons/182-wandering-glider.png",
+   "sha256": "208d5235a83ac670d2ada0819bbbe26023c11f169bc0f76c6592223f25a4e8e9",
+   "size": 19034
+  },
+  {
+   "path": "data/creature_icons/183-banded-skimmer.png",
+   "sha256": "0aebad863d5c15856ecb21b06a2faa0b8d0d1ec5839c5273839f2e87058f7556",
+   "size": 17601
+  },
+  {
+   "path": "data/creature_icons/184-green-tortoise-beetle.png",
+   "sha256": "aa95ab93bada7c792f8ff47ab026e3da576ea580b460414c67946f855501e147",
+   "size": 20541
+  },
+  {
+   "path": "data/creature_icons/185-rimmed-window-firefly.png",
+   "sha256": "655bdc84f1bcbf7eab7f721b9d3c518ff36fc3581d14f5a810d986f04bdc9063",
+   "size": 17718
+  },
+  {
+   "path": "data/creature_icons/186-squeaking-silkmoth.png",
+   "sha256": "dc701d4be7c2c0f394e2fad50dc94f5031801fd5c1ca2e1cef7facdc10da1479",
+   "size": 24503
+  },
+  {
+   "path": "data/creature_icons/187-hummingbird-hawkmoth.png",
+   "sha256": "fdd64d48094b1dfa49a857bcd06e3c7591f53a53f20bcd033c0a9a9b95fdf442",
+   "size": 19631
+  },
+  {
+   "path": "data/creature_icons/188-red-necked-longhorn-beetle.png",
+   "sha256": "83a4181e0b94d5824f133c8745f06d3b4b090cabe475a40a23b8c8ccf14eba32",
+   "size": 18500
+  },
+  {
+   "path": "data/creature_icons/189-blue-riverdamselfly.png",
+   "sha256": "38c9fa88a89ab749d46320a48c509d64c46809854f60516958444d1471524ff3",
+   "size": 18706
+  },
+  {
+   "path": "data/creature_icons/190-honeypot-ant.png",
+   "sha256": "e850449ce122d69b3923e9934954047e8dfa15f070cb26b492eaa3ba81f88eec",
+   "size": 13145
+  },
+  {
+   "path": "data/creature_icons/191-harvester-ant.png",
+   "sha256": "6386a4e6ee65d5c694fe62afb4c40118d47e430f036b6b4bfb04642a7bec18b5",
+   "size": 12181
+  },
+  {
+   "path": "data/creature_icons/192-white-lipped-snail.png",
+   "sha256": "46cf6f20e3d863832082542f6c88ea2b85b1664e1ba4b5439edd094fa6437b8f",
+   "size": 20755
+  },
+  {
+   "path": "data/creature_icons/193-leopard-gecko.png",
+   "sha256": "b31fb0fffa89c0d5d457dc76906e9768a99546b695f6dd4d9a5fd7d0c8dff7df",
+   "size": 20717
+  },
+  {
+   "path": "data/creature_icons/194-bombardier-beetle.png",
+   "sha256": "357f0fa1d0686ced856d766d256eab4185b1f4351654b8213da505ff8149463f",
+   "size": 21336
+  },
+  {
+   "path": "data/creature_icons/195-common-flangetail.png",
+   "sha256": "3cb4e26d592f22d8cda56277dfcde13629d96246ca053049af2503cd4ae39fcc",
+   "size": 20608
+  },
+  {
+   "path": "data/creature_icons/196-common-red-stag-beetle.png",
+   "sha256": "fa31ee8de7aca83896be34e8b19c6c3c230c0efb7f1667555e683e241534a2d5",
+   "size": 19678
+  },
+  {
+   "path": "data/creature_icons/197-common-mapwing.png",
+   "sha256": "8a1b6469f5a60b3390b6ba2421fd1ffa330a0c713d7ee55fc5ac9433e6203e9d",
+   "size": 29627
+  },
+  {
+   "path": "data/creature_icons/198-common-yellow-swallowtail.png",
+   "sha256": "174d7939b2b8508b494302bc4bde964b2ffa978fc7bc8dd0d862c98d7132eda6",
+   "size": 28830
+  },
+  {
+   "path": "data/creature_icons/199-small-tortoiseshell.png",
+   "sha256": "264b02e74b9a398fbbb54aafe40f6cda41e2fb3e86e13cf61346376478dced62",
+   "size": 31231
+  },
+  {
+   "path": "data/creature_icons/200-dark-stag-beetle.png",
+   "sha256": "fcd08b612c6f2b48232aae677df9871129ee93208b9cf2b835aee2ca698db36b",
+   "size": 18965
+  },
+  {
+   "path": "data/creature_icons/201-giant-helicopter-damselfly.png",
+   "sha256": "59b70384a6b6423533687893ee52528d2476b2b95ecbc025c36b36b59d51626f",
+   "size": 17882
+  },
+  {
+   "path": "data/creature_icons/202-giant-flower-beetle.png",
+   "sha256": "6236b89bdae5a7dbb9cd8be8e56403f0c4c0ef267f86620e1322878a53a1e5b0",
+   "size": 18064
+  },
+  {
+   "path": "data/creature_icons/203-ghostly-silkmoth.png",
+   "sha256": "72bf413f6e404136422102ec328b851e0d6c8d89091de55c9422ba395abf7ac8",
+   "size": 28139
+  },
+  {
+   "path": "data/creature_icons/204-guava-skipper.png",
+   "sha256": "bc1380a1ed0b5bc2cbc21ad636df04f3318bdb2017d7da3bc91605e74383475d",
+   "size": 28644
+  },
+  {
+   "path": "data/creature_icons/205-jupiter-isopod.png",
+   "sha256": "e5e1b69ddd9f6120b3f7fb38bc793297f9181043c92fa96ac786bc3d09094931",
+   "size": 18658
+  },
+  {
+   "path": "data/creature_icons/206-clown-isopod.png",
+   "sha256": "9272926af3e26c73a1b13134ba38c24246872f4a5fc089eefcae9b0a09a0b872",
+   "size": 20323
+  },
+  {
+   "path": "data/creature_icons/207-savagei-stag-beetle.png",
+   "sha256": "dc5338829e8fd810c7d0882b3b1383ef55e18abe84e7429093d8b18be9746382",
+   "size": 20532
+  },
+  {
+   "path": "data/creature_icons/208-dung-beetle.png",
+   "sha256": "dd7b5a899ddd4d0e84dd079ccaae906f62a5759effac6c22cfaf7aa9df911cc6",
+   "size": 20789
+  },
+  {
+   "path": "data/creature_icons/209-rosalia-longhorn-beetle.png",
+   "sha256": "9d9ade7ba39234601ec63ad24dbb2c03319b2c91bde38d8d7f80ee9244fad032",
+   "size": 20858
+  },
+  {
+   "path": "data/creature_icons/210-spider-wasp.png",
+   "sha256": "bed83f62d256ffdb8c3373374293efbbaa46861d2cc82560c4e30411124b8c58",
+   "size": 22293
+  },
+  {
+   "path": "data/creature_icons/211-candy-red-pill-millipede.png",
+   "sha256": "8ed46d0d4585a4b446605e1cc6f61a276c2626e51b98b5f6c9069559cae70b88",
+   "size": 20486
+  },
+  {
+   "path": "data/creature_icons/212-morgan-s-sphinx-moth.png",
+   "sha256": "6f6c04cf141cee7cf5ca3fb274a9d2173a7bdd69ea19525a36d27f5512646403",
+   "size": 21890
+  },
+  {
+   "path": "data/creature_icons/213-yeti-isopod.png",
+   "sha256": "d011b220ad485291b37cce9ca7a54ede86ffaa38924b4a43563dcfe81693a3f1",
+   "size": 15362
+  },
+  {
+   "path": "data/creature_icons/214-dark-bee.png",
+   "sha256": "2d71efb7e44106701ad7b60138e1ed6e0069a45f91be3db6939c3fb27887e6ec",
+   "size": 22938
+  },
+  {
+   "path": "data/creature_icons/215-odorous-house-ant.png",
+   "sha256": "ce5d3cb7b025b620652b6bab7d99c4c898a7d4c6a071ca4185589293e1166a83",
+   "size": 13309
+  },
+  {
+   "path": "data/creature_icons/216-metallic-comb-clawed-beetle.png",
+   "sha256": "030319401c39c2d538fb4fb7c25e82aeb7eeafca0eb6fb4b17ba94140668d4c2",
+   "size": 20936
+  },
+  {
+   "path": "data/creature_icons/217-satin-moth.png",
+   "sha256": "7202407bdc576029a9a0793d466ac0f6ac909aab84c6b4deae0e76126f5ed962",
+   "size": 26948
+  },
+  {
+   "path": "data/creature_icons/218-woolly-aphid.png",
+   "sha256": "27aa23d556ffa9636b7d59a00f8acb2dd759636448168a8390338ccdff65e907",
+   "size": 19169
+  },
+  {
+   "path": "data/creature_icons/219-scarlet-skimmer.png",
+   "sha256": "a82f1a8e57dcaef7101766e5dc3a03f58afcdb79fc0713fcda4c4b7f515d4018",
+   "size": 20938
+  },
+  {
+   "path": "data/creature_icons/220-snowy-window-firefly.png",
+   "sha256": "cb58b7f0de91079f631d8a69b6fe29de45129abd8e44ec4132aba0ab9d81160d",
+   "size": 17442
+  },
+  {
+   "path": "data/creature_icons/221-stinky-giant-mountain-ant.png",
+   "sha256": "efe6d473d12ecffba12780444d60cd1ce8190e60dd545f226846558f4350573a",
+   "size": 13252
+  },
+  {
+   "path": "data/creature_icons/222-spotless-ladybug.png",
+   "sha256": "b7f086c80f52da6466a92e317ec01743cc61f7c9715e1c4f0e75aab67823e6b1",
+   "size": 18791
+  },
+  {
+   "path": "data/creature_icons/223-blushing-snail.png",
+   "sha256": "f8a363ca516406db7f58e4bfee24a84ae9e675fb9a79b954e0296d605bb2623d",
+   "size": 22453
+  },
+  {
+   "path": "data/creature_icons/224-white-scarab-beetle.png",
+   "sha256": "a446eec5727973f1b6ee546e14d4b668cbdf038d48c702d2da9d61acdbf8d6fc",
+   "size": 18060
+  },
+  {
+   "path": "data/creature_icons/225-yellow-headed-yellowjacket.png",
+   "sha256": "6a38162073818c619c64263e245ae6159430a0734e7707acf11a656e7d024ebb",
+   "size": 23468
+  },
+  {
+   "path": "data/creature_icons/226-corrugated-leaf-beetle.png",
+   "sha256": "fd6650c21c7b769eb3f4a3a0dc7eef519f2751edeaf1ef61e882691bc1faa5e3",
+   "size": 19022
+  },
+  {
+   "path": "data/creature_icons/227-giant-hornet.png",
+   "sha256": "835d45e9a35cceab26b6477dbd936ac5b889a1b2061fc0868cf64905528e9e7d",
+   "size": 22808
+  },
+  {
+   "path": "data/creature_icons/228-great-purple-hairstreak.png",
+   "sha256": "7096984b02c3aa45cfaaa99f57884153386e4b6ad7254e176beed2bfbaa5df91",
+   "size": 26600
+  },
+  {
+   "path": "data/creature_icons/229-blizzard-leopard-gecko.png",
+   "sha256": "57b0fba43bc80e9573d7b54ff0000b5eb74d8956b6233f1dcaefd66330891e8b",
+   "size": 14423
+  },
+  {
+   "path": "data/creature_icons/230-pale-grass-blue.png",
+   "sha256": "b0182517366758edb618c592df624d8f1dcf16c19f11e89dd9fd1b3b94989581",
+   "size": 30674
+  },
+  {
+   "path": "data/creature_icons/231-giant-land-snail.png",
+   "sha256": "8dc31bf9fa71635f15dc498c538649d35ac263c743059b47ad32728b1db39a3b",
+   "size": 22181
+  },
+  {
+   "path": "data/creature_icons/232-blue-dasher.png",
+   "sha256": "facf85815eb6d627877ccd48a5c2ac38b2076e6dedd1594f2db512c2aeec0108",
+   "size": 20001
+  },
+  {
+   "path": "data/creature_icons/233-gold-spotted-flower-chafer.png",
+   "sha256": "81ea737878a04486b19e6932c97b96b65cf486fa5b3f2752c5da6806243e3ee1",
+   "size": 21151
+  },
+  {
+   "path": "data/creature_icons/234-army-ant.png",
+   "sha256": "e602fdbf0bfa8c872a1c5c87c05458bb179f98d00c0f288894359d6b1a2e3b49",
+   "size": 12764
+  },
+  {
+   "path": "data/creature_icons/235-golden-emperor-moth.png",
+   "sha256": "bd93fbac05ab58205142d492f26a2fc6760359b5285b273bb8ecc4eb1e799f87",
+   "size": 26126
+  },
+  {
+   "path": "data/creature_icons/236-true-lobster.png",
+   "sha256": "cfe97789b162b8615b09ad66d8eee74d21588bad9d6ba3791d2483f4b45f51c5",
+   "size": 16740
+  },
+  {
+   "path": "data/creature_icons/237-ornate-rock-lobster.png",
+   "sha256": "86c78a35e547df3f6251271dc3c5a35c1273e294a14b47e3d91653a5d669f08c",
+   "size": 15218
+  },
+  {
+   "path": "data/creature_icons/238-hermit-crab.png",
+   "sha256": "0aaae716ef173c71e99ebe296147368a8679d4f77e7f1ad05c89d796f87cc1f5",
+   "size": 22663
+  },
+  {
+   "path": "data/creature_icons/239-tiger-prawn.png",
+   "sha256": "2d49deefbb215f5f5c39e7d3a9ec956d66925eb6def3f974c73e902462ae1b5e",
+   "size": 8816
+  },
+  {
+   "path": "data/creature_icons/240-sea-urchin.png",
+   "sha256": "2b697dd8e3b5ac7d3c65127c94699995f090507682a22c7241877d95716e7aa0",
+   "size": 17800
+  },
+  {
+   "path": "data/creature_icons/241-red-egg-crab.png",
+   "sha256": "1e9e984ff465166bd8ecd5b11b1e3092c0fad2eadf2588a5c33ea7896c02e179",
+   "size": 25639
+  },
+  {
+   "path": "data/creature_icons/242-heart-cockle.png",
+   "sha256": "767ec40a7f7550bfdbc0c2265e64a6a42f376fd986ac5b3b6e4933cf261f0ede",
+   "size": 19769
+  },
+  {
+   "path": "data/creature_icons/243-flat-rock-crab.png",
+   "sha256": "4803bc1e1104e17cde2bbadba499afc1cb3ad45b33e99714b1cec8f5723d2849",
+   "size": 26790
+  },
+  {
+   "path": "data/creature_icons/244-tuxedo-sea-urchin.png",
+   "sha256": "be4524435070bdeee62ea3977281447c8f09e42221f71820d7acac7ac8feff82",
+   "size": 26427
+  },
+  {
+   "path": "data/creature_icons/245-pearl-oyster.png",
+   "sha256": "471e5c9fdd1e5c9121ef7a62d3e5964583638eca4383fc8efddaa1530847cc8a",
+   "size": 21445
+  },
+  {
+   "path": "data/creature_icons/246-neptune-lobster.png",
+   "sha256": "5b9654b7058e9ab2d52040bb50fa7f0ffbb9cab8b77a1b328ba9442fb777d106",
+   "size": 15633
+  },
+  {
+   "path": "data/creature_icons/247-fire-urchin.png",
+   "sha256": "26913a7eb35e7c5a5c56caa92957f44866e0db6cb353f1d0f22e08066f031a20",
+   "size": 23530
+  },
+  {
+   "path": "data/creature_icons/248-spiny-blind-lobster.png",
+   "sha256": "b3270719f198e64d999a25d7eb58b9ac580646d5715804ed17f946fded9cf502",
+   "size": 16689
+  },
+  {
+   "path": "data/creature_icons/249-deep-sea-coral-crab.png",
+   "sha256": "d3e4e79c78c87ae0501d6049c59b21bdd6ffe041447a1e872287dbbe9b8337cf",
+   "size": 25899
+  },
+  {
+   "path": "data/creature_icons/250-moon-crab.png",
+   "sha256": "f6c7d4832114e594a32050d5b862f5d44b6f7699c0d8bdab7c33294dacdd8a4b",
+   "size": 29229
+  },
+  {
+   "path": "data/creature_icons/251-striped-hermit-crab.png",
+   "sha256": "b67773dcb51870cdb4ffe7619370a3aa07daab834ed60889fb398feea364799f",
+   "size": 26611
+  },
+  {
+   "path": "data/creature_icons/252-six-rayed-star.png",
+   "sha256": "0754365f00650469f972ea6ea3663d54c716094efc01e9302e84345ad26b6e9c",
+   "size": 18852
+  },
+  {
+   "path": "data/creature_icons/253-candy-striped-shrimp.png",
+   "sha256": "cc7998989e19b8acfef91f6f3525e42c41f8a43899f0a6e13a222ad65fc0798a",
+   "size": 8608
+  },
+  {
+   "path": "data/creature_icons/254-rainbow-mantis-shrimp.png",
+   "sha256": "2c2aaed26baa35a4c8d9d8034d04c142d74e1c234a43b4c4097eeeaf8bbb482f",
+   "size": 18772
+  },
+  {
+   "path": "data/creature_icons/255-black-crab.png",
+   "sha256": "5b0f7225a148bfff7a91a18513969d917ef6fa0aaa9f64ab8f076d4c86645ce2",
+   "size": 25194
+  },
+  {
+   "path": "data/creature_icons/256-cushion-star.png",
+   "sha256": "1eb16047dccbaa2b830e01605fe8f4cac78d0008dc396fc3240a109efeffd609",
+   "size": 26424
+  },
+  {
+   "path": "data/creature_icons/257-banded-coral-shrimp.png",
+   "sha256": "4020c015dbd221d3ccf42ddfb401e44a8b61ddf1aaf37c3cd5097a4966b8f455",
+   "size": 8010
+  },
+  {
+   "path": "data/creature_icons/258-thorny-oyster.png",
+   "sha256": "bfe9f563e7e2025378eea15782df49dfc5ffc351f2a81dfa319ee14dc83cbb5b",
+   "size": 31271
+  },
+  {
+   "path": "data/creature_icons/259-sally-lightfoot-crab.png",
+   "sha256": "d7800b2112ab5f1ff5d9781cd60b1e5167d67dc05f0361b8cfa22f7d48a4058f",
+   "size": 27146
+  },
+  {
+   "path": "data/creature_icons/260-pink-spiny-lobster.png",
+   "sha256": "e42c9c2029d966e44e77177d7ff29b07842425a48515ef8d95488660b69e0970",
+   "size": 14604
+  },
+  {
+   "path": "data/creature_icons/261-purple-scallop.png",
+   "sha256": "fe0b05e934d81535156b6dd759db98ddf47087a79e54357d621f9342c62e285a",
+   "size": 30688
+  },
+  {
+   "path": "data/creature_icons/262-angel-red-shrimp.png",
+   "sha256": "21af5b407c5162c049f7db5f2c8808e78de31b704ecd28a36f784667a52ac913",
+   "size": 8836
+  },
+  {
+   "path": "data/creature_icons/263-hingebeak-shrimp.png",
+   "sha256": "8b27e20a71bd1e941adb00604e7430920801012ba6b1e0370651ddf55067bb8d",
+   "size": 8843
+  },
+  {
+   "path": "data/creature_icons/264-zebra-mantis-shrimp.png",
+   "sha256": "97ccb7e7d9a7cad1037a3afd33aa86315b801a4352cc1d56a13fab05e11237e3",
+   "size": 19219
+  },
+  {
+   "path": "data/creature_icons/265-flat-clawed-hermit-crab.png",
+   "sha256": "f197c7dba1908b8a177af415566fb70024982299d95cbb0ed08250f0ab2c7159",
+   "size": 22392
+  },
+  {
+   "path": "data/creature_icons/266-morning-sun-star.png",
+   "sha256": "d0f3fda8dcda711c0a1998c0af2f93cdc9ef7d06f4d47cfb6fc3b470c2320d8c",
+   "size": 21224
+  },
+  {
+   "path": "data/creature_icons/267-scalloped-spiny-lobster.png",
+   "sha256": "b605a0a94545649ff71d4f5b57fc2e9a216a3ad4e4a18e795c1c645de098c77e",
+   "size": 14620
+  },
+  {
+   "path": "data/creature_icons/268-sea-cactus.png",
+   "sha256": "b41a2cb43d35d6d2d90bb6f557b1e1f86e506dd3890205f2d413167fc1f6b078",
+   "size": 12941
+  },
+  {
+   "path": "data/creature_icons/269-langoustine.png",
+   "sha256": "cea57f9d2e16dd4b6d2b040b9b2527a87a383f240b3f9aca9c581931fc0ef2c5",
+   "size": 16210
+  },
+  {
+   "path": "data/creature_icons/270-pronghorn-spiny-lobster.png",
+   "sha256": "80537200b809e5378e663b8cb19c366db63644026777cd1e61122996b01cfd94",
+   "size": 14957
+  },
+  {
+   "path": "data/creature_icons/271-fiddler-crab.png",
+   "sha256": "323bd024627563c4e92962bcd0e6a4a0a9e67ab555c0e34a19c0bcc949b27aff",
+   "size": 22827
+  },
+  {
+   "path": "data/creature_icons/272-flower-crab.png",
+   "sha256": "cdf71dd6418ec23d08c8905474cadad78679fa765b756d6ec65d4f1a9ba714fb",
+   "size": 26628
+  },
+  {
+   "path": "data/creature_icons/273-three-spot-swimming-crab.png",
+   "sha256": "893f0f1cdc38dd609f0e40fb44a7b3a76e95b2c2984e71942a5be2657d3389d1",
+   "size": 24779
+  },
+  {
+   "path": "data/creature_icons/274-crystal-crab.png",
+   "sha256": "fa17578ef2a916cf1f51781b266245d7b6abb17335f23621b46aa9d6b639f271",
+   "size": 25286
+  },
+  {
+   "path": "data/creature_icons/275-peacock-mantis-shrimp.png",
+   "sha256": "f1b55d112ebf92c1e29a613f39646c482966862de03141ded39cee912867ff73",
+   "size": 18992
+  },
+  {
+   "path": "data/creature_icons/276-disk-abalone.png",
+   "sha256": "c26ff95266577fbba966dcb52ff6e7145153d0b7f898fb8de1601c9ca3b944db",
+   "size": 19616
+  },
+  {
+   "path": "data/creature_icons/277-electric-blue-hermit-crab.png",
+   "sha256": "0bb7ef8cd929e5a4bb5c015ab67f3628eddeabf8290c2964be243558d64aef8e",
+   "size": 22078
+  },
+  {
+   "path": "data/creature_icons/278-melo-melo.png",
+   "sha256": "e4df3013d09621cffb12d4d873d40a7f554a7dd69ca2459c5a8de03300cb2b35",
+   "size": 22233
+  },
+  {
+   "path": "data/creature_icons/279-bubble-tip-anemone.png",
+   "sha256": "d376d2566bdecb35fec40b6259452bae0528d563daaaefdba66edcd2a7c917dc",
+   "size": 19437
+  },
+  {
+   "path": "data/creature_icons/280-purple-reef-lobster.png",
+   "sha256": "ff5ff8aeee86d66bf998280e5f78daaf783685f517804fe60e9d72e172487b1f",
+   "size": 15896
+  },
+  {
+   "path": "data/creature_icons/281-royal-cloak-scallop.png",
+   "sha256": "bd0c5e29fa89e35cccd9e79f4269702661fcf620359c85c7d99f9d9463228260",
+   "size": 29458
+  },
+  {
+   "path": "data/creature_icons/282-sea-pineapple.png",
+   "sha256": "69219f39ddbac835b08b9fc16a007ea7f739b012a30dbf196123a7dd9bb44612",
+   "size": 16066
+  },
+  {
+   "path": "data/creature_icons/283-strawberry-crab.png",
+   "sha256": "2b8c13d4e7ead2de7050ddcf68484e6934e4a6e700a8bcf010bb4a19c48a96f7",
+   "size": 24324
+  },
+  {
+   "path": "data/creature_icons/284-blue-crab.png",
+   "sha256": "0028843421e71770690d75a87243313d8667f09a9f8b26ba7130d2a6b6dc670c",
+   "size": 24898
+  },
+  {
+   "path": "data/creature_icons/285-brown-crab.png",
+   "sha256": "5fad551230f139dbb1f22d3803b2c75a06d3d5d0d1bf2580f720765aef1f2cf1",
+   "size": 25456
+  },
+  {
+   "path": "data/creature_icons/286-milky-fiddler-crab.png",
+   "sha256": "b07d5a9290bc64ec3eb55e9ed1de28542bca882328dc79966a6eaa948fa12d5f",
+   "size": 21539
+  },
+  {
+   "path": "data/creature_icons/287-red-spiny-lobster.png",
+   "sha256": "16871a01e6dfa909b20918ef08b42567a886e37605b3c92eb221d698c96290ad",
+   "size": 14286
+  },
+  {
+   "path": "data/creature_icons/288-green-rock-lobster.png",
+   "sha256": "41beb1691673676e45d586babcbd0a7f56ca7e235dcfb613d0514c03b7e72918",
+   "size": 14097
+  },
+  {
+   "path": "data/creature_icons/289-spear-lobster.png",
+   "sha256": "fe42ceef238b4a5fb538c00b22b09d1f0731b72980e886f3c54f2400467c1701",
+   "size": 14454
+  },
+  {
+   "path": "data/creature_icons/290-argus-spiny-lobster.png",
+   "sha256": "4279ff0d1121565454e6193409c2c6d8cb65d6374aedb86bada45dcb5059bd65",
+   "size": 14890
+  },
+  {
+   "path": "data/creature_icons/291-keeltail-mantis-shrimp.png",
+   "sha256": "d394a4cef49c26b8343d5b83d93d81484768242a0f8236aa9b96d3b21a60af95",
+   "size": 18812
+  },
+  {
+   "path": "data/creature_icons/292-whiteleg-shrimp.png",
+   "sha256": "26807311d20d5a1fd0bc4036facd19cb3471de60b2cc6414b2d88fb41dbaa5ff",
+   "size": 8749
+  },
+  {
+   "path": "data/creature_icons/293-calling-fiddler-crab.png",
+   "sha256": "7d6f299710cb18e016f497fdf06a458245dd248a9ef1a5b281ab4a2a5a12d2fd",
+   "size": 21837
+  },
+  {
+   "path": "data/creature_icons/294-stained-collector-urchin.png",
+   "sha256": "0ca196ffbe1231b4036a018b1681d5140a64306ba23be9820741ec4415693483",
+   "size": 27138
+  },
+  {
+   "path": "data/creature_icons/295-giant-isopod.png",
+   "sha256": "1b8d74e69f587194c28d80eba92bae3450a85e5cccd278fb6102f6239c37b094",
+   "size": 17465
+  },
+  {
+   "path": "data/creature_icons/296-round-bald-crab.png",
+   "sha256": "d122abdbe1bb58a4cb27782bb9b2c2b769507e1795f70e0f0e328dfdb9b5be47",
+   "size": 24822
+  },
+  {
+   "path": "data/creature_icons/297-tuberculate-pebble-crab.png",
+   "sha256": "3286c9bda387ecb28c0e492636cd9700a01f7b87a07955fbd242d70aeb85b263",
+   "size": 25513
+  },
+  {
+   "path": "data/creature_icons/298-mantis-shrimp.png",
+   "sha256": "612d386bd75f51410ede488de64eeea1849f92dc4493cc67b6ec84531f476e09",
+   "size": 19002
+  },
+  {
+   "path": "data/creature_icons/299-razor-clam.png",
+   "sha256": "776d4ebfddb90d4615e5e6c6f39bf63d71567a894599ebbcc8987a44aaee8602",
+   "size": 6720
+  },
+  {
+   "path": "data/creature_icons/300-green-abalone.png",
+   "sha256": "ce9fa57beeb0c1b342aa2094cf157b4e9601f68d0c849e48bf596e238daf66c7",
+   "size": 20431
+  },
+  {
+   "path": "data/creature_icons/301-red-swimming-crab.png",
+   "sha256": "f41bb192c148e799d8eac05a00f9b1efc5f7abc5d23cff1558fa792945850d47",
+   "size": 25007
+  },
+  {
+   "path": "data/creature_icons/302-calico-box-crab.png",
+   "sha256": "5031cf62f1b9d9791e7e93061cc6a8b65f3c75bdbfa25afc1781f41b91763975",
+   "size": 26343
+  },
+  {
+   "path": "data/creature_icons/303-deep-sea-clawed-lobster.png",
+   "sha256": "90f0a58d7fb8e585c403e4c5639d3a6fbce87c7ae6cb74090da278c8e7290c30",
+   "size": 16659
+  },
+  {
+   "path": "data/creature_icons/304-regal-thorny-oyster.png",
+   "sha256": "e3fc1192ea4d124b3a72cfb19e0d06c9b30a0418d1e509f598aabcdb156fd173",
+   "size": 27407
+  },
+  {
+   "path": "data/creature_icons/305-pea-pebble-crab.png",
+   "sha256": "f32370f7cdf00be623cfb62a7f2b1c38e648439b91069aba8bc09d7872f99922",
+   "size": 25811
+  },
+  {
+   "path": "data/creature_icons/306-skunk-cleaner-shrimp.png",
+   "sha256": "d2a43d8cabfbc428edc5d53432bdc2ccee5900c252251316d634ceb69026fa73",
+   "size": 8201
+  },
+  {
+   "path": "data/creature_icons/307-green-sea-urchin.png",
+   "sha256": "0180fd1e1545fb7c4dea17b3f48f1608ff9ded0af78644f0df53ee1d2f5642d4",
+   "size": 24907
+  },
+  {
+   "path": "data/creature_icons/308-striped-bumblebee-shrimp.png",
+   "sha256": "7f3de928a8491bc27b2f1fe9ad257a48080c5c4def978eefddef5e36e7bba0d8",
+   "size": 8771
+  },
+  {
+   "path": "data/creature_icons/309-magnificent-anemone-shrimp.png",
+   "sha256": "b1207442c60edd4a198807697e2850fbcfc4ef631deb256b7ac3557c02451d12",
+   "size": 8313
+  },
+  {
+   "path": "data/creature_icons/310-blue-lobster.png",
+   "sha256": "a21e9a9ca52bad9fcb08ea259f0b2cb79c588be6fdd55fb5d1dd06e54c83651c",
+   "size": 17819
+  },
+  {
+   "path": "data/creature_icons/311-golden-mantis-shrimp.png",
+   "sha256": "ee090c95d20c28d704f070fae97abc1e04d6d1bed64c4a0b8abd92e5662c20be",
+   "size": 18970
+  },
+  {
+   "path": "data/creature_icons/312-red-spotted-porcelain-crab.png",
+   "sha256": "27618c2cf1de80d3d1bf3d8a200fdef60b2643734bdf7fa3a4dc0a77b1ac4dcd",
+   "size": 27634
+  },
+  {
+   "path": "data/creature_icons/313-painted-lobster.png",
+   "sha256": "34df2ba74059ca1b1dfc7016dbc02c5e87910e17e73f46f612c4e265276f97dc",
+   "size": 14593
+  },
+  {
+   "path": "data/creature_icons/314-multicolored-spiny-oyster.png",
+   "sha256": "8e5f03947079afaf9affd8f6e4227a8432631ed25f2fa01fb7bb3b85b7c39768",
+   "size": 24906
+  },
+  {
+   "path": "data/creature_icons/315-ribbed-cockle.png",
+   "sha256": "d8246d76c0641672dd23a381eafb3af36841e799f82cd3a25a8cc093e656c33c",
+   "size": 18462
+  },
+  {
+   "path": "data/creature_icons/316-sand-striker.png",
+   "sha256": "fe3e333a4349cbefaebe1d2bf72a790742d0e9d4a6392e49fba4b5b10a3aed38",
+   "size": 8284
+  },
+  {
+   "path": "data/creature_icons/317-skeleton-panda-sea-squirt.png",
+   "sha256": "7c0415c305a52fbbe426b086cb7c1f1c3c2cec0307f3372658f9089fe4eae2f1",
+   "size": 16841
+  },
+  {
+   "path": "data/flower_icons/001-yellow-lily.png",
+   "sha256": "256576b3eae5efca1a316b2bf23c1421fd00ab666c7c6d0214a1aad4fe6c07bf",
+   "size": 36512
+  },
+  {
+   "path": "data/flower_icons/002-white-lily.png",
+   "sha256": "dce26f083d11b7278ea6dfae25c4ab3beb8c9d7bcb91bd5f13a8b3d1dd7568e3",
+   "size": 35183
+  },
+  {
+   "path": "data/flower_icons/003-teal-lily.png",
+   "sha256": "aaf463101be8a708621bdcb40f4fb142115d72599e7ff1d40eaac8f9faae5369",
+   "size": 43718
+  },
+  {
+   "path": "data/flower_icons/004-golden-yellow-lily.png",
+   "sha256": "dec92f4221dd14805b694b8a7a8ddf8151658db11c387ad81970409f5f1470e1",
+   "size": 38737
+  },
+  {
+   "path": "data/flower_icons/005-mauve-lily.png",
+   "sha256": "c96060760194caeec5ab8a4ee055992211178a7055683dba5c7e46634cfc329c",
+   "size": 38347
+  },
+  {
+   "path": "data/flower_icons/006-black-velvet-lily.png",
+   "sha256": "720ba04d64ab3e54e8838e71bb1b2aec2973ac3b9d7df83168c0e7b0cde00a36",
+   "size": 40384
+  },
+  {
+   "path": "data/flower_icons/007-white-daisy.png",
+   "sha256": "23d40e3f6484e16fba969e7a02e0653a742b4a143c131d921d8c1cba80296613",
+   "size": 39431
+  },
+  {
+   "path": "data/flower_icons/008-yellow-daisy.png",
+   "sha256": "f8b2131f122b0c62b494bab76ee915af818263fc411e3a471bf5c4a6f330de59",
+   "size": 42885
+  },
+  {
+   "path": "data/flower_icons/009-teal-daisy.png",
+   "sha256": "fe6c0632b7c606856e5c59b92e468f897630564c521901b9a8aa76a5ec1b8f1a",
+   "size": 40286
+  },
+  {
+   "path": "data/flower_icons/010-pastel-pink-daisy.png",
+   "sha256": "c26e4ae439163a2dd1a6f61908dbc5058d814673785573e3bd0bacd2f71e0469",
+   "size": 34725
+  },
+  {
+   "path": "data/flower_icons/011-lime-daisy.png",
+   "sha256": "a3b5af36908b9650ef477d8658a62fe34b890a361319eda66ad0e600f8e337fd",
+   "size": 31572
+  },
+  {
+   "path": "data/flower_icons/012-violet-daisy.png",
+   "sha256": "e2959895e621924d45825abc17a6b80213e024de9990d87dedbcab1dc3885809",
+   "size": 36603
+  },
+  {
+   "path": "data/flower_icons/013-blue-mooncycle-rose.png",
+   "sha256": "b458306891061f5cbd3f6dd59a183615d82f00e49ad85ecf05615cdb8af2ac6a",
+   "size": 41066
+  },
+  {
+   "path": "data/flower_icons/014-pink-mooncycle-rose.png",
+   "sha256": "2a7a2f799bccc5c209ff32a447439109dce177e55f2da6e17a8f153b2d21d04c",
+   "size": 40798
+  },
+  {
+   "path": "data/flower_icons/015-teal-mooncycle-rose.png",
+   "sha256": "dca6952798f4f024ab73351670edfd6f045071e28f8be4701abd23c0463018c3",
+   "size": 43438
+  },
+  {
+   "path": "data/flower_icons/016-mauve-mooncycle-rose.png",
+   "sha256": "139d00b0cdbc14efdc0e4112928af217aee5841852f5a87f6ab7c05a4062a0f8",
+   "size": 37267
+  },
+  {
+   "path": "data/flower_icons/017-cream-mooncycle-rose.png",
+   "sha256": "a7825028f03d5b3c78f606d4766187a553794701c316cf40e33722450e027b6d",
+   "size": 34449
+  },
+  {
+   "path": "data/flower_icons/018-black-velvet-mooncycle-rose.png",
+   "sha256": "099072f4937180deb1db56c63c8c13b8cf9d7e531f2a2646371c365923b29687",
+   "size": 35777
+  },
+  {
+   "path": "data/flower_icons/019-yellow-sunflower.png",
+   "sha256": "a6378aa3dd5b8c7a411377c33fb8f1d9645b4a23b8f58751c07801a6f37e1c3e",
+   "size": 43222
+  },
+  {
+   "path": "data/flower_icons/020-red-sunflower.png",
+   "sha256": "95030db15aa53705903ecce4c6b930b85a522ec6c345d20bccd6c100772b3be8",
+   "size": 43670
+  },
+  {
+   "path": "data/flower_icons/021-green-sunflower.png",
+   "sha256": "62aac19a52f3615eecddd4d2c425057c7fbf211edc7ffa3ccf7e229fd5aa982a",
+   "size": 44750
+  },
+  {
+   "path": "data/flower_icons/022-tangerine-sunflower.png",
+   "sha256": "ced482d25951761b60bcef426b7b8a61210057393915eb6e3a3d09274d31ffd4",
+   "size": 53195
+  },
+  {
+   "path": "data/flower_icons/023-cream-sunflower.png",
+   "sha256": "4d9bc0deed1b2ae1c76af9d99532315618dcea5f8ff7127733f0c878d374402c",
+   "size": 52602
+  },
+  {
+   "path": "data/flower_icons/024-pastel-pink-sunflower.png",
+   "sha256": "aa8166c3f4600541336bc82ddc3b54803ac70b44c83d60744194c92869e0c8d1",
+   "size": 53793
+  },
+  {
+   "path": "data/flower_icons/025-white-king-protea.png",
+   "sha256": "cea684782e61e64c85b53366b476fa54d7fae56f70499c73b15fe683ef5c4a40",
+   "size": 42078
+  },
+  {
+   "path": "data/flower_icons/026-purple-king-protea.png",
+   "sha256": "467a3d2954fb80597b9edb0f7db8342606a0e32227a6517a8c10ef7e543b6528",
+   "size": 43643
+  },
+  {
+   "path": "data/flower_icons/027-red-king-protea.png",
+   "sha256": "f46caff3919cde648f5835731f50b45dff18b327afe848cebba30b94cd1e0617",
+   "size": 42578
+  },
+  {
+   "path": "data/flower_icons/028-blush-king-protea.png",
+   "sha256": "2845b83fa3ea021d93b445a3d2e79a65070503e52225f06abc655eae3c165497",
+   "size": 49862
+  },
+  {
+   "path": "data/flower_icons/029-russet-king-protea.png",
+   "sha256": "c40cdf472f58e4ca263a92d59f98ea2b4cae477edd05e01f8bd3d09846564409",
+   "size": 48716
+  },
+  {
+   "path": "data/flower_icons/030-sunset-king-protea.png",
+   "sha256": "9c92241121dfb77fa88a563656560faf3fd834f694769887e700b4f586d79757",
+   "size": 48043
+  },
+  {
+   "path": "data/flower_icons/031-white-amaryllis.png",
+   "sha256": "181e8c55a2f7b239d512d8fe64e8519717d8680e9e4e1b4eaa2f7964bbb0bbc4",
+   "size": 34681
+  },
+  {
+   "path": "data/flower_icons/032-red-amaryllis.png",
+   "sha256": "0304212d7ce524144bf52d4ae24764fb3948d21855d1162fd49b25256c8e2e41",
+   "size": 36135
+  },
+  {
+   "path": "data/flower_icons/033-orange-amaryllis.png",
+   "sha256": "5d609ffdc980ffd375098a00cfd8be40fcde7f6528c67c160025002b1d032291",
+   "size": 35172
+  },
+  {
+   "path": "data/flower_icons/034-blush-amaryllis.png",
+   "sha256": "8becd4e1dfaab4bebd7279b9c40b5de628afdb8ded2a6ccdb21eb130bbad1217",
+   "size": 36246
+  },
+  {
+   "path": "data/flower_icons/035-canary-amaryllis.png",
+   "sha256": "f6b89bdb20d9c53aab5c018250fe149ec675c5b8bb24e835ec8e3f4354792647",
+   "size": 40099
+  },
+  {
+   "path": "data/flower_icons/036-lime-amaryllis.png",
+   "sha256": "20926367fa671a0aa19cda0fe75a4173a5f0a384a28275662ffdc9f7dd3ce2db",
+   "size": 42871
+  },
+  {
+   "path": "data/flower_icons/037-white-bellflower.png",
+   "sha256": "b7c54d32f560359581cf65da5051dd7846a8a1656757814737807d264303ebae",
+   "size": 27387
+  },
+  {
+   "path": "data/flower_icons/038-teal-bellflower.png",
+   "sha256": "a372abe4bd69d84b7a16b8efce6c9f8fc7f22b7d16e75f0a972773a1cf9475fc",
+   "size": 27539
+  },
+  {
+   "path": "data/flower_icons/039-yellow-bellflower.png",
+   "sha256": "6aa94c8cbab5f60b5642e768cf0f9b88c5a3fc3be6bf631715bd1406279cb336",
+   "size": 27744
+  },
+  {
+   "path": "data/flower_icons/040-coral-bellflower.png",
+   "sha256": "131d531c8dac21c1ce0ad663fc1095e6b97568a338b582eb525f02afc7b4ed67",
+   "size": 45932
+  },
+  {
+   "path": "data/flower_icons/041-sky-blue-bellflower.png",
+   "sha256": "fec60fd4018c24af9ec4c5ac2d7ce91ed554672c706c5f9bb9b7e1e4b5ebaab0",
+   "size": 47060
+  },
+  {
+   "path": "data/flower_icons/042-rose-pink-bellflower.png",
+   "sha256": "3d2acce8862512676e6a48e1c66266e738fda7358b939b0f7d22769bb999dc83",
+   "size": 47384
+  },
+  {
+   "path": "data/flower_icons/043-starlace-bellflower.png",
+   "sha256": "5e794792dbc8d9b00bbd49eac4c13325ab3409cb4d0c0bf5114129ff46486909",
+   "size": 46603
+  },
+  {
+   "path": "data/flower_icons/044-yellow-dwarf-dahlia.png",
+   "sha256": "579517479118e3ea40764591f0e0bd3180422c4845389f70814b8026d2ae519e",
+   "size": 49537
+  },
+  {
+   "path": "data/flower_icons/045-teal-dwarf-dahlia.png",
+   "sha256": "e12d8b24abcc493c2378cddd28bf6dad408f48dfc7666ab32b658676b4ff14ad",
+   "size": 49758
+  },
+  {
+   "path": "data/flower_icons/046-orange-dwarf-dahlia.png",
+   "sha256": "683d48d8b1a678510172a46ba3b8584fc649aad54584929e2021002efd008329",
+   "size": 48615
+  },
+  {
+   "path": "data/flower_icons/047-cream-dwarf-dahlia.png",
+   "sha256": "3da898f7e385407426f5c1572b4a37f8b1215cb1587c1878fced9db04dd5b7d5",
+   "size": 43135
+  },
+  {
+   "path": "data/flower_icons/048-pastel-pink-dwarf-dahlia.png",
+   "sha256": "2ed9338e0e4cdf00036b5616444cce9ca7464b8af01a2ded1657bcbfde4b3605",
+   "size": 42413
+  },
+  {
+   "path": "data/flower_icons/049-blush-dwarf-dahlia.png",
+   "sha256": "b80aebd23be7216405754cd269ee3895b4175905f1ddc01371d6805d8ab7aed5",
+   "size": 41654
+  },
+  {
+   "path": "data/flower_icons/050-amethyst-dwarf-dahlia.png",
+   "sha256": "9e92fb45100d4c960aff6b652b3ae38ec214f345fb514cde84e945546ee2eb4c",
+   "size": 45824
+  },
+  {
+   "path": "data/flower_icons/051-purple-stock.png",
+   "sha256": "0421a77c046c1df5697a98338b9913b4e4f9cb0b5d94f907f47784ab89477536",
+   "size": 35067
+  },
+  {
+   "path": "data/flower_icons/052-pink-stock.png",
+   "sha256": "01556689e09c3cf61479b3ade363c402910ec40bf9284eaa61aadebc7cfaf67a",
+   "size": 34789
+  },
+  {
+   "path": "data/flower_icons/053-teal-stock.png",
+   "sha256": "961153fceb2ad0ca8a1ada530ccb16bc82a98d85d6d3afd3fffd2210fd470b4d",
+   "size": 35224
+  },
+  {
+   "path": "data/flower_icons/054-fuchsia-stock.png",
+   "sha256": "3d6ce8d98494f3d8df48d5b1d03692895b49d08e8f54eceabd1f191f3869a59d",
+   "size": 46141
+  },
+  {
+   "path": "data/flower_icons/055-primrose-stock.png",
+   "sha256": "bd5673bc56286f2a973ff3628b1282875fa8ed3405296ee1f7912fee0d72c0ec",
+   "size": 44896
+  },
+  {
+   "path": "data/flower_icons/056-twilight-stock.png",
+   "sha256": "6416410ecb072a6b7df08a9712d1894d7b87ca799b9ce5bd39d2e31919a0aa81",
+   "size": 46790
+  },
+  {
+   "path": "data/flower_icons/057-dusty-stock.png",
+   "sha256": "0162ddc958303046681b9421fd24c53c2ede8a423f156389a3375ef1cd53cb04",
+   "size": 46321
+  },
+  {
+   "path": "data/flower_icons/058-nightstar-stock.png",
+   "sha256": "d01314b035ff1827526b4c98e6e0c11e893261ae3deb992c88efbc1fe0df4ff1",
+   "size": 34108
+  },
+  {
+   "path": "data/flower_icons/059-red-canna.png",
+   "sha256": "fe32e5bc1b75557f4f26a160aa6209d5f5ed7a933b323011f5facf1c69738ba0",
+   "size": 34264
+  },
+  {
+   "path": "data/flower_icons/060-orange-canna.png",
+   "sha256": "25f7dd534b1ca6d87f48603e2566cc51f18134d56419ec4443f74ac71ef99c39",
+   "size": 36461
+  },
+  {
+   "path": "data/flower_icons/061-yellow-canna.png",
+   "sha256": "cbbaba41aff58010bb55e5a016009fe63fcbef8b953bde97cd41e73d36ee488d",
+   "size": 35931
+  },
+  {
+   "path": "data/flower_icons/062-blush-canna.png",
+   "sha256": "6c96478e63805ae44182882bbfaf8b38f76188d71734a97415edf99b15fbaa1f",
+   "size": 35047
+  },
+  {
+   "path": "data/flower_icons/063-saffron-canna.png",
+   "sha256": "cf5ef510a90cbf2f819c4e23385bbd5ad024d8f71af544d3a5d42cc72cbe5432",
+   "size": 38551
+  },
+  {
+   "path": "data/flower_icons/064-jade-gold-canna.png",
+   "sha256": "7db42b70a943f540343be466fa8ecfffea9e50df02a7d06f479708fa1629ddac",
+   "size": 36270
+  },
+  {
+   "path": "data/flower_icons/065-champagne-canna.png",
+   "sha256": "ea06d902df4d5075bcbecf8034d3fe030d324a468f5ab3d86cb5df68714fc48d",
+   "size": 32996
+  },
+  {
+   "path": "data/flower_icons/066-white-moss-rose.png",
+   "sha256": "4d8003924466889fc003788ca68400dd6c338cba5476218e4b2c9d57e931c7be",
+   "size": 36654
+  },
+  {
+   "path": "data/flower_icons/067-purple-moss-rose.png",
+   "sha256": "c71c8659a9d0368904f7b16f87a11b0c998284d241f18dcd738e2475339f3109",
+   "size": 36309
+  },
+  {
+   "path": "data/flower_icons/068-yellow-moss-rose.png",
+   "sha256": "0430a2d4740d685b628cfca439e9204ec2f597ec274a7ee9fadd2ce87e6d420b",
+   "size": 37666
+  },
+  {
+   "path": "data/flower_icons/069-fuchsia-moss-rose.png",
+   "sha256": "8870c57b5d5e893e74aa7c93f167531264e16fc47cdc0b858d5a8f7fc18df5cf",
+   "size": 41553
+  },
+  {
+   "path": "data/flower_icons/070-tangerine-moss-rose.png",
+   "sha256": "01a85dd7b678eeab07f9d080c3ab6b1fda4eb9177a8cebcc84c8d3144ca17fbf",
+   "size": 39133
+  },
+  {
+   "path": "data/flower_icons/071-blush-moss-rose.png",
+   "sha256": "0848c1f9cb53104d04d7804903894a0619e31eaae45057fbacac0f96930d632e",
+   "size": 36738
+  },
+  {
+   "path": "data/flower_icons/072-amberglow-moss-rose.png",
+   "sha256": "c452d3bab9f4651545c22d5c705eb683a6f4841a7d8696c048b18a7d032f68f6",
+   "size": 42024
+  },
+  {
+   "path": "data/flower_icons/073-alpenglow-moss-rose.png",
+   "sha256": "91d38bc7598040c0ce05feed3aed88a018dca1223ecc94b52cd6df0e57d66c78",
+   "size": 41948
+  },
+  {
+   "path": "data/flower_icons/074-white-agapanthus.png",
+   "sha256": "d50b454ea0be7456699bebef055450840173ad0383e9d575ca1e5f15f31255b0",
+   "size": 60560
+  },
+  {
+   "path": "data/flower_icons/075-purple-agapanthus.png",
+   "sha256": "30c0cd2cae7f7f32295327ea5f390565b9f66fbd3730de760f4d41a4ab4abd8a",
+   "size": 60386
+  },
+  {
+   "path": "data/flower_icons/076-blue-agapanthus.png",
+   "sha256": "0b1d167928d9bab79db9edc56d83f1ffbd71ea8477e715b9c65822ef41af220f",
+   "size": 59136
+  },
+  {
+   "path": "data/flower_icons/077-blush-agapanthus.png",
+   "sha256": "574c35183f3265e579e413901263cede510d09a6db6f412e4d4d21731a683422",
+   "size": 64654
+  },
+  {
+   "path": "data/flower_icons/078-blue-ice-agapanthus.png",
+   "sha256": "4ed999ad68dedc9d7043d1e03710aff6fc50ddd3368018fc60de55aec36d4853",
+   "size": 64858
+  },
+  {
+   "path": "data/flower_icons/079-baby-blue-agapanthus.png",
+   "sha256": "33dfc8ef27555f4e76b33f603c4be2cc56dd749c6ab3da5e3ce74a35941dcd79",
+   "size": 63334
+  },
+  {
+   "path": "data/flower_icons/080-black-velvet-agapanthus.png",
+   "sha256": "7a84fa761d30c2a0a84a84d98ce759553886c459f79544eb7dc9832e52ef6d74",
+   "size": 62508
+  },
+  {
+   "path": "data/flower_icons/081-white-winter-adonis.png",
+   "sha256": "a765615ff9756add676426250a4bb5f801a6e7f53010d50eecafaf61e1201b17",
+   "size": 41558
+  },
+  {
+   "path": "data/flower_icons/082-red-winter-adonis.png",
+   "sha256": "f8c39e429c03e66aa7e74cbbe3c7c835aa3aa13fabed1086336f1432d302d8ef",
+   "size": 41395
+  },
+  {
+   "path": "data/flower_icons/083-orange-winter-adonis.png",
+   "sha256": "570fa8989d958da521319b7699d1f15b3d7f5ee9923888f65a0658b50feb0380",
+   "size": 42037
+  },
+  {
+   "path": "data/flower_icons/084-blush-winter-adonis.png",
+   "sha256": "28b26e385a5360e813b8b8de8ad37dcc78a8a7b1a0c05a8d01e52e64984819ad",
+   "size": 50236
+  },
+  {
+   "path": "data/flower_icons/085-cream-winter-adonis.png",
+   "sha256": "1b3dc587128ff0987a718c927462abf340437cacd9a18eeb0324be9ab2bb56f6",
+   "size": 50544
+  },
+  {
+   "path": "data/flower_icons/086-sky-blue-winter-adonis.png",
+   "sha256": "57ff56da510d07e04b14ec126088e0dac37ffb5622347cf89cdcd2686e1d6336",
+   "size": 51046
+  },
+  {
+   "path": "data/flower_icons/087-frostwhite-winter-adonis.png",
+   "sha256": "f0a34c56e7e2f23e7c55bd2aba92814e963097b4b2e43281dc862733979a6cff",
+   "size": 52587
+  }
+ ]
+}

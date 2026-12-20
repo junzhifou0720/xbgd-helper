@@ -1,0 +1,93 @@
+# -*- coding: utf-8 -*-
+"""发布工具：生成 dist/version.json（更新清单）+ 干净的发布 zip（绝不含个人数据）。
+
+用法：
+    python make_release.py                       # 用 version.py 里当前的 VERSION 出包
+    python make_release.py --bump 0.18.0         # 先把 VERSION 改成 0.18.0 再出包
+    python make_release.py --notes "更新说明…"   # 填本次更新日志
+
+产出（dist/）：
+    星布谷地小助手_v<ver>.zip   —— 给新用户下载的完整包（不含 state.json / screenshots / _backup / 日志 / 缓存）
+    version.json                —— 更新清单（客户端在线更新用）
+
+之后：git add/commit/tag v<ver> && git push --tags；在 GitHub 新建 Release（tag 选 v<ver>），
+     把 dist/version.json 和 dist/星布谷地小助手_v<ver>.zip 作为附件上传。
+"""
+import hashlib
+import json
+import os
+import re
+import sys
+import time
+import zipfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DIST = os.path.join(HERE, "dist")
+TOP = "星布谷地小助手"
+
+FILES = ["app.py", "ui.py", "store.py", "creatures.py", "flowers.py", "scan.py", "winocr.ps1",
+         "updater.py", "version.py", "update_config.json", "start.bat", "README.md"]
+DATA_FILES = ["recipes.json", "creatures.json", "flowers.json", "app_icon_store.png"]
+DATA_DIRS = ["icons", "creature_icons", "flower_icons"]
+
+
+def _sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 16), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _read_version():
+    with open(os.path.join(HERE, "version.py"), encoding="utf-8") as f:
+        m = re.search(r'VERSION\s*=\s*"([^"]+)"', f.read())
+    if not m:
+        raise SystemExit("version.py 里找不到 VERSION")
+    return m.group(1)
+
+
+def main():
+    args = sys.argv[1:]
+    if "--bump" in args:
+        ver = args[args.index("--bump") + 1]
+        p = os.path.join(HERE, "version.py")
+        txt = open(p, encoding="utf-8").read()
+        txt = re.sub(r'VERSION\s*=\s*"[^"]+"', 'VERSION = "%s"' % ver, txt)
+        open(p, "w", encoding="utf-8").write(txt)
+    version = _read_version()
+    notes = ""
+    if "--notes" in args:
+        notes = args[args.index("--notes") + 1]
+    os.makedirs(DIST, exist_ok=True)
+    out_zip = os.path.join(DIST, "星布谷地小助手_v%s.zip" % version)
+    if os.path.exists(out_zip):
+        os.remove(out_zip)
+
+    rel_files = list(FILES) + ["data/" + x for x in DATA_FILES]
+    for d in DATA_DIRS:
+        dd = os.path.join(HERE, "data", d)
+        for fn in sorted(os.listdir(dd)):
+            if fn.lower().endswith(".png"):
+                rel_files.append("data/%s/%s" % (d, fn))
+
+    manifest_files = []
+    with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as z:
+        for rel in rel_files:
+            src = os.path.join(HERE, *rel.split("/"))
+            if not os.path.isfile(src):
+                raise SystemExit("缺少文件：" + rel)
+            z.write(src, TOP + "/" + rel)
+            manifest_files.append({"path": rel, "sha256": _sha(src), "size": os.path.getsize(src)})
+
+    manifest = {"version": version, "tag": "v" + version, "date": time.strftime("%Y-%m-%d"),
+                "notes": notes, "files": manifest_files}
+    with open(os.path.join(DIST, "version.json"), "w", encoding="utf-8") as f:
+        json.dump(manifest, f, ensure_ascii=False, indent=1)
+    print("version:", version, "| files:", len(manifest_files), "| zip:", round(os.path.getsize(out_zip) / 1e6, 1), "MB")
+    print("->", out_zip)
+    print("->", os.path.join(DIST, "version.json"))
+
+
+if __name__ == "__main__":
+    main()

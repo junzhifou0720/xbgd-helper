@@ -1,0 +1,14 @@
+# 个人数据 / 本地生成文件（绝不出包、绝不提交）
+state.json
+settings.json
+screenshots/
+_backup/
+_update_pending/
+_update_error.log
+app.pid
+app_error.log
+dist/
+__pycache__/
+*.pyc
+*.pyo
+preview_*.png

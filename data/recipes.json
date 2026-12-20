@@ -1,0 +1,5507 @@
+{
+ "meta": {
+  "title": "星布谷地 · 烹饪菜谱与收集攻略大全",
+  "version": "公测 1.0 全网整合版",
+  "compiled": "2026-12-17",
+  "total": 164,
+  "counts": {
+   "常驻食谱": 153,
+   "简单菜": 53,
+   "招牌菜": 43,
+   "宴客菜": 32,
+   "秘制菜": 25,
+   "奇迹盛宴": 8,
+   "神秘菜肴": 3
+  },
+  "note": "常驻153 = 简单53（含自由烹饪什锦9）+ 招牌43 + 宴客32 + 秘制25；另有奇迹盛宴8、烹饪失败的神秘菜肴3，共164条。",
+  "doubt_ids": [
+   129,
+   136,
+   142,
+   144,
+   146,
+   148,
+   149,
+   150,
+   151,
+   162,
+   163,
+   164
+  ],
+  "doubt_note": "标了 doubt 的 12 道（9 秘制 + 3 失败料理）未能与游戏图鉴 157 的具名菜对上；保留但显示「存疑」",
+  "dex_total": 157
+ },
+ "recipes": [
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "馥郁瓜果茶",
+   "name_en": "Aromatic Fruit Tea",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 2
+    }
+   ],
+   "recipe": "水果×2",
+   "quality": "无",
+   "strength": 30,
+   "effect": "—",
+   "effect_en": "",
+   "level": 1,
+   "acquire": "烹饪 Lv.1 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 1
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "和煦花果茶",
+   "name_en": "Blissful Floral & Fruit Tea",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "水果/鲜花",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "鲜花",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "水果/鲜花 + 鲜花",
+   "quality": "无",
+   "strength": 30,
+   "effect": "—",
+   "effect_en": "",
+   "level": 1,
+   "acquire": "烹饪 Lv.1 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 2
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "时鱼汤",
+   "name_en": "Catch of the Day Soup",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "鱼",
+     "quality": "无",
+     "qty": 2
+    }
+   ],
+   "recipe": "鱼×2",
+   "quality": "无",
+   "strength": 40,
+   "effect": "—",
+   "effect_en": "",
+   "level": 1,
+   "acquire": "烹饪 Lv.1 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 3
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "天然沙拉",
+   "name_en": "Forager’s Salad",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "水果/鲜花",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蘑菇",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "水果/鲜花 + 蘑菇",
+   "quality": "无",
+   "strength": 35,
+   "effect": "—",
+   "effect_en": "",
+   "level": 1,
+   "acquire": "烹饪 Lv.1 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 4
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "菌菇汤",
+   "name_en": "Mushroom Soup",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "蘑菇",
+     "quality": "无",
+     "qty": 2
+    }
+   ],
+   "recipe": "蘑菇×2",
+   "quality": "无",
+   "strength": 30,
+   "effect": "—",
+   "effect_en": "",
+   "level": 1,
+   "acquire": "烹饪 Lv.1 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 5
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "炒蟹贝",
+   "name_en": "Crab & Clam Stir-Fry",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "蟹",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "贝类",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "蟹 + 贝类",
+   "quality": "无",
+   "strength": 45,
+   "effect": "—",
+   "effect_en": "",
+   "level": 2,
+   "acquire": "烹饪 Lv.2 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 6
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "鲜果叻沙海鲜",
+   "name_en": "Fruity Seafood Laksa",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "海鲜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "水果 + 海鲜",
+   "quality": "无",
+   "strength": 45,
+   "effect": "—",
+   "effect_en": "",
+   "level": 2,
+   "acquire": "烹饪 Lv.2 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 7
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "靓仔鱼虾汤",
+   "name_en": "Full Sail Shrimp & Fish Soup",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "海鱼",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "虾",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "海鱼 + 虾",
+   "quality": "无",
+   "strength": 40,
+   "effect": "—",
+   "effect_en": "",
+   "level": 2,
+   "acquire": "烹饪 Lv.2 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 8
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "谷物粥",
+   "name_en": "Grain Porridge",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 2
+    }
+   ],
+   "recipe": "谷物×2",
+   "quality": "无",
+   "strength": 40,
+   "effect": "大力敲伐 一阶",
+   "effect_en": "Mighty Strike I",
+   "level": 2,
+   "acquire": "烹饪 Lv.2 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 9
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "菌菇鲜鱼羹",
+   "name_en": "Mushroom & Fish Broth",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "蘑菇",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "鱼",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "蘑菇 + 鱼",
+   "quality": "无",
+   "strength": 40,
+   "effect": "—",
+   "effect_en": "",
+   "level": 2,
+   "acquire": "烹饪 Lv.2 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 10
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "海胆龙虾汤",
+   "name_en": "Sea Urchin Lobster Bisque",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "海胆",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "龙虾",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "海胆 + 龙虾",
+   "quality": "无",
+   "strength": 40,
+   "effect": "—",
+   "effect_en": "",
+   "level": 2,
+   "acquire": "烹饪 Lv.2 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 11
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "海鲜粥",
+   "name_en": "Seafood Congee",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "海鲜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "海鲜 + 谷物",
+   "quality": "无",
+   "strength": 45,
+   "effect": "—",
+   "effect_en": "",
+   "level": 2,
+   "acquire": "烹饪 Lv.2 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 12
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "蒸海鲜",
+   "name_en": "Steamed Seafood",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "海鲜",
+     "quality": "无",
+     "qty": 2
+    }
+   ],
+   "recipe": "海鲜×2",
+   "quality": "无",
+   "strength": 45,
+   "effect": "—",
+   "effect_en": "",
+   "level": 2,
+   "acquire": "烹饪 Lv.2 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 13
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "汤汁番茄鱼",
+   "name_en": "Tomato Braised Fish",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "番茄",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "淡水鱼",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "番茄 + 淡水鱼",
+   "quality": "无",
+   "strength": 45,
+   "effect": "—",
+   "effect_en": "",
+   "level": 2,
+   "acquire": "烹饪 Lv.2 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 14
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "乡野粥",
+   "name_en": "Country-Style Congee",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "蔬菜 + 谷物",
+   "quality": "无",
+   "strength": 40,
+   "effect": "—",
+   "effect_en": "",
+   "level": 3,
+   "acquire": "烹饪 Lv.3 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 15
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "绚烂果汁",
+   "name_en": "Dazzling Juice",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 2
+    }
+   ],
+   "recipe": "水果×2",
+   "quality": "无",
+   "strength": 30,
+   "effect": "—",
+   "effect_en": "",
+   "level": 3,
+   "acquire": "烹饪 Lv.3 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 16
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "青蔬果汁",
+   "name_en": "Fruit & Veggie Juice",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "水果 + 蔬菜",
+   "quality": "无",
+   "strength": 35,
+   "effect": "—",
+   "effect_en": "",
+   "level": 3,
+   "acquire": "烹饪 Lv.3 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 17
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "果香鱼壶",
+   "name_en": "Fruit-Infused Fish Stew",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "鱼",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "水果 + 鱼（紫）",
+   "quality": "紫×1",
+   "strength": 70,
+   "effect": "钓鱼之力 一阶",
+   "effect_en": "Angler's Strength I",
+   "level": 3,
+   "acquire": "烹饪 Lv.3 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 18
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "海鲜大铺面",
+   "name_en": "Seafood Combo Noodle Soup",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "海鲜",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "海鲜（紫） + 小麦",
+   "quality": "紫×1",
+   "strength": 70,
+   "effect": "轻盈潜行 一阶",
+   "effect_en": "Lightfoot I",
+   "level": 3,
+   "acquire": "烹饪 Lv.3 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 19
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "拾贝粥",
+   "name_en": "Shellfish Congee",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "贝类",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "贝类 + 谷物",
+   "quality": "无",
+   "strength": 45,
+   "effect": "—",
+   "effect_en": "",
+   "level": 3,
+   "acquire": "烹饪 Lv.3 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 20
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "暖暖阳汤面",
+   "name_en": "Spring Noodle Soup",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 2
+    }
+   ],
+   "recipe": "小麦×2",
+   "quality": "无",
+   "strength": 40,
+   "effect": "—",
+   "effect_en": "",
+   "level": 3,
+   "acquire": "烹饪 Lv.3 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 21
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "番茄龙虾汤",
+   "name_en": "Tomato Lobster Bisque",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "番茄",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "龙虾",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "番茄 + 龙虾",
+   "quality": "无",
+   "strength": 40,
+   "effect": "大力播撒 一阶",
+   "effect_en": "Power Spread I",
+   "level": 3,
+   "acquire": "烹饪 Lv.3 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 22
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "恬恬米果酿",
+   "name_en": "Tranquil Fruity Rice Brew",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "水果 + 谷物",
+   "quality": "无",
+   "strength": 35,
+   "effect": "—",
+   "effect_en": "",
+   "level": 3,
+   "acquire": "烹饪 Lv.3 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 23
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "甘蔬米酪",
+   "name_en": "Veggie Rice Yogurt",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "稻米",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "稻米 + 蔬菜",
+   "quality": "无",
+   "strength": 35,
+   "effect": "—",
+   "effect_en": "",
+   "level": 3,
+   "acquire": "烹饪 Lv.3 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 24
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "乡蔬小麦面",
+   "name_en": "Veggie Soba",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "小麦 + 蔬菜",
+   "quality": "无",
+   "strength": 40,
+   "effect": "—",
+   "effect_en": "",
+   "level": 3,
+   "acquire": "烹饪 Lv.3 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 25
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "炒鲜蔬",
+   "name_en": "Veggie Stir-Fry",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 2
+    }
+   ],
+   "recipe": "蔬菜×2",
+   "quality": "无",
+   "strength": 40,
+   "effect": "大力播撒 一阶",
+   "effect_en": "Power Spread I",
+   "level": 3,
+   "acquire": "烹饪 Lv.3 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 26
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "烤米布丁",
+   "name_en": "Baked Rice Pudding",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "稻米",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "稻米 + 奶",
+   "quality": "无",
+   "strength": 35,
+   "effect": "大力敲伐 一阶",
+   "effect_en": "Mighty Strike I",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 27
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "胡萝卜炖肉",
+   "name_en": "Carrot & Meat Stew",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "胡萝卜",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "肉",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "胡萝卜（紫） + 肉",
+   "quality": "紫×1",
+   "strength": 50,
+   "effect": "大力敲伐 一阶",
+   "effect_en": "Mighty Strike I",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 28
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "沁凉水果面",
+   "name_en": "Chilled Fruit Noodles",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "水果 + 小麦（紫）",
+   "quality": "紫×1",
+   "strength": 60,
+   "effect": "大力播撒 一阶",
+   "effect_en": "Power Spread I",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 29
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "绵绵麦奶",
+   "name_en": "Cloud-Froth Wheat Milk",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "谷物",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "谷物（紫） + 奶",
+   "quality": "紫×1",
+   "strength": 50,
+   "effect": "快速翻土 一阶",
+   "effect_en": "Quick Tilling I",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 30
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "鱼香焗饭",
+   "name_en": "Fish Baked Clay Pot Rice",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "鱼",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "鱼 + 谷物",
+   "quality": "无",
+   "strength": 45,
+   "effect": "—",
+   "effect_en": "",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 31
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "花果罐罐奶",
+   "name_en": "Floral Fruit Claypot Milk",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "水果/鲜花",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "奶 + 水果/鲜花",
+   "quality": "无",
+   "strength": 35,
+   "effect": "—",
+   "effect_en": "",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 32
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "四时蔬果汤",
+   "name_en": "Four Seasons Soup",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "水果（紫） + 蔬菜",
+   "quality": "紫×1",
+   "strength": 50,
+   "effect": "快速翻土 一阶",
+   "effect_en": "Quick Tilling I",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 33
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "果酥烤鱼",
+   "name_en": "Fruit-Crusted Baked Fish",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "鱼",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "水果 + 鱼（紫）",
+   "quality": "紫×1",
+   "strength": 70,
+   "effect": "钓鱼之力 一阶",
+   "effect_en": "Angler's Strength I",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 34
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "蔬风烤鱼",
+   "name_en": "Grilled Fish & Veggies",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "淡水鱼",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "淡水鱼 + 蔬菜",
+   "quality": "无",
+   "strength": 45,
+   "effect": "—",
+   "effect_en": "",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 35
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "蔬山土豆泥",
+   "name_en": "Mount Veggie Mash",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "土豆",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "土豆（紫） + 蔬菜",
+   "quality": "紫×1",
+   "strength": 60,
+   "effect": "—",
+   "effect_en": "",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 36
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "菠香煨鱼串",
+   "name_en": "Pineapple Fish Skewers",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "鱼",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "菠萝",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "鱼 + 菠萝",
+   "quality": "无",
+   "strength": 45,
+   "effect": "—",
+   "effect_en": "",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 37
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "菠萝烩饭",
+   "name_en": "Pineapple Risotto",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "菠萝",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "菠萝（紫） + 谷物",
+   "quality": "紫×1",
+   "strength": 60,
+   "effect": "快速翻土 一阶",
+   "effect_en": "Quick Tilling I",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 38
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "烈火菠萝",
+   "name_en": "Pinecarrot Blaze",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "菠萝",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "胡萝卜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "菠萝 + 胡萝卜",
+   "quality": "无",
+   "strength": 35,
+   "effect": "—",
+   "effect_en": "",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 39
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "海烩焗饭",
+   "name_en": "Seafood Clay Pot Rice",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "海鲜",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "海鲜（紫） + 谷物",
+   "quality": "紫×1",
+   "strength": 70,
+   "effect": "轻盈潜行 一阶",
+   "effect_en": "Lightfoot I",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 40
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "炽汁多果烤串",
+   "name_en": "Sizzling Mixed Fruit Skewers",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 2
+    }
+   ],
+   "recipe": "水果×2",
+   "quality": "无",
+   "strength": 30,
+   "effect": "—",
+   "effect_en": "",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 41
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "肉饼蒸蛋",
+   "name_en": "Steamed Eggs with Meat Patty",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "肉",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蛋",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "肉 + 蛋",
+   "quality": "无",
+   "strength": 35,
+   "effect": "—",
+   "effect_en": "",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 42
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "番茄烤薯饼",
+   "name_en": "Tomato Potato Cakes",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "土豆",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "番茄",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "土豆 + 番茄",
+   "quality": "无",
+   "strength": 35,
+   "effect": "—",
+   "effect_en": "",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 43
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "麦烘蛋糕",
+   "name_en": "Wheat Cake",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蛋",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "谷物 + 蛋",
+   "quality": "无",
+   "strength": 35,
+   "effect": "—",
+   "effect_en": "",
+   "level": 4,
+   "acquire": "烹饪 Lv.4 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 44
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "家常什锦饮",
+   "name_en": "Homestyle Blend",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "素菜/荤菜",
+     "quality": "无",
+     "qty": 2
+    }
+   ],
+   "recipe": "素菜/荤菜×2",
+   "quality": "无",
+   "strength": 30,
+   "effect": "—",
+   "effect_en": "",
+   "level": 3,
+   "acquire": "自由烹饪（Lv.3 解锁）",
+   "note": "什锦系列：无固定食谱卡；两格均为素菜/荤菜，由最高品质食材决定档位：家常（无品质要求）",
+   "subcategory": "freestyle",
+   "id": 45
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "珍稀什锦饮",
+   "name_en": "Rare Blend",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "素菜/荤菜",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "素菜/荤菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "素菜/荤菜（紫） + 素菜/荤菜",
+   "quality": "紫×1",
+   "strength": 50,
+   "effect": "大力敲伐 一阶",
+   "effect_en": "Mighty Strike I",
+   "level": 3,
+   "acquire": "自由烹饪（Lv.3 解锁）",
+   "note": "什锦系列：无固定食谱卡；两格均为素菜/荤菜，由最高品质食材决定档位：珍稀（至少1份紫色食材）",
+   "subcategory": "freestyle",
+   "id": 46
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "梦幻什锦饮",
+   "name_en": "Dreamy Blend",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "素菜/荤菜",
+     "quality": "金",
+     "qty": 1
+    },
+    {
+     "name": "素菜/荤菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "素菜/荤菜（金） + 素菜/荤菜",
+   "quality": "金×1",
+   "strength": 110,
+   "effect": "大力播撒 二阶",
+   "effect_en": "Power Spread II",
+   "level": 3,
+   "acquire": "自由烹饪（Lv.3 解锁）",
+   "note": "什锦系列：无固定食谱卡；两格均为素菜/荤菜，由最高品质食材决定档位：梦幻（至少1份金色食材）",
+   "subcategory": "freestyle",
+   "id": 47
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "家常什锦砂锅",
+   "name_en": "Homestyle Claypot Medley",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "素菜/荤菜",
+     "quality": "无",
+     "qty": 2
+    }
+   ],
+   "recipe": "素菜/荤菜×2",
+   "quality": "无",
+   "strength": 30,
+   "effect": "—",
+   "effect_en": "",
+   "level": 3,
+   "acquire": "自由烹饪（Lv.3 解锁）",
+   "note": "什锦系列：无固定食谱卡；两格均为素菜/荤菜，由最高品质食材决定档位：家常（无品质要求）",
+   "subcategory": "freestyle",
+   "id": 48
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "珍稀什锦砂锅",
+   "name_en": "Rare Claypot Medley",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "素菜/荤菜",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "素菜/荤菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "素菜/荤菜（紫） + 素菜/荤菜",
+   "quality": "紫×1",
+   "strength": 50,
+   "effect": "钓鱼之力 一阶",
+   "effect_en": "Angler's Strength I",
+   "level": 3,
+   "acquire": "自由烹饪（Lv.3 解锁）",
+   "note": "什锦系列：无固定食谱卡；两格均为素菜/荤菜，由最高品质食材决定档位：珍稀（至少1份紫色食材）",
+   "subcategory": "freestyle",
+   "id": 49
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "梦幻什锦砂锅",
+   "name_en": "Dreamy Claypot Medley",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "素菜/荤菜",
+     "quality": "金",
+     "qty": 1
+    },
+    {
+     "name": "素菜/荤菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "素菜/荤菜（金） + 素菜/荤菜",
+   "quality": "金×1",
+   "strength": 110,
+   "effect": "轻盈潜行 二阶",
+   "effect_en": "Lightfoot II",
+   "level": 3,
+   "acquire": "自由烹饪（Lv.3 解锁）",
+   "note": "什锦系列：无固定食谱卡；两格均为素菜/荤菜，由最高品质食材决定档位：梦幻（至少1份金色食材）",
+   "subcategory": "freestyle",
+   "id": 50
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "家常什锦烧烤",
+   "name_en": "Homestyle Mixed Grill",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "素菜/荤菜",
+     "quality": "无",
+     "qty": 2
+    }
+   ],
+   "recipe": "素菜/荤菜×2",
+   "quality": "无",
+   "strength": 30,
+   "effect": "—",
+   "effect_en": "",
+   "level": 3,
+   "acquire": "自由烹饪（Lv.3 解锁）",
+   "note": "什锦系列：无固定食谱卡；两格均为素菜/荤菜，由最高品质食材决定档位：家常（无品质要求）",
+   "subcategory": "freestyle",
+   "id": 51
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "珍稀什锦烧烤",
+   "name_en": "Rare Mixed Grill",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "素菜/荤菜",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "素菜/荤菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "素菜/荤菜（紫） + 素菜/荤菜",
+   "quality": "紫×1",
+   "strength": 50,
+   "effect": "钓鱼之力 一阶",
+   "effect_en": "Angler's Strength I",
+   "level": 3,
+   "acquire": "自由烹饪（Lv.3 解锁）",
+   "note": "什锦系列：无固定食谱卡；两格均为素菜/荤菜，由最高品质食材决定档位：珍稀（至少1份紫色食材）",
+   "subcategory": "freestyle",
+   "id": 52
+  },
+  {
+   "category": "simple",
+   "category_zh": "简单菜",
+   "name": "梦幻什锦烧烤",
+   "name_en": "Dreamy Mixed Grill",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "素菜/荤菜",
+     "quality": "金",
+     "qty": 1
+    },
+    {
+     "name": "素菜/荤菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "素菜/荤菜（金） + 素菜/荤菜",
+   "quality": "金×1",
+   "strength": 110,
+   "effect": "快速翻土 二阶",
+   "effect_en": "Quick Tilling II",
+   "level": 3,
+   "acquire": "自由烹饪（Lv.3 解锁）",
+   "note": "什锦系列：无固定食谱卡；两格均为素菜/荤菜，由最高品质食材决定档位：梦幻（至少1份金色食材）",
+   "subcategory": "freestyle",
+   "id": 53
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "恰卡贝羹",
+   "name_en": "Chakalaka Clam Chowder",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "辣椒",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "贝类",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "辣椒 + 蔬菜 + 贝类（紫）",
+   "quality": "紫×1",
+   "strength": 80,
+   "effect": "快速翻土 一阶",
+   "effect_en": "Quick Tilling I",
+   "level": 5,
+   "acquire": "烹饪 Lv.5 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 54
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "晶彩蒸鱼饭",
+   "name_en": "Crystal Fish Rice",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "淡水鱼",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "稻米",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "淡水鱼（紫） + 稻米 + 蔬菜",
+   "quality": "紫×1",
+   "strength": 90,
+   "effect": "钓鱼之力 二阶",
+   "effect_en": "Angler's Strength II",
+   "level": 5,
+   "acquire": "烹饪 Lv.5 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 55
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "番茄炸鱼披萨",
+   "name_en": "Fried Fish & Tomato Pizza",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "番茄",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "鱼",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "番茄 + 鱼 + 小麦",
+   "quality": "无",
+   "strength": 60,
+   "effect": "钓鱼之力 一阶",
+   "effect_en": "Angler's Strength I",
+   "level": 5,
+   "acquire": "烹饪 Lv.5 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 56
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "果味爆米花",
+   "name_en": "Fruity Popcorn",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "玉米",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "红色水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "黄色水果",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "玉米 + 红色水果 + 黄色水果",
+   "quality": "无",
+   "strength": 50,
+   "effect": "—",
+   "effect_en": "",
+   "level": 5,
+   "acquire": "烹饪 Lv.5 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 57
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "漫香果麦奶",
+   "name_en": "Fruity Wheat Milk",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "水果（紫） + 小麦 + 奶",
+   "quality": "紫×1",
+   "strength": 60,
+   "effect": "快乐传递 一阶",
+   "effect_en": "Spreading Joy I",
+   "level": 5,
+   "acquire": "烹饪 Lv.5 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 58
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "鱼蔬大拉面",
+   "name_en": "Hearty Fish & Veggie Ramen",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "鱼",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "鱼 + 蔬菜 + 小麦（紫）",
+   "quality": "紫×1",
+   "strength": 90,
+   "effect": "快速翻土 二阶",
+   "effect_en": "Quick Tilling II",
+   "level": 5,
+   "acquire": "烹饪 Lv.5 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 59
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "禾夏米麦奶",
+   "name_en": "Hexian Rice & Wheat Milk",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "稻米",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "小麦 + 稻米 + 奶",
+   "quality": "无",
+   "strength": 45,
+   "effect": "—",
+   "effect_en": "",
+   "level": 5,
+   "acquire": "烹饪 Lv.5 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 60
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "握鱼大手卷",
+   "name_en": "Jumbo Fish Temaki",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "海鱼",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "稻米",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "海鱼 + 蔬菜 + 稻米（紫）",
+   "quality": "紫×1",
+   "strength": 90,
+   "effect": "快速翻土 二阶",
+   "effect_en": "Quick Tilling II",
+   "level": 5,
+   "acquire": "烹饪 Lv.5 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 61
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "蘑菇果蔬烤串",
+   "name_en": "Mushroom, Fruit & Veggie Skewers",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蘑菇",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "水果 + 蘑菇 + 蔬菜",
+   "quality": "无",
+   "strength": 40,
+   "effect": "—",
+   "effect_en": "",
+   "level": 5,
+   "acquire": "烹饪 Lv.5 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 62
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "珍蔬麦饮",
+   "name_en": "Prime Veggie Wheat Blend",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 2
+    },
+    {
+     "name": "蔬菜",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "小麦×2 + 蔬菜（紫）",
+   "quality": "紫×1",
+   "strength": 70,
+   "effect": "大力播撒 一阶",
+   "effect_en": "Power Spread I",
+   "level": 5,
+   "acquire": "烹饪 Lv.5 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 63
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "海岸风情烤串",
+   "name_en": "Seaside Skewers",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "海鲜",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "肉",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "海鲜（紫） + 水果 + 肉",
+   "quality": "紫×1",
+   "strength": 70,
+   "effect": "轻盈潜行 一阶",
+   "effect_en": "Lightfoot I",
+   "level": 5,
+   "acquire": "烹饪 Lv.5 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 64
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "莎莎酱辣卷饼",
+   "name_en": "Spicy Salsa Wrap",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "辣椒",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "肉",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "辣椒（紫） + 肉 + 谷物",
+   "quality": "紫×1",
+   "strength": 70,
+   "effect": "大力播撒 一阶",
+   "effect_en": "Power Spread I",
+   "level": 5,
+   "acquire": "烹饪 Lv.5 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 65
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "香米糕",
+   "name_en": "Steamed Rice Cake",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "稻米",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "谷物 + 稻米 + 奶",
+   "quality": "无",
+   "strength": 50,
+   "effect": "快乐传递 一阶",
+   "effect_en": "Spreading Joy I",
+   "level": 5,
+   "acquire": "烹饪 Lv.5 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 66
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "多彩萃蔬汁",
+   "name_en": "Vibrant Veggie Juice",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "红色水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "绿色蔬菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "黄色水果",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "红色水果 + 绿色蔬菜 + 黄色水果",
+   "quality": "无",
+   "strength": 50,
+   "effect": "—",
+   "effect_en": "",
+   "level": 5,
+   "acquire": "烹饪 Lv.5 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 67
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "炙鱼烤虾贝",
+   "name_en": "Seared Seafood Platter",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "海鱼",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "虾",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "贝类",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "海鱼（紫） + 虾 + 贝类",
+   "quality": "紫×1",
+   "strength": 80,
+   "effect": "钓鱼之力 一阶",
+   "effect_en": "Angler's Strength I",
+   "level": 5,
+   "acquire": "烹饪 Lv.5 解锁（食谱发现）",
+   "note": "GameNavi 单列的招牌食谱，共 2 道",
+   "subcategory": "",
+   "id": 68
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "裹裹虾炸鱼",
+   "name_en": "Shrimp & Fish Tempura",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "鱼",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "虾",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "鱼 + 谷物 + 虾（紫）",
+   "quality": "紫×1",
+   "strength": 80,
+   "effect": "钓鱼之力 一阶",
+   "effect_en": "Angler's Strength I",
+   "level": 5,
+   "acquire": "烹饪 Lv.5 解锁（食谱发现）",
+   "note": "GameNavi 单列的招牌食谱，共 2 道",
+   "subcategory": "",
+   "id": 69
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "莓莓花乳",
+   "name_en": "Berry Bloom Milk",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "草莓",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "鲜花",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "草莓（紫） + 鲜花 + 奶",
+   "quality": "紫×1",
+   "strength": 60,
+   "effect": "快乐传递 一阶",
+   "effect_en": "Spreading Joy I",
+   "level": 6,
+   "acquire": "烹饪 Lv.6 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 70
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "甜瓜珍色花茶",
+   "name_en": "Chromabloom Melon Tea",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "鲜花",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "甜瓜",
+     "quality": "无",
+     "qty": 2
+    }
+   ],
+   "recipe": "鲜花（紫） + 甜瓜×2",
+   "quality": "紫×1",
+   "strength": 70,
+   "effect": "大力播撒 一阶",
+   "effect_en": "Power Spread I",
+   "level": 6,
+   "acquire": "烹饪 Lv.6 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 71
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "酥脆茄盒",
+   "name_en": "Crispy Stuffed Eggplant",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "茄子",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "肉",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "茄子 + 肉 + 谷物",
+   "quality": "无",
+   "strength": 45,
+   "effect": "—",
+   "effect_en": "",
+   "level": 6,
+   "acquire": "烹饪 Lv.6 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 72
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "花香蜜瓜派",
+   "name_en": "Floral Melon Pie",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "甜瓜",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "鲜花",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "甜瓜（紫） + 小麦 + 鲜花",
+   "quality": "紫×1",
+   "strength": 70,
+   "effect": "大力播撒 一阶",
+   "effect_en": "Power Spread I",
+   "level": 6,
+   "acquire": "烹饪 Lv.6 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 73
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "田园蔬荟披萨",
+   "name_en": "Garden Fresh Pizza",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "蘑菇",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "黄瓜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "蘑菇 + 小麦 + 黄瓜",
+   "quality": "无",
+   "strength": 60,
+   "effect": "快速翻土 一阶",
+   "effect_en": "Quick Tilling I",
+   "level": 6,
+   "acquire": "烹饪 Lv.6 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 74
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "健康金玉沙拉",
+   "name_en": "Golden Jade Salad",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "番茄",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "黄瓜",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "卷心菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "番茄 + 黄瓜（紫） + 卷心菜",
+   "quality": "紫×1",
+   "strength": 80,
+   "effect": "大力播撒 一阶",
+   "effect_en": "Power Spread I",
+   "level": 6,
+   "acquire": "烹饪 Lv.6 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 75
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "满满大烩菜",
+   "name_en": "Hearty Mixed Stew",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "蘑菇",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "玉米",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "蘑菇 + 玉米（紫） + 蔬菜",
+   "quality": "紫×1",
+   "strength": 70,
+   "effect": "快速翻土 一阶",
+   "effect_en": "Quick Tilling I",
+   "level": 6,
+   "acquire": "烹饪 Lv.6 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 76
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "禾夏果一杯",
+   "name_en": "Hexian Fruit Blend",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "苹果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "李子",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "甜瓜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "苹果 + 李子 + 甜瓜",
+   "quality": "无",
+   "strength": 40,
+   "effect": "—",
+   "effect_en": "",
+   "level": 6,
+   "acquire": "烹饪 Lv.6 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 77
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "禾夏果米酿",
+   "name_en": "Hexian Fruity Rice Drink",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "稻米",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "苹果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "李子",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "稻米 + 苹果 + 李子",
+   "quality": "无",
+   "strength": 50,
+   "effect": "—",
+   "effect_en": "",
+   "level": 6,
+   "acquire": "烹饪 Lv.6 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 78
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "无限卷暖心汤锅",
+   "name_en": "Mille-Feuille Cabbage Pot",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "卷心菜",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "肉",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "大蒜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "卷心菜（紫） + 肉 + 大蒜",
+   "quality": "紫×1",
+   "strength": 60,
+   "effect": "快速翻土 一阶",
+   "effect_en": "Quick Tilling I",
+   "level": 6,
+   "acquire": "烹饪 Lv.6 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 79
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "珍蟹腌笃鲜",
+   "name_en": "Rare Crab & Spring Bamboo Broth",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "蟹",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "竹笋",
+     "quality": "无",
+     "qty": 2
+    }
+   ],
+   "recipe": "蟹（紫） + 竹笋×2",
+   "quality": "紫×1",
+   "strength": 80,
+   "effect": "大力敲伐 一阶",
+   "effect_en": "Mighty Strike I",
+   "level": 6,
+   "acquire": "烹饪 Lv.6 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 80
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "鲜笃鱼汤",
+   "name_en": "Simmered Fish and Bamboo Soup",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "竹笋",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "鱼",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "竹笋 + 蔬菜 + 鱼（紫）",
+   "quality": "紫×1",
+   "strength": 80,
+   "effect": "钓鱼之力 一阶",
+   "effect_en": "Angler's Strength I",
+   "level": 6,
+   "acquire": "烹饪 Lv.6 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 81
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "辣龙虾过海",
+   "name_en": "Spicy Lobster Soup",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "辣椒",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "龙虾",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "水果 + 辣椒 + 龙虾（紫）",
+   "quality": "紫×1",
+   "strength": 90,
+   "effect": "轻盈潜行 二阶",
+   "effect_en": "Lightfoot II",
+   "level": 6,
+   "acquire": "烹饪 Lv.6 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 82
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "茄茄擂辣饭",
+   "name_en": "Spicy Smashatouille Rice",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "茄子",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "辣椒",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "稻米",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "茄子（紫） + 辣椒 + 稻米",
+   "quality": "紫×1",
+   "strength": 70,
+   "effect": "大力播撒 一阶",
+   "effect_en": "Power Spread I",
+   "level": 6,
+   "acquire": "烹饪 Lv.6 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 83
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "草莓奶蛋糕",
+   "name_en": "Strawberry Shortcake",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "草莓",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "奶 + 小麦 + 草莓",
+   "quality": "无",
+   "strength": 50,
+   "effect": "快乐传递 一阶",
+   "effect_en": "Spreading Joy I",
+   "level": 6,
+   "acquire": "烹饪 Lv.6 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 84
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "塔法果一杯",
+   "name_en": "Taffean Fruit Blend",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "仙人掌果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "牛油果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "芒果",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "仙人掌果 + 牛油果 + 芒果",
+   "quality": "无",
+   "strength": 40,
+   "effect": "—",
+   "effect_en": "",
+   "level": 6,
+   "acquire": "烹饪 Lv.6 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 85
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "蓝莓厚乳松饼",
+   "name_en": "Blueberry Souffle",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "蓝莓",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "蓝莓（紫） + 小麦 + 奶",
+   "quality": "紫×1",
+   "strength": 70,
+   "effect": "快速翻土 一阶",
+   "effect_en": "Quick Tilling I",
+   "level": 7,
+   "acquire": "烹饪 Lv.7 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 86
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "蒜香流心奶面包",
+   "name_en": "Cream Cheese Garlic Bun",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "大蒜",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "大蒜（紫） + 谷物 + 奶",
+   "quality": "紫×1",
+   "strength": 50,
+   "effect": "快速翻土 一阶",
+   "effect_en": "Quick Tilling I",
+   "level": 7,
+   "acquire": "烹饪 Lv.7 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 87
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "火龙果芒酪酪",
+   "name_en": "Dragon Fruit & Mango Yogurt",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "火龙果",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "芒果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "火龙果（紫） + 芒果 + 奶",
+   "quality": "紫×1",
+   "strength": 60,
+   "effect": "大力播撒 一阶",
+   "effect_en": "Power Spread I",
+   "level": 7,
+   "acquire": "烹饪 Lv.7 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 88
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "梦幻三仙过海鱼",
+   "name_en": "Dreamy Fish Trio",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "海鱼",
+     "quality": "金",
+     "qty": 1
+    },
+    {
+     "name": "蘑菇",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "番茄",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "海鱼（金） + 蘑菇 + 番茄",
+   "quality": "金×1",
+   "strength": 130,
+   "effect": "钓鱼之力 三阶",
+   "effect_en": "Angler's Strength III",
+   "level": 7,
+   "acquire": "烹饪 Lv.7 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 89
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "梦幻锦绣香蔬宴",
+   "name_en": "Dreamy Garden’s Bounty Feast",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "竹笋",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "金",
+     "qty": 1
+    },
+    {
+     "name": "鲜花",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "竹笋 + 蔬菜（金） + 鲜花",
+   "quality": "金×1",
+   "strength": 140,
+   "effect": "快速翻土 二阶",
+   "effect_en": "Quick Tilling II",
+   "level": 7,
+   "acquire": "烹饪 Lv.7 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 90
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "梦幻奇迹蒜龙虾",
+   "name_en": "Dreamy Miracle Garlic Lobster",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "龙虾",
+     "quality": "金",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "大蒜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "龙虾（金） + 蔬菜 + 大蒜",
+   "quality": "金×1",
+   "strength": 140,
+   "effect": "轻盈潜行 三阶",
+   "effect_en": "Lightfoot III",
+   "level": 7,
+   "acquire": "烹饪 Lv.7 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 91
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "果蔬沙拉",
+   "name_en": "Field & Orchard Salad",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "黄瓜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "胡萝卜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "水果 + 黄瓜 + 胡萝卜",
+   "quality": "无",
+   "strength": 60,
+   "effect": "—",
+   "effect_en": "",
+   "level": 7,
+   "acquire": "烹饪 Lv.7 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 92
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "美味海风披萨",
+   "name_en": "Ocean Breeze Pizza",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "海鲜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "海鲜 + 蔬菜 + 小麦（紫）",
+   "quality": "紫×1",
+   "strength": 110,
+   "effect": "快速翻土 二阶",
+   "effect_en": "Quick Tilling II",
+   "level": 7,
+   "acquire": "烹饪 Lv.7 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 93
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "莓果拌拌碗",
+   "name_en": "Pitaya Berry Bowl",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "火龙果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蓝莓",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "火龙果 + 蓝莓 + 奶",
+   "quality": "无",
+   "strength": 50,
+   "effect": "快乐传递 一阶",
+   "effect_en": "Spreading Joy I",
+   "level": 7,
+   "acquire": "烹饪 Lv.7 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 94
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "番笋红宋汤",
+   "name_en": "Tomato & Bamboo Shoot Borscht",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "番茄",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "竹笋",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "土豆",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "番茄（紫） + 竹笋 + 土豆",
+   "quality": "紫×1",
+   "strength": 70,
+   "effect": "快速翻土 一阶",
+   "effect_en": "Quick Tilling I",
+   "level": 7,
+   "acquire": "烹饪 Lv.7 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 95
+  },
+  {
+   "category": "signature",
+   "category_zh": "招牌菜",
+   "name": "刺锅海胆蒸蛋",
+   "name_en": "Urchin Shell Steamed Egg",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "海胆",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "蟹",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蛋",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "海胆（紫） + 蟹 + 蛋",
+   "quality": "紫×1",
+   "strength": 70,
+   "effect": "轻盈潜行 一阶",
+   "effect_en": "Lightfoot I",
+   "level": 7,
+   "acquire": "烹饪 Lv.7 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 96
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻蒜辣蟹肉煲",
+   "name_en": "Dreamy Chili-Garlic Crab Pot",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "大蒜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "辣椒",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "肉",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蟹",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "大蒜 + 辣椒 + 肉 + 蟹（金）",
+   "quality": "金×1",
+   "strength": 190,
+   "effect": "轻盈潜行 三阶",
+   "effect_en": "Lightfoot III",
+   "level": 8,
+   "acquire": "烹饪 Lv.8 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 97
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻海岸虾鱼筵",
+   "name_en": "Dreamy Coast Seafood Feast",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "虾",
+     "quality": "金",
+     "qty": 1
+    },
+    {
+     "name": "鱼",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蘑菇",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "虾（金） + 鱼 + 蔬菜 + 蘑菇",
+   "quality": "金×1",
+   "strength": 170,
+   "effect": "轻盈潜行 三阶",
+   "effect_en": "Lightfoot III",
+   "level": 8,
+   "acquire": "烹饪 Lv.8 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 98
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻鱼鲜寿司",
+   "name_en": "Dreamy Fresh-Catch Sushi",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "鱼",
+     "quality": "金",
+     "qty": 1
+    },
+    {
+     "name": "稻米",
+     "quality": "无",
+     "qty": 2
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "鱼（金） + 稻米×2 + 蔬菜",
+   "quality": "金×1",
+   "strength": 180,
+   "effect": "钓鱼之力 三阶",
+   "effect_en": "Angler's Strength III",
+   "level": 8,
+   "acquire": "烹饪 Lv.8 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 99
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻水果烤虾拼盘",
+   "name_en": "Dreamy Grilled Shrimp with Fruit",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "金",
+     "qty": 1
+    },
+    {
+     "name": "虾",
+     "quality": "无",
+     "qty": 2
+    }
+   ],
+   "recipe": "水果（金） + 虾×2",
+   "quality": "金×1",
+   "strength": 140,
+   "effect": "轻盈潜行 二阶",
+   "effect_en": "Lightfoot II",
+   "level": 8,
+   "acquire": "烹饪 Lv.8 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 100
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻双色升鱼筵",
+   "name_en": "Dreamy Ruby & Emerald Fish Feast",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "淡水鱼",
+     "quality": "金",
+     "qty": 1
+    },
+    {
+     "name": "绿色蔬菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "红色蔬菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "淡水鱼（金） + 绿色蔬菜 + 红色蔬菜",
+   "quality": "金×1",
+   "strength": 140,
+   "effect": "钓鱼之力 三阶",
+   "effect_en": "Angler's Strength III",
+   "level": 8,
+   "acquire": "烹饪 Lv.8 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 101
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻海贝海鲜烩",
+   "name_en": "Dreamy Shellfish & Seafood Platter",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "龙虾",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蘑菇",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蟹",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "贝类",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "龙虾 + 蘑菇 + 蟹 + 贝类（金）",
+   "quality": "金×1",
+   "strength": 170,
+   "effect": "轻盈潜行 三阶",
+   "effect_en": "Lightfoot III",
+   "level": 8,
+   "acquire": "烹饪 Lv.8 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 102
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻海胆丛林筵",
+   "name_en": "Dreamy Urchin Jungle Feast",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "土豆",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "海胆",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "蔬菜 + 水果 + 土豆 + 海胆（金）",
+   "quality": "金×1",
+   "strength": 150,
+   "effect": "轻盈潜行 二阶",
+   "effect_en": "Lightfoot II",
+   "level": 8,
+   "acquire": "烹饪 Lv.8 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 103
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "三色果米糕",
+   "name_en": "Fruity Rice Cake Trio",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "稻米",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "绿色水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "红色水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "黄色水果",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "稻米（紫） + 绿色水果 + 红色水果 + 黄色水果",
+   "quality": "紫×1",
+   "strength": 100,
+   "effect": "大力播撒 二阶",
+   "effect_en": "Power Spread II",
+   "level": 8,
+   "acquire": "烹饪 Lv.8 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 104
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "外婆菜饭",
+   "name_en": "Granny’s Veggie Fried Rice",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "胡萝卜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "番茄",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "卷心菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "谷物",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "胡萝卜 + 番茄 + 卷心菜 + 谷物（紫）",
+   "quality": "紫×1",
+   "strength": 110,
+   "effect": "快速翻土 二阶",
+   "effect_en": "Quick Tilling II",
+   "level": 8,
+   "acquire": "烹饪 Lv.8 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 105
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "树果一号派对",
+   "name_en": "Orchard Party No. 1",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "芒果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "李子",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "牛油果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "苹果",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "芒果 + 李子 + 牛油果 + 苹果",
+   "quality": "无",
+   "strength": 60,
+   "effect": "—",
+   "effect_en": "",
+   "level": 8,
+   "acquire": "烹饪 Lv.8 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 106
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "多果流彩捞饭",
+   "name_en": "Rainbow Fruit Rice Bowl",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "黄色水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "绿色水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "红色水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "谷物",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "黄色水果 + 绿色水果 + 红色水果 + 谷物（紫）",
+   "quality": "紫×1",
+   "strength": 110,
+   "effect": "快乐传递 二阶",
+   "effect_en": "Spreading Joy II",
+   "level": 8,
+   "acquire": "烹饪 Lv.8 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 107
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "年糕蔬菇面",
+   "name_en": "Rice Cake Noodles with Veggies & Mushrooms",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "稻米",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蘑菇",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "小麦 + 稻米 + 蘑菇 + 蔬菜",
+   "quality": "无",
+   "strength": 80,
+   "effect": "大力敲伐 一阶",
+   "effect_en": "Mighty Strike I",
+   "level": 8,
+   "acquire": "烹饪 Lv.8 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 108
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "鲜风龙虾锅",
+   "name_en": "Seabreeze Lobster Stew",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "龙虾",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "淡水鱼",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "贝类",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蘑菇",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "龙虾（紫） + 淡水鱼 + 贝类 + 蘑菇",
+   "quality": "紫×1",
+   "strength": 120,
+   "effect": "钓鱼之力 二阶",
+   "effect_en": "Angler's Strength II",
+   "level": 8,
+   "acquire": "烹饪 Lv.8 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 109
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "时蔬烧烤派对",
+   "name_en": "Seasonal Veggie BBQ Party",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "土豆",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "番茄",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "胡萝卜",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "黄瓜",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "土豆（紫） + 番茄（紫） + 胡萝卜（紫） + 黄瓜（紫）",
+   "quality": "紫×4",
+   "strength": 100,
+   "effect": "快速翻土 二阶",
+   "effect_en": "Quick Tilling II",
+   "level": 8,
+   "acquire": "烹饪 Lv.8 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 110
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "三色蔬焗饭",
+   "name_en": "Tricolor Veggie Rice Bake",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "谷物",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "绿色蔬菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "红色蔬菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "黄色蔬菜",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "谷物（紫） + 绿色蔬菜 + 红色蔬菜 + 黄色蔬菜",
+   "quality": "紫×1",
+   "strength": 110,
+   "effect": "大力播撒 二阶",
+   "effect_en": "Power Spread II",
+   "level": 8,
+   "acquire": "烹饪 Lv.8 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 111
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻全家福塔可",
+   "name_en": "Dreamy All-in-One Taco",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "虾",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "肉",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "玉米",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "虾 + 肉 + 蔬菜 + 玉米（金）",
+   "quality": "金×1",
+   "strength": 180,
+   "effect": "轻盈潜行 三阶",
+   "effect_en": "Lightfoot III",
+   "level": 9,
+   "acquire": "烹饪 Lv.9 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 112
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻卷心仙春卷",
+   "name_en": "Dreamy Cabbage Spring Rolls",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "肉",
+     "quality": "无",
+     "qty": 2
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "卷心菜",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "肉×2 + 蔬菜 + 卷心菜（金）",
+   "quality": "金×1",
+   "strength": 160,
+   "effect": "钓鱼之力 三阶",
+   "effect_en": "Angler's Strength III",
+   "level": 9,
+   "acquire": "烹饪 Lv.9 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 113
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻胡萝卜浓汤",
+   "name_en": "Dreamy Carrot Borscht",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "土豆",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "番茄",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "肉",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "胡萝卜",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "土豆 + 番茄 + 肉 + 胡萝卜（金）",
+   "quality": "金×1",
+   "strength": 170,
+   "effect": "快速翻土 三阶",
+   "effect_en": "Quick Tilling III",
+   "level": 9,
+   "acquire": "烹饪 Lv.9 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 114
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻冲击土豆派",
+   "name_en": "Dreamy Cottage Pie",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "肉",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "土豆",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "奶 + 谷物 + 肉 + 土豆（金）",
+   "quality": "金×1",
+   "strength": 180,
+   "effect": "大力播撒 三阶",
+   "effect_en": "Power Spread III",
+   "level": 9,
+   "acquire": "烹饪 Lv.9 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 115
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻流心火蛋糕",
+   "name_en": "Dreamy Dragon Lava Cake",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蛋",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "火龙果",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "小麦 + 奶 + 蛋 + 火龙果（金）",
+   "quality": "金×1",
+   "strength": 180,
+   "effect": "大力播撒 三阶",
+   "effect_en": "Power Spread III",
+   "level": 9,
+   "acquire": "烹饪 Lv.9 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 116
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻茄鲞丸子宴",
+   "name_en": "Dreamy Eggplant Meatball Feast",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "肉",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蘑菇",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "竹笋",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "茄子",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "肉 + 蘑菇 + 竹笋 + 茄子（金）",
+   "quality": "金×1",
+   "strength": 170,
+   "effect": "大力敲伐 三阶",
+   "effect_en": "Mighty Strike III",
+   "level": 9,
+   "acquire": "烹饪 Lv.9 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 117
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻金玉满堂饭",
+   "name_en": "Dreamy Golden Fried Rice",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "肉",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蛋",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "稻米",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "肉 + 蛋 + 蔬菜 + 稻米（金）",
+   "quality": "金×1",
+   "strength": 170,
+   "effect": "快速翻土 三阶",
+   "effect_en": "Quick Tilling III",
+   "level": 9,
+   "acquire": "烹饪 Lv.9 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 118
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻舒身沙拉",
+   "name_en": "Dreamy Light Salad",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "辣椒",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "虾",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蛋",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "黄瓜",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "辣椒 + 虾 + 蛋 + 黄瓜（金）",
+   "quality": "金×1",
+   "strength": 180,
+   "effect": "大力播撒 三阶",
+   "effect_en": "Power Spread III",
+   "level": 9,
+   "acquire": "烹饪 Lv.9 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 119
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻甜瓜莓梦汁",
+   "name_en": "Dreamy Melonberry Juice",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "草莓",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蓝莓",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "苹果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "甜瓜",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "草莓 + 蓝莓 + 苹果 + 甜瓜（金）",
+   "quality": "金×1",
+   "strength": 170,
+   "effect": "快速翻土 二阶",
+   "effect_en": "Quick Tilling II",
+   "level": 9,
+   "acquire": "烹饪 Lv.9 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 120
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻蒜蓉海鲜咖",
+   "name_en": "Dreamy Minced Garlic Seafood Platter",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "龙虾",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "海鲜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蟹",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "大蒜",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "龙虾 + 海鲜 + 蟹 + 大蒜（金）",
+   "quality": "金×1",
+   "strength": 170,
+   "effect": "轻盈潜行 三阶",
+   "effect_en": "Lightfoot III",
+   "level": 9,
+   "acquire": "烹饪 Lv.9 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 121
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻百香溢满杯",
+   "name_en": "Dreamy Passionfruit Splash",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "蓝莓",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "芒果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "甜瓜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "百香果",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "蓝莓 + 芒果 + 甜瓜 + 百香果（金）",
+   "quality": "金×1",
+   "strength": 170,
+   "effect": "大力播撒 二阶",
+   "effect_en": "Power Spread II",
+   "level": 9,
+   "acquire": "烹饪 Lv.9 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 122
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻流心菠萝挞",
+   "name_en": "Dreamy Pineapple Lava Tart",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "蛋",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "菠萝",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "蛋 + 小麦 + 奶 + 菠萝（金）",
+   "quality": "金×1",
+   "strength": 180,
+   "effect": "大力播撒 三阶",
+   "effect_en": "Power Spread III",
+   "level": 9,
+   "acquire": "烹饪 Lv.9 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 123
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻星莓漫游派",
+   "name_en": "Dreamy Stargazy Blueberry Pie",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "鱼",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "贝类",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蓝莓",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "鱼 + 小麦 + 贝类 + 蓝莓（金）",
+   "quality": "金×1",
+   "strength": 170,
+   "effect": "大力敲伐 三阶",
+   "effect_en": "Mighty Strike III",
+   "level": 9,
+   "acquire": "烹饪 Lv.9 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 124
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻草莓奶蛋糕",
+   "name_en": "Dreamy Strawberry Shortcake",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "蛋",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "草莓",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "蛋 + 奶 + 小麦 + 草莓（金）",
+   "quality": "金×1",
+   "strength": 170,
+   "effect": "大力敲伐 三阶",
+   "effect_en": "Mighty Strike III",
+   "level": 9,
+   "acquire": "烹饪 Lv.9 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 125
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻番茄汤汁面",
+   "name_en": "Dreamy Tomato Noodle Soup",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "大蒜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "番茄",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "大蒜 + 小麦 + 奶 + 番茄（金）",
+   "quality": "金×1",
+   "strength": 190,
+   "effect": "快速翻土 三阶",
+   "effect_en": "Quick Tilling III",
+   "level": 9,
+   "acquire": "烹饪 Lv.9 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 126
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻炝爆辣鲜饭",
+   "name_en": "Dreamy Volcano Seafood Rice",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "海鲜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "稻米",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "辣椒",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "海鲜 + 蔬菜 + 稻米 + 辣椒（金）",
+   "quality": "金×1",
+   "strength": 190,
+   "effect": "大力播撒 三阶",
+   "effect_en": "Power Spread III",
+   "level": 9,
+   "acquire": "烹饪 Lv.9 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 127
+  },
+  {
+   "category": "banquet",
+   "category_zh": "宴客菜",
+   "name": "梦幻麦千层汉堡",
+   "name_en": "Dreamy Wheatstack Burger",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "卷心菜",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蛋",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "肉",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "金",
+     "qty": 1
+    }
+   ],
+   "recipe": "卷心菜 + 蛋 + 肉 + 小麦（金）",
+   "quality": "金×1",
+   "strength": 170,
+   "effect": "大力播撒 三阶",
+   "effect_en": "Power Spread III",
+   "level": 9,
+   "acquire": "烹饪 Lv.9 解锁（食谱发现）",
+   "note": "",
+   "subcategory": "",
+   "id": 128
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "羊羊得意糕",
+   "name_en": "Baa-rilliant Cake",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "稻米",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "水果 + 稻米",
+   "quality": "无",
+   "strength": 50,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "任务：Spring Revel Day 4: Fire Up the Stove",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 129,
+   "doubt": true,
+   "doubt_note": "游戏图鉴（157 个具名菜）里没见到；可能是活动/生日限定或未收录，存疑"
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "轰炸大菇肉",
+   "name_en": "BBQ Meatshrooms",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "蘑菇",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "海鲜",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "蘑菇 + 海鲜（紫）",
+   "quality": "紫×1",
+   "strength": 90,
+   "effect": "大力敲伐 二阶",
+   "effect_en": "Mighty Strike II",
+   "level": null,
+   "acquire": "友邻热贝尔（Rebella）传授",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 130
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "竹香苹果冰",
+   "name_en": "Bamboo Apple Slushie",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "竹笋",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "水果",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "竹笋 + 水果（紫）",
+   "quality": "紫×1",
+   "strength": 60,
+   "effect": "大力敲伐 一阶",
+   "effect_en": "Mighty Strike I",
+   "level": null,
+   "acquire": "友邻云果（Yunguo）传授",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 131
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "蓝莓桃包",
+   "name_en": "Blueberry Peach Bun",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "小麦",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "蓝色水果",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "小麦（紫） + 蓝色水果",
+   "quality": "紫×1",
+   "strength": 80,
+   "effect": "大力播撒 一阶",
+   "effect_en": "Power Spread I",
+   "level": null,
+   "acquire": "友邻蛮蛮（Manna）传授",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 132
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "露营方便烤鱼",
+   "name_en": "Campfire-Grilled Fish",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "鱼",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "鱼",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "鱼（紫） + 鱼",
+   "quality": "紫×1",
+   "strength": 90,
+   "effect": "钓鱼之力 二阶",
+   "effect_en": "Angler's Strength II",
+   "level": null,
+   "acquire": "友邻萨飞里（Msafiri）传授",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 133
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "卡拉红汁炖肉",
+   "name_en": "Carapulcra Stew",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "荤菜",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "荤菜（紫） + 谷物",
+   "quality": "紫×1",
+   "strength": 90,
+   "effect": "快速翻土 二阶",
+   "effect_en": "Quick Tilling II",
+   "level": null,
+   "acquire": "友邻哈佩诺（Harpeno）传授",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 134
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "冬虫夏草煲",
+   "name_en": "Caterpillar Fungus Herbal Remedy",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "蘑菇",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "竹笋",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "蔬菜",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "蘑菇 + 竹笋 + 蔬菜（紫）",
+   "quality": "紫×1",
+   "strength": 80,
+   "effect": "大力播撒 一阶",
+   "effect_en": "Power Spread I",
+   "level": null,
+   "acquire": "友邻多杰朗（Dorjelang）传授",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 135
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "庆祝时刻蛋糕",
+   "name_en": "Celebration Cake",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "水果 + 谷物",
+   "quality": "无",
+   "strength": 50,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "邻居活动奖励",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 136,
+   "doubt": true,
+   "doubt_note": "游戏图鉴（157 个具名菜）里没见到；可能是活动/生日限定或未收录，存疑"
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "橙香桃包",
+   "name_en": "Citrus Peach Bun",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "小麦",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "黄色水果",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "小麦（紫） + 黄色水果",
+   "quality": "紫×1",
+   "strength": 80,
+   "effect": "大力播撒 一阶",
+   "effect_en": "Power Spread I",
+   "level": null,
+   "acquire": "友邻蛮蛮（Manna）传授",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 137
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "云朵小饼干",
+   "name_en": "Cloudlet Cookies",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "小麦",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "小麦（紫） + 奶",
+   "quality": "紫×1",
+   "strength": 70,
+   "effect": "快乐传递 二阶",
+   "effect_en": "Spreading Joy II",
+   "level": null,
+   "acquire": "友邻绵朵莉（Medowlyn）传授",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 138
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "红穗绛桃包",
+   "name_en": "Crimson Tassel Peach Bun",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "小麦",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "红色水果",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "小麦（紫） + 红色水果",
+   "quality": "紫×1",
+   "strength": 80,
+   "effect": "大力播撒 一阶",
+   "effect_en": "Power Spread I",
+   "level": null,
+   "acquire": "友邻蛮蛮（Manna）传授（Hard 难度「Wing Chun Sparring」切磋奖励）",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 139
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "地三鲜",
+   "name_en": "Di San Xian",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "土豆",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "茄子",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "辣椒",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "土豆 + 茄子（紫） + 辣椒",
+   "quality": "紫×1",
+   "strength": 80,
+   "effect": "大力播撒 一阶",
+   "effect_en": "Power Spread I",
+   "level": null,
+   "acquire": "友邻鹤玉（Heyu）传授",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 140
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "百果甜甜圈",
+   "name_en": "Fruit Fiesta Donut",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "水果",
+     "quality": "紫",
+     "qty": 1
+    }
+   ],
+   "recipe": "小麦 + 水果（紫）",
+   "quality": "紫×1",
+   "strength": 80,
+   "effect": "快乐传递 二阶",
+   "effect_en": "Spreading Joy II",
+   "level": null,
+   "acquire": "友邻缇卡（Tika）传授",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 141
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "姜饼曲奇",
+   "name_en": "Gingerbread Cookie",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "蛋",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "蛋 + 奶 + 小麦",
+   "quality": "无",
+   "strength": 50,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "任务：Happy Starry Surprise Day",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 142,
+   "doubt": true,
+   "doubt_note": "游戏图鉴（157 个具名菜）里没见到；可能是活动/生日限定或未收录，存疑"
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "琉璃水果派",
+   "name_en": "Glistening Fruit Pie",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "水果",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "小麦 + 水果（紫） + 奶",
+   "quality": "紫×1",
+   "strength": 80,
+   "effect": "大力敲伐 一阶",
+   "effect_en": "Mighty Strike I",
+   "level": null,
+   "acquire": "邻居活动奖励",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 143
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "原香醇麦蛋糕",
+   "name_en": "Golden Wheat Cake",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "小麦 + 小麦（紫） + 奶 + 水果",
+   "quality": "紫×1",
+   "strength": 90,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "友邻莫白（Mobai）的生日礼物",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 144,
+   "doubt": true,
+   "doubt_note": "游戏图鉴（157 个具名菜）里没见到；可能是活动/生日限定或未收录，存疑"
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "独角仙米面包",
+   "name_en": "Kabuto Rice Bun",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "稻米",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "稻米（紫） + 水果",
+   "quality": "紫×1",
+   "strength": 80,
+   "effect": "大力敲伐 一阶",
+   "effect_en": "Mighty Strike I",
+   "level": null,
+   "acquire": "友邻伊佐奇（Isaki）传授",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 145
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "年有余庆羹",
+   "name_en": "Net Fortune Braised Fish",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "鱼",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "稻米",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "鱼 + 稻米",
+   "quality": "无",
+   "strength": 60,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "任务：Planet Reunion Dinner",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 146,
+   "doubt": true,
+   "doubt_note": "游戏图鉴（157 个具名菜）里没见到；可能是活动/生日限定或未收录，存疑"
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "斑斓桃包",
+   "name_en": "Pandan Peach Bun",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "小麦",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "绿色水果",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "小麦（紫） + 绿色水果",
+   "quality": "紫×1",
+   "strength": 80,
+   "effect": "快速翻土 一阶",
+   "effect_en": "Quick Tilling I",
+   "level": null,
+   "acquire": "友邻蛮蛮（Manna）传授",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 147
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "新春饺子",
+   "name_en": "Spring Revel Dumplings",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "谷物",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "鱼",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "谷物 + 鱼",
+   "quality": "无",
+   "strength": 60,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "任务：Planet Reunion Dinner",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 148,
+   "doubt": true,
+   "doubt_note": "游戏图鉴（157 个具名菜）里没见到；可能是活动/生日限定或未收录，存疑"
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "新春汤圆",
+   "name_en": "Spring Revel Tangyuan",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "稻米",
+     "quality": "无",
+     "qty": 2
+    }
+   ],
+   "recipe": "稻米×2",
+   "quality": "无",
+   "strength": 50,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "任务：Lantern Blessings",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 149,
+   "doubt": true,
+   "doubt_note": "游戏图鉴（157 个具名菜）里没见到；可能是活动/生日限定或未收录，存疑"
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "鲜莓慕雪蛋糕",
+   "name_en": "Strawberry Mousse Cake",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "草莓",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "草莓 + 小麦（紫） + 奶 + 水果",
+   "quality": "紫×1",
+   "strength": 90,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "友邻艾莎莎尼（Elsasani）的生日礼物",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 150,
+   "doubt": true,
+   "doubt_note": "游戏图鉴（157 个具名菜）里没见到；可能是活动/生日限定或未收录，存疑"
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "阳光菠菠蛋糕",
+   "name_en": "Sunny Pineapple Cake",
+   "cookware": "烤箱",
+   "ingredients": [
+    {
+     "name": "菠萝",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "小麦",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "奶",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "菠萝 + 小麦（紫） + 奶 + 水果",
+   "quality": "紫×1",
+   "strength": 90,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "友邻格连（Glenn）的生日礼物",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 151,
+   "doubt": true,
+   "doubt_note": "游戏图鉴（157 个具名菜）里没见到；可能是活动/生日限定或未收录，存疑"
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "潮汐优格",
+   "name_en": "Tidal Wave Yogurt",
+   "cookware": "榨汁机",
+   "ingredients": [
+    {
+     "name": "水果",
+     "quality": "紫",
+     "qty": 1
+    },
+    {
+     "name": "贝类",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "水果（紫） + 贝类",
+   "quality": "紫×1",
+   "strength": 90,
+   "effect": "快速翻土 二阶",
+   "effect_en": "Quick Tilling II",
+   "level": null,
+   "acquire": "友邻纳蕾娜（Nerina）传授",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 152
+  },
+  {
+   "category": "secret",
+   "category_zh": "秘制菜",
+   "name": "甜饼果茶",
+   "name_en": "Waffle Fruit Tea",
+   "cookware": "煮锅",
+   "ingredients": [
+    {
+     "name": "小麦",
+     "quality": "无",
+     "qty": 1
+    },
+    {
+     "name": "水果",
+     "quality": "无",
+     "qty": 1
+    }
+   ],
+   "recipe": "小麦 + 水果",
+   "quality": "无",
+   "strength": 35,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "任务：The Most Important Customer",
+   "note": "秘制菜不按烹饪等级解锁",
+   "subcategory": "",
+   "id": 153
+  },
+  {
+   "category": "miracle",
+   "category_zh": "奇迹盛宴",
+   "name": "奇迹盛宴大烤串",
+   "name_en": "Miracle Feast Mega Skewer",
+   "cookware": "—",
+   "ingredients": [],
+   "recipe": "",
+   "quality": "无",
+   "strength": 180,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "正常烹饪「烧烤」类料理时概率转化（Lv.4 起，Lv.9 概率提升）",
+   "note": "奇迹盛宴：无独立配方、无厨具；卡片标注「烧烤概率升级」；+180 力气",
+   "subcategory": "",
+   "id": 154
+  },
+  {
+   "category": "miracle",
+   "category_zh": "奇迹盛宴",
+   "name": "奇迹盛宴甜点塔",
+   "name_en": "Miracle Feast Dessert Tower",
+   "cookware": "—",
+   "ingredients": [],
+   "recipe": "",
+   "quality": "无",
+   "strength": 180,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "正常烹饪「甜点（卡片写「甜品」）」类料理时概率转化（Lv.4 起，Lv.9 概率提升）",
+   "note": "奇迹盛宴：无独立配方、无厨具；卡片标注「甜品概率升级」；+180 力气",
+   "subcategory": "",
+   "id": 155
+  },
+  {
+   "category": "miracle",
+   "category_zh": "奇迹盛宴",
+   "name": "奇迹盛宴大锅炖",
+   "name_en": "Miracle Feast Stew",
+   "cookware": "—",
+   "ingredients": [],
+   "recipe": "",
+   "quality": "无",
+   "strength": 180,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "正常烹饪「炖菜」类料理时概率转化（Lv.4 起，Lv.9 概率提升）",
+   "note": "奇迹盛宴：无独立配方、无厨具；卡片标注「炖菜概率升级」；+180 力气",
+   "subcategory": "",
+   "id": 156
+  },
+  {
+   "category": "miracle",
+   "category_zh": "奇迹盛宴",
+   "name": "奇迹盛宴极火炒",
+   "name_en": "Miracle Feast Blazing Stir-Fry",
+   "cookware": "—",
+   "ingredients": [],
+   "recipe": "",
+   "quality": "无",
+   "strength": 180,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "正常烹饪「炒菜」类料理时概率转化（Lv.4 起，Lv.9 概率提升）",
+   "note": "奇迹盛宴：无独立配方、无厨具；卡片标注「炒菜概率升级」；+180 力气",
+   "subcategory": "",
+   "id": 157
+  },
+  {
+   "category": "miracle",
+   "category_zh": "奇迹盛宴",
+   "name": "奇迹盛宴瓦罐汤",
+   "name_en": "Miracle Feast Claypot Soup",
+   "cookware": "—",
+   "ingredients": [],
+   "recipe": "",
+   "quality": "无",
+   "strength": 180,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "正常烹饪「汤羹」类料理时概率转化（Lv.4 起，Lv.9 概率提升）",
+   "note": "奇迹盛宴：无独立配方、无厨具；卡片标注「汤羹概率升级」；+180 力气",
+   "subcategory": "",
+   "id": 158
+  },
+  {
+   "category": "miracle",
+   "category_zh": "奇迹盛宴",
+   "name": "奇迹盛宴畅饮桶",
+   "name_en": "Miracle Feast Barrel Punch",
+   "cookware": "—",
+   "ingredients": [],
+   "recipe": "",
+   "quality": "无",
+   "strength": 180,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "正常烹饪「饮品」类料理时概率转化（Lv.4 起，Lv.9 概率提升）",
+   "note": "奇迹盛宴：无独立配方、无厨具；卡片标注「饮品概率升级」；+180 力气",
+   "subcategory": "",
+   "id": 159
+  },
+  {
+   "category": "miracle",
+   "category_zh": "奇迹盛宴",
+   "name": "奇迹盛宴炸串碗",
+   "name_en": "Miracle Feast Golden Fry Bowl",
+   "cookware": "—",
+   "ingredients": [],
+   "recipe": "",
+   "quality": "无",
+   "strength": 180,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "正常烹饪「炸物」类料理时概率转化（Lv.4 起，Lv.9 概率提升）",
+   "note": "奇迹盛宴：无独立配方、无厨具；卡片标注「炸物概率升级」；+180 力气",
+   "subcategory": "",
+   "id": 160
+  },
+  {
+   "category": "miracle",
+   "category_zh": "奇迹盛宴",
+   "name": "奇迹盛宴丰年饭",
+   "name_en": "Miracle Feast Bountiful Rice",
+   "cookware": "—",
+   "ingredients": [],
+   "recipe": "",
+   "quality": "无",
+   "strength": 180,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "正常烹饪「主食」类料理时概率转化（Lv.4 起，Lv.9 概率提升）",
+   "note": "奇迹盛宴：无独立配方、无厨具；卡片标注「主食概率升级」；+180 力气",
+   "subcategory": "",
+   "id": 161
+  },
+  {
+   "category": "mysterious",
+   "category_zh": "神秘菜肴",
+   "name": "神秘的菜",
+   "name_en": "Mysterious Dish",
+   "cookware": "—",
+   "ingredients": [],
+   "recipe": "",
+   "quality": "无",
+   "strength": 10,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "煮锅烹饪失败获得",
+   "note": "失败料理；煮锅 失败时的产物；+10 力气",
+   "subcategory": "",
+   "id": 162,
+   "doubt": true,
+   "doubt_note": "游戏图鉴（157 个具名菜）里没见到；可能是活动/生日限定或未收录，存疑"
+  },
+  {
+   "category": "mysterious",
+   "category_zh": "神秘菜肴",
+   "name": "神秘的果汁",
+   "name_en": "Mysterious Juice",
+   "cookware": "—",
+   "ingredients": [],
+   "recipe": "",
+   "quality": "无",
+   "strength": 10,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "榨汁机烹饪失败获得",
+   "note": "失败料理；榨汁机 失败时的产物；+10 力气",
+   "subcategory": "",
+   "id": 163,
+   "doubt": true,
+   "doubt_note": "游戏图鉴（157 个具名菜）里没见到；可能是活动/生日限定或未收录，存疑"
+  },
+  {
+   "category": "mysterious",
+   "category_zh": "神秘菜肴",
+   "name": "神秘的烘焙",
+   "name_en": "Mysterious Baked Treat",
+   "cookware": "—",
+   "ingredients": [],
+   "recipe": "",
+   "quality": "无",
+   "strength": 10,
+   "effect": "—",
+   "effect_en": "",
+   "level": null,
+   "acquire": "烤箱烹饪失败获得",
+   "note": "失败料理；烤箱 失败时的产物；+10 力气",
+   "subcategory": "",
+   "id": 164,
+   "doubt": true,
+   "doubt_note": "游戏图鉴（157 个具名菜）里没见到；可能是活动/生日限定或未收录，存疑"
+  }
+ ],
+ "effects": [
+  {
+   "name_zh": "快速翻土",
+   "name_en": "Quick Tilling",
+   "effect": "翻土和移栽更快",
+   "I": "40 秒",
+   "II": "70 秒",
+   "III": "100 秒"
+  },
+  {
+   "name_zh": "大力播撒",
+   "aliases": [
+    "大力播洒"
+   ],
+   "name_en": "Power Spread",
+   "effect": "一次浇水或施肥动作最多覆盖附近 12 块地",
+   "I": "4 次",
+   "II": "8 次",
+   "III": "10 次"
+  },
+  {
+   "name_zh": "钓鱼之力",
+   "name_en": "Angler's Strength",
+   "effect": "难钓的淡水鱼更容易咬钩；难钓的海鱼更容易收线",
+   "I": "25 秒",
+   "II": "40 秒",
+   "III": "60 秒"
+  },
+  {
+   "name_zh": "轻盈潜行",
+   "name_en": "Lightfoot",
+   "effect": "潜行时不会惊动生物，用于海滩采集和捕虫",
+   "I": "25 秒",
+   "II": "40 秒",
+   "III": "60 秒"
+  },
+  {
+   "name_zh": "大力敲伐",
+   "aliases": [
+    "大力砍伐"
+   ],
+   "name_en": "Mighty Strike",
+   "effect": "一击让当前的树或矿点一次掉落全部物品",
+   "I": "6 次",
+   "II": "9 次",
+   "III": "15 次"
+  },
+  {
+   "name_zh": "快乐传递",
+   "name_en": "Spreading Joy",
+   "effect": "把食物分享给他人后，自己获得力气",
+   "I": "分享后 +30 力气",
+   "II": "分享后 +50 力气",
+   "III": "—"
+  }
+ ],
+ "cooking_levels": [
+  {
+   "level": 1,
+   "rank": "Slow-Simmer Chef",
+   "exp": "30",
+   "content": "5 道简单料理"
+  },
+  {
+   "level": 2,
+   "rank": "Slow-Simmer Chef",
+   "exp": "80",
+   "content": "9 道新的简单料理；有机会做出更高品质料理"
+  },
+  {
+   "level": 3,
+   "rank": "Slow-Simmer Chef",
+   "exp": "90",
+   "content": "12 道新的简单料理；解锁自由烹饪（Freestyle）"
+  },
+  {
+   "level": 4,
+   "rank": "Slow-Simmer Chef",
+   "exp": "200",
+   "content": "18 道新的简单料理；开始可能出现奇迹盛宴成品"
+  },
+  {
+   "level": 5,
+   "rank": "Blazing Chef",
+   "exp": "260",
+   "content": "16 道招牌料理"
+  },
+  {
+   "level": 6,
+   "rank": "Blazing Chef",
+   "exp": "300",
+   "content": "16 道新的招牌料理；做出更高品质料理的概率提高"
+  },
+  {
+   "level": 7,
+   "rank": "Blazing Chef",
+   "exp": "380",
+   "content": "11 道新的招牌料理"
+  },
+  {
+   "level": 8,
+   "rank": "Feastmaster",
+   "exp": "520",
+   "content": "15 道宴客料理"
+  },
+  {
+   "level": 9,
+   "rank": "Feastmaster",
+   "exp": "640",
+   "content": "17 道新的宴客料理；奇迹盛宴出现概率提高"
+  },
+  {
+   "level": 10,
+   "rank": "Master of the Hearth",
+   "exp": "—",
+   "content": "最高称号（据官方上线更新）"
+  }
+ ],
+ "ingredient_categories": [
+  [
+   "谷物 Grain",
+   "水稻（稻米）、小麦、玉米。配方中单写「稻米」时只接受水稻。"
+  ],
+  [
+   "水果 Fruit",
+   "苹果、牛油果、蓝莓、仙人掌果、火龙果、芒果、甜瓜、百香果、菠萝、李子、草莓。"
+  ],
+  [
+   "绿色水果 Green Fruit",
+   "甜瓜。"
+  ],
+  [
+   "黄色水果 Yellow Fruit",
+   "菠萝、芒果、仙人掌果、百香果、甜瓜（据 GameNavi 核对表）。"
+  ],
+  [
+   "红色水果 Red Fruit",
+   "苹果、草莓、火龙果（据 GameNavi 核对表；部分旧攻略还列有李子）。"
+  ],
+  [
+   "蓝色水果 Blue Fruit",
+   "蓝莓。"
+  ],
+  [
+   "蔬菜 Vegetable",
+   "竹笋、卷心菜、胡萝卜、黄瓜、茄子、大蒜、辣椒、土豆、番茄，以及四种蘑菇。"
+  ],
+  [
+   "蘑菇 Mushroom",
+   "金针菇、杏鲍菇、平菇、香菇。"
+  ],
+  [
+   "绿色蔬菜 Green Vegetable",
+   "卷心菜、黄瓜、竹笋（据 GameNavi 核对表）。"
+  ],
+  [
+   "红色蔬菜 Red Vegetable",
+   "辣椒、番茄。"
+  ],
+  [
+   "黄色蔬菜 Yellow Vegetable",
+   "胡萝卜、大蒜、土豆（据 GameNavi 核对表）。"
+  ],
+  [
+   "鱼 Fish",
+   "任意淡水鱼或海水鱼。"
+  ],
+  [
+   "淡水鱼 Freshwater Fish",
+   "河鱼。"
+  ],
+  [
+   "海鲜 Seafood",
+   "海岸生物：螃蟹、虾、龙虾、贝类、海胆、海星等。配方里的「海鲜=海岸生物」。"
+  ],
+  [
+   "虾 Shrimp",
+   "虾。英文资料中该栏位写作「Shrimp & Lobster」时还接受深海螯虾；TapTap 旧版提示称「虾类」只算虾。优先按游戏内实际可放入的食材为准。"
+  ],
+  [
+   "贝类 Shellfish",
+   "鲍鱼、鸟蛤、牡蛎、扇贝、Melo Melo、蛏子/竹蛏（Razor Clam）等。"
+  ],
+  [
+   "肉、蛋、奶 Meat, Egg, Milk",
+   "各算一种单独食材；可在格连（Glenn）的商店购买。"
+  ],
+  [
+   "素菜/荤菜 Produce / Meat",
+   "「素菜/荤菜」= 任意植物性食材 / 任意动物性食材，用于什锦自由烹饪与部分秘制菜。"
+  ]
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "title": "星布谷地菜谱大全 公测全164种",
+   "publisher": "TapTap · 惊奇喵",
+   "date": "2026-12-14",
+   "url": "https://www.taptap.cn/moment/881504060094548384",
+   "use": "中文菜名、难度/类别、厨具、食材配方、力气、品质高亮（紫/金）。本文 164 条的中文名与配方显示以此图鉴为主。"
+  },
+  {
+   "id": "S2",
+   "title": "星布谷地食谱大全：全部料理配方、食材与料理效果一览",
+   "publisher": "GameNavi",
+   "date": "更新 2026-12-09（核对 2026-12-06）",
+   "url": "https://gamenavi.net/zh/petit-planet/guides/cooking-recipes/",
+   "use": "正式版 153 道常驻菜的结构化核对表：英文菜名、精确品质门槛（Rare/Stellar；作物 Plump 或 Strange / Dreamcrown）、烹饪等级、力气、效果、熟练度、秘制菜获取方式。"
+  },
+  {
+   "id": "S3",
+   "title": "星布谷地料理大全：全部食谱一览",
+   "publisher": "GameNavi",
+   "date": "Final Beta 最后更新 2026-12-03",
+   "url": "https://gamenavi.net/zh/petit-planet/items/dishes/",
+   "use": "旧版中文菜名与效果中文译名对照，辅助核对食材用语。"
+  },
+  {
+   "id": "S4",
+   "title": "星布谷地V1.0万象收藏之菜肴（共计157）",
+   "publisher": "TapTap · LuckyPant",
+   "date": "2026-12-05",
+   "url": "https://www.taptap.cn/moment/878233520638526665",
+   "use": "早期全量整理帖；用于核对分类、厨具与「157」这一口径。标题写157，但9张分类表实点152条，且部分秘制菜当时以「？？？」占位。"
+  },
+  {
+   "id": "S5",
+   "title": "【星布谷地】常驻153道菜谱图鉴！",
+   "publisher": "TapTap · 布谷哩",
+   "date": "2026-12",
+   "url": "https://www.taptap.cn/moment/882594325840531274",
+   "use": "常驻153道、奇迹盛宴、自由烹饪与获取方式的二次核对（图片表）。"
+  },
+  {
+   "id": "S6",
+   "title": "星布谷地奇迹盛宴收集推荐",
+   "publisher": "九游 · 鹰眼",
+   "date": "2026-12-09",
+   "url": "https://www.9game.cn/xingbugudi/12266653.html",
+   "use": "8道奇迹盛宴的对应品类、出现机制与推荐刷法。"
+  },
+  {
+   "id": "S7",
+   "title": "星布谷地简单菜菜谱制作配方汇总",
+   "publisher": "九游 · 鹰眼",
+   "date": "2026-12-07",
+   "url": "https://www.9game.cn/xingbugudi/12259345.html",
+   "use": "简单菜配方、厨具与前期解锁次序对照。"
+  },
+  {
+   "id": "S8",
+   "title": "星布谷地招牌菜菜肴制作配方大全",
+   "publisher": "九游 · 鹰眼",
+   "date": "2026-10-09",
+   "url": "https://www.9game.cn/xingbugudi/12125393.html",
+   "use": "旧版33道招牌菜编号与配方对照（部分旧译名/数值与公测不同，以 S1/S2 为准）。"
+  },
+  {
+   "id": "S9",
+   "title": "星布谷地食谱大全攻略 最新秘制菜实用配方",
+   "publisher": "7724 · Bin",
+   "date": "2026-12-11",
+   "url": "https://www.7724.com/syzx/news/247656.html",
+   "use": "公测秘制菜获取与效果速览，用于交叉核对。"
+  },
+  {
+   "id": "S10",
+   "title": "星布谷地丨公测实测招牌菜谱全收集",
+   "publisher": "TapTap · 惊奇喵",
+   "date": "2026-12",
+   "url": "https://www.taptap.cn/moment/880942316871748281",
+   "use": "公测与三测差异、Buff 改动（大力播撒改为次数、新增快乐传递）等。"
+  }
+ ],
+ "miracle_recommendations": [
+  {
+   "miracle": "奇迹盛宴大锅炖",
+   "kind": "炖菜",
+   "recommend": "蒸海鲜",
+   "recipe": "海鲜 + 海鲜",
+   "tool": "煮锅"
+  },
+  {
+   "miracle": "奇迹盛宴大烤串",
+   "kind": "烧烤",
+   "recommend": "果酥烤鱼",
+   "recipe": "水果 + 鱼（紫）",
+   "tool": "烤箱"
+  },
+  {
+   "miracle": "奇迹盛宴丰年饭",
+   "kind": "主食",
+   "recommend": "乡野粥",
+   "recipe": "蔬菜 + 谷物",
+   "tool": "煮锅"
+  },
+  {
+   "miracle": "奇迹盛宴极火炒",
+   "kind": "炒菜",
+   "recommend": "炒蟹贝",
+   "recipe": "蟹 + 贝类",
+   "tool": "煮锅"
+  },
+  {
+   "miracle": "奇迹盛宴甜点塔",
+   "kind": "甜点",
+   "recommend": "麦烘蛋糕",
+   "recipe": "谷物 + 蛋",
+   "tool": "烤箱"
+  },
+  {
+   "miracle": "奇迹盛宴瓦罐汤",
+   "kind": "汤羹",
+   "recommend": "时鱼汤",
+   "recipe": "鱼 + 鱼",
+   "tool": "煮锅"
+  },
+  {
+   "miracle": "奇迹盛宴畅饮桶",
+   "kind": "饮品",
+   "recommend": "和煦花果茶",
+   "recipe": "水果/鲜花 + 鲜花",
+   "tool": "煮锅"
+  },
+  {
+   "miracle": "奇迹盛宴炸串碗",
+   "kind": "炸物",
+   "recommend": "裹裹虾炸鱼",
+   "recipe": "鱼 + 谷物 + 虾（紫）",
+   "tool": "煮锅"
+  }
+ ]
+}
