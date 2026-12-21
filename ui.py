@@ -9,7 +9,7 @@ import threading
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-from store import ALL_PICK
+from store import ALL_PICK, PICK_GROUPS
 from creatures import CREATURE_FILTERS
 from flowers import FLOWER_FILTERS
 
@@ -20,39 +20,76 @@ CARD = (16, 16, 396, 696)
 
 COLLAPSE_RECT = (316, 30, 346, 58)
 CLOSE_RECT = (350, 30, 378, 58)
-TAB_REC = (32, 80, 98, 110)
-TAB_CRE = (102, 80, 168, 110)
-TAB_FLW = (172, 80, 238, 110)
-TAB_NBR = (242, 80, 308, 110)          # 第 4 个页签：友邻
-SEARCH_RECT = (32, 120, 380, 160)
-SEARCH_CLEAR_RECT = (350, 128, 376, 152)
-SEARCH_EDIT_RECT = (64, 125, 374, 155)   # 原生 EDIT 弹层覆盖的区域
+TAB_REC = (32, 80, 87, 110)            # 6 个页签均分（每个 55 宽，间隔 3）
+TAB_CRE = (90, 80, 145, 110)
+TAB_FLW = (148, 80, 203, 110)
+TAB_NBR = (206, 80, 261, 110)          # 第 4 个页签：友邻
+TAB_MYS = (264, 80, 319, 110)          # 第 5 个页签：米游社（星球名片 / 手动签到）
+TAB_SET = (322, 80, 377, 110)          # 第 6 个页签：设置
+SEARCH_BTN_RECT = (350, 118, 388, 156)   # 主界面圆形放大镜按钮（38×38）
+SEARCH_PANEL_RECT = (24, 114, 388, 676)  # 点击后沿对角线展开的「搜索与筛选」面板
+SP_SEARCH_RECT = (40, 126, 344, 166)     # 面板内搜索框（右侧缩短，给同位置的圆形关闭按钮让位）
+SP_CLEAR_Q_RECT = (316, 136, 336, 156)   # 面板内搜索框的清除按钮（缩小后的搜索框内）
+SEARCH_EDIT_RECT = (76, 131, 336, 161)   # 原生 EDIT 弹层覆盖的区域（面板内搜索框）
+SP_DONE_RECT = (128, 624, 372, 656)      # 面板「完成 · 找到 N 条」
+SP_CLEAR_RECT = (44, 624, 116, 656)      # 面板「清空」
+SP_OWNED_RECT = (44, 214, 368, 256)      # 菜谱面板：选配料入口
 BAR_RECT = (32, 170, 380, 204)
-LIST_HEADER_Y = 222
-LIST_TOP, LIST_BOTTOM = 236, 500
+LIST_HEADER_Y = 136
+LIST_TOP, LIST_BOTTOM = 154, 500
 ROW_H = 56
 DETAIL_RECT = (32, 508, 380, 678)
+LIST_BOTTOM_FULL = 652          # 未选中条目时：列表可以一直用到接近底部（只留一行彩蛋）
+CLIST_BOTTOM_FULL = 652
+EGG_Y = 671.5                   # 未弹出详情时，底部一行彩蛋文字的中心 y
 
-CLIST_HEADER_Y = 288
-CLIST_TOP, CLIST_BOTTOM = 302, 500
-SCAN_RECT = (92, 275, 148, 301)        # 图鉴页「扫描」按钮
-RSCAN_RECT = (92, 209, 148, 235)       # 菜谱页「扫描」按钮
+CLIST_HEADER_Y = 136
+CLIST_TOP, CLIST_BOTTOM = 154, 500
+SCAN_RECT = (100, 123, 156, 149)        # 图鉴页「扫描」按钮（新表头行）
+RSCAN_RECT = (100, 123, 156, 149)       # 菜谱页「扫描」按钮（新表头行）
 SCAN_HINT = "万象收藏对应图鉴内点击扫描自动记录"
 SCAN_HINT_X = 152
-TAB_SET = (312, 80, 378, 110)          # 第 5 个页签：设置
 NBR_BACK_RECT = (28, 118, 104, 146)    # 友邻详情页「返回」按钮
 SET_UPD_BTN = (48, 190, 148, 218)      # 设置页「检查更新 / 下载并更新 / 重启并安装」小按钮
 HK_EDIT_RECTS = {"corner": (336, 298, 376, 322), "toggle": (336, 336, 376, 360)}   # 设置页「改键」按钮
+
+# 米游社页的可点区域
+MYS_LOGIN_RECT = (86, 486, 326, 526)          # 未登录：扫码登录
+MYS_QR_REFRESH_RECT = (70, 454, 232, 488)     # 二维码页：刷新 / 重新生成
+MYS_QR_CANCEL_RECT = (244, 454, 342, 488)     # 二维码页：取消登录
+MYS_REFRESH_RECT = (278, 116, 324, 141)       # 已登录：刷新数据
+MYS_LOGOUT_RECT = (330, 116, 384, 141)        # 已登录：退出登录（再点一次确认）
+MYS_SIGN_RECT = (48, 351, 364, 381)           # 已登录：立即签到
+
+_MYS_THEME = {
+    "warm_top": (255, 247, 232), "warm_bot": (255, 236, 210), "warm_line": (255, 222, 184),
+    "brown": (104, 64, 38, 255), "brown_soft": (166, 126, 88, 255),
+}
 CHANGELOG_ITEMS = [
-    "增加选择具体材料筛选类别型配料功能，现在筛选小麦就会显示所有菜单显示谷物的未解锁菜谱",
-    "增加搜索鲜花名字显示可作为亲本的鲜花功能，现在搜索白百合会显示出白百合可以跟什么杂交或者自交了",
-    "修改软件内部分文本描述",
+    "增加部分页面红点提示，检查更新等",
+    "增加米游社登录界面，登录后可查看绑定角色信息及星布谷地签到",
+    "优化界面显示内容，筛选机制搜索机制等",
+    "优化界面特效",
 ]
 ABOUT_ITEMS = [
     "数据真实性不做保证，来源于各大网站攻略对比，取可能性较大的数据",
     "小助手是开源软件，如发现数据错误可以直接尝试自行修改或联系作者好友QQ：1246513492",
     "本软件完全免费开源，如遇收费可联系作者",
     "小助手仅使用纯视觉采集及软件本身数据运行，不依靠《星布谷地》游戏本体任何数据，不采集游戏任何内部数据内存，不违法游戏相关用户协议，无需担心封号问题",
+]
+
+# 未弹出详情时底部那一行「彩蛋」文字（app.py 里每 60 秒固定切换一条）
+EASTER_EGGS = [
+    "震撼！克制...",
+    "吓...吓一跳...",
+    "像我这样的大人...",
+    "前面忘了中间忘了后面忘了，嚯嚯~",
+    "嘿飒！",
+    "种星人又整活了，明天新闻又有乐子了，哒啦~",
+    "是咩是咩~蓬松松~",
+    "嗷呜~",
+    "我寻思我也妹有口音啊",
+    "天老爷~",
 ]
 
 PICK_TOP = 252
@@ -199,6 +236,8 @@ class Renderer:
         self.last_list_rows = []   # [(rid, top, bottom)]
         self.last_card_rows = []   # [(nid, x0, y0, x1, y1)] 友邻卡片
         self.settings_toggle_rects = {}   # 设置页折叠块标题的可点区域
+        self.sp_chip_rects = {}    # 搜索面板里筛选 chip 的可点区域 {(kind,key,val): (x0,y0,x1,y1)}
+        self.mys_hit_rects = {}    # 米游社页按钮的可点区域 {name: (x0,y0,x1,y1)}
         self._shadow_exp = None
         self._dd_shadows = {}
         self._coll_cache = {}
@@ -381,6 +420,16 @@ class Renderer:
             d.text(P(x + (kw + 12) / 2, y - 0.3), txt, font=fb, fill=(108, 92, 128, 255), anchor="mm")
             x -= 10
 
+    def _draw_easter_line(self, d, s, P, RAD, text):
+        """没有选中条目时，底部只留一行彩蛋文字（不画常驻详情面板）。"""
+        if not text:
+            return
+        fy = EGG_Y
+        cx, cy = 44, fy - 0.5
+        d.polygon([P(cx, cy - 4.5), P(cx + 4.5, cy), P(cx, cy + 4.5), P(cx - 4.5, cy)], fill=(255, 174, 205, 255))
+        f = self.font(10.5)
+        d.text(P(55, fy), self._ellipsize(f, text, 320), font=f, fill=(154, 138, 172, 255), anchor="lm")
+
     # ------------------------------------------------------------ 入口 ----
     @staticmethod
     def _items_sig(items):
@@ -394,16 +443,23 @@ class Renderer:
 
     def _render_full(self, page, view, hover, query, editing, items, explored, owned_map, selected_id, scroll,
                      cfilters, selected_cid, dropdown, ffilters, selected_fid, scanning=False, scan_toast=None,
-                     update_state=None, selected_nid=None):
+                     update_state=None, selected_nid=None, mys=None):
         return self._down(self._expanded(page, view, hover, query, editing, items, explored, owned_map, selected_id,
                                          scroll, cfilters, selected_cid, dropdown, ffilters, selected_fid,
-                                         scanning, scan_toast, update_state or {}, selected_nid))
+                                         scanning, scan_toast, update_state or {}, selected_nid, mys))
+
+    @staticmethod
+    def _mys_sig(mys):
+        if not mys:
+            return ()
+        return tuple((k, v if isinstance(v, (str, int, float, bool, type(None))) else repr(v))
+                     for k, v in sorted(mys.items()) if k not in ("qr_img",))
 
     def render(self, page="recipes", view="main", hover=None, query="", editing=False, items=None,
                explored=frozenset(), owned=None, selected_id=None, scroll=0,
                creature_filters=None, selected_cid=None, dropdown=None,
                flower_filters=None, selected_fid=None, scanning=False, scan_toast=None, update_state=None,
-               selected_nid=None):
+               selected_nid=None, mys=None):
         items = items or []
         owned_map = dict(owned or {})
         cf = creature_filters or {}
@@ -413,7 +469,8 @@ class Renderer:
                tuple(sorted((k, tuple(sorted(v))) for k, v in cf.items())), selected_cid, dropdown,
                tuple(sorted((k, tuple(sorted(v))) for k, v in ff.items())), selected_fid,
                bool(scanning), scan_toast,
-               tuple(sorted((k, str(v)) for k, v in (update_state or {}).items())), selected_nid)
+               tuple(sorted((k, str(v)) for k, v in (update_state or {}).items())), selected_nid,
+               self._mys_sig(mys))
         if page == "creatures" and self.cs is not None:
             key += (tuple(sorted(self.cs.obtained)),)
         if self._base_frame is None or key != self._base_key:
@@ -422,10 +479,10 @@ class Renderer:
             self._base_key = key
             self._base_frame = self._render_full(page, view, None, query, editing, items, explored, owned_map,
                                                  selected_id, scroll, cf, selected_cid, dropdown, ff, selected_fid,
-                                                 scanning, scan_toast, update_state, selected_nid)
+                                                 scanning, scan_toast, update_state, selected_nid, mys)
             self._last_args = (page, view, query, editing, items, explored, owned_map, selected_id, scroll,
                                cf, selected_cid, dropdown, ff, selected_fid, scanning, scan_toast, update_state,
-                               selected_nid)
+                               selected_nid, mys)
             self._start_prefetch()
         if hover is None:
             return self._base_frame
@@ -434,7 +491,7 @@ class Renderer:
         if fr is None:
             fr = self._render_full(page, view, hover, query, editing, items, explored, owned_map,
                                    selected_id, scroll, cf, selected_cid, dropdown, ff, selected_fid,
-                                   scanning, scan_toast, update_state, selected_nid)
+                                   scanning, scan_toast, update_state, selected_nid, mys)
             self._frame_cache[fk] = fr
         return fr
 
@@ -460,18 +517,18 @@ class Renderer:
 
         threading.Thread(target=work, daemon=True).start()
 
-    def render_collapsed(self, hover=False):
-        key = bool(hover)
+    def render_collapsed(self, hover=False, dot=False):
+        key = (bool(hover), bool(dot))
         cached = self._coll_cache.get(key)
         if cached is None:
-            cached = self._down(self._collapsed(hover))
+            cached = self._down(self._collapsed(hover, dot))
             self._coll_cache[key] = cached
         return cached
 
     # ------------------------------------------------------------ 展开态 ---
     def _expanded(self, page, view, hover, query, editing, items, explored, owned_map, selected_id, scroll,
                   cfilters, selected_cid, dropdown, ffilters, selected_fid, scanning=False, scan_toast=None,
-                  update_state=None, selected_nid=None):
+                  update_state=None, selected_nid=None, mys=None):
         s = self.S
         W, H = WIN_W * s, WIN_H * s
 
@@ -498,6 +555,7 @@ class Renderer:
         img.alpha_composite(card, (_cb[0], _cb[1]))
         d = ImageDraw.Draw(img)
         _us = update_state or {}
+        self._cur_egg = _us.get("egg") or ""
         self._draw_hotkey_hint(d, s, B, P, _us.get("hk_corner") or "Ctrl + Alt + H",
                                _us.get("hk_toggle") or "Ctrl + Alt + S")
 
@@ -525,8 +583,8 @@ class Renderer:
         d.line([P(359.4, 39.4), P(368.6, 48.6)], fill=xc, width=RAD(1.8))
         d.line([P(368.6, 39.4), P(359.4, 48.6)], fill=xc, width=RAD(1.8))
 
-        # ---- 页签：菜谱 / 图鉴
-        for _key, _rect, _label in (("recipes", TAB_REC, "菜谱"), ("creatures", TAB_CRE, "图鉴"), ("flowers", TAB_FLW, "鲜花"), ("neighbors", TAB_NBR, "友邻"), ("settings", TAB_SET, "设置")):
+        # ---- 页签：菜谱 / 图鉴 / 鲜花 / 友邻 / 米游社 / 设置
+        for _key, _rect, _label in (("recipes", TAB_REC, "菜谱"), ("creatures", TAB_CRE, "图鉴"), ("flowers", TAB_FLW, "鲜花"), ("neighbors", TAB_NBR, "友邻"), ("miyoushe", TAB_MYS, "米游社"), ("settings", TAB_SET, "设置")):
             _cx = (_rect[0] + _rect[2]) / 2
             _cy = (_rect[1] + _rect[3]) / 2
             if page == _key:
@@ -543,39 +601,28 @@ class Renderer:
 
         # 「设置」页签上的更新小红点（有可用更新时）
         if update_state and update_state.get("status") in ("available", "ready") and page != "settings":
-            _bx, _by = TAB_SET[2] - 13, TAB_SET[1] + 9
-            d.ellipse(B((_bx - 4, _by - 4, _bx + 4, _by + 4)), fill=(255, 92, 150, 255))
+            _bx, _by = TAB_SET[2] - 12, TAB_SET[1] + 8
+            d.ellipse(B((_bx - 6, _by - 6, _bx + 6, _by + 6)), fill=(255, 255, 255, 255))
+            d.ellipse(B((_bx - 4.5, _by - 4.5, _bx + 4.5, _by + 4.5)), fill=(255, 74, 132, 255))
+        # 「米游社」页签上的今日未签到小红点
+        if mys and mys.get("dot") and page != "miyoushe":
+            _bx, _by = TAB_MYS[2] - 8, TAB_MYS[1] + 6
+            d.ellipse(B((_bx - 6, _by - 6, _bx + 6, _by + 6)), fill=(255, 255, 255, 255))
+            d.ellipse(B((_bx - 4.5, _by - 4.5, _bx + 4.5, _by + 4.5)), fill=(255, 74, 132, 255))
         if page == "settings":
             return self._settings_page(img, d, s, W, H, B, P, RAD, hover, update_state or {})
+        if page == "miyoushe":
+            return self._mys_page(img, d, s, W, H, B, P, RAD, hover, mys or {})
         if page == "neighbors" and selected_nid is not None:
             return self._neighbor_detail(img, d, s, W, H, B, P, RAD, hover, selected_nid)
 
-        # ---- 搜索框
-        _fb = B(SEARCH_RECT)
-        field = _round_surface(_fb, RAD(20),
-                               (249, 244, 254), (246, 240, 250),
-                               outline=(237, 228, 247, 255), ow=RAD(1.0))
-        img.alpha_composite(field, (_fb[0], _fb[1]))
-        d = ImageDraw.Draw(img)
-        icol = (150, 134, 168, 255)
-        d.ellipse(B((47.5, 132.5, 59.5, 144.5)), outline=icol, width=RAD(1.7))
-        d.line([P(58, 143), P(62, 147)], fill=icol, width=RAD(1.9))
-        if not editing:
-            if query:
-                d.text(P(70, 140), self._ellipsize(self.font(12.5), query, 274),
-                       font=self.font(12.5), fill=INK, anchor="lm")
-            else:
-                ph = {"creatures": "搜索生物…", "flowers": "搜索鲜花…", "neighbors": "搜索友邻…"}.get(page, "搜索菜品…")
-                d.text(P(70, 140), ph, font=self.font(12.5), fill=(167, 155, 184, 255), anchor="lm")
-        if query and not editing:
-            hov = hover == ("search_clear",)
-            cx, cy = 363, 140
-            d.ellipse(B((cx - 10, cy - 10, cx + 10, cy + 10)),
-                      fill=(228, 217, 240, 255) if hov else (238, 228, 247, 255))
-            c2 = (96, 80, 118, 255) if hov else (128, 112, 150, 255)
-            d.line([P(cx - 3.2, cy - 3.2), P(cx + 3.2, cy + 3.2)], fill=c2, width=RAD(1.6))
-            d.line([P(cx + 3.2, cy - 3.2), P(cx - 3.2, cy + 3.2)], fill=c2, width=RAD(1.6))
-
+        # ---- 「搜索与筛选」面板（放大镜展开后）/ 主界面圆形放大镜按钮
+        if view == "search":
+            return self._search_panel(img, d, s, W, H, B, P, RAD, hover, page, query, editing, items,
+                                      cfilters, ffilters, owned_map)
+        if view == "main":
+            _badge = self._search_badge(page, query, owned_map, cfilters, ffilters)
+            self._draw_search_button(img, d, s, B, P, RAD, hover, _badge)
         if page == "creatures":
             return self._creatures_page(img, d, s, W, H, B, P, RAD, hover, query, items,
                                         cfilters, selected_cid, scroll, dropdown, scanning, scan_toast)
@@ -584,24 +631,6 @@ class Renderer:
                                       ffilters, selected_fid, scroll, dropdown)
         if page == "neighbors":
             return self._neighbors_page(img, d, s, W, H, B, P, RAD, hover, query, items)
-
-        # ---- 配料选择条
-        hov = hover == ("bar",)
-        _bb = B(BAR_RECT)
-        bar = _round_surface(_bb, RAD(17),
-                             (252, 248, 255), (250, 245, 253),
-                             outline=(247, 190, 216, 255) if hov else (238, 229, 248, 255), ow=RAD(1.1))
-        img.alpha_composite(bar, (_bb[0], _bb[1]))
-        d = ImageDraw.Draw(img)
-        if owned_map:
-            label = "配料：" + "、".join(
-                n + ("" if owned_map[n] == "普通" else "·" + owned_map[n]) for n in ALL_PICK if n in owned_map)
-            label = self._ellipsize(self.font(12), label, 296)
-            d.text(P(46, 187), label, font=self.font(12), fill=INK, anchor="lm")
-        else:
-            d.text(P(46, 187), "选配料", font=self.font(12), fill=(155, 140, 173, 255), anchor="lm")
-        ch = (150, 134, 168, 255)
-        d.line([P(356, 184.5), P(361, 189.5), P(366, 184.5)], fill=ch, width=RAD(1.8), joint="curve")
 
         # ============================== 选配料面板 ==============================
         if view == "picker":
@@ -661,12 +690,11 @@ class Renderer:
         d.text(P(34 + ft.getlength("菜品") / s + 8, LIST_HEADER_Y + 1), str(len(items)), font=self.font(11), fill=INK_SOFT, anchor="lm")
         self._draw_scan_button(d, B, P, RAD, hover, scanning, RSCAN_RECT, LIST_HEADER_Y)
         if scan_toast:
-            d.text(P(380, LIST_HEADER_Y), self._ellipsize(self.font(10.5, True), scan_toast, 228),
-                   font=self.font(10.5, True), fill=PINK_TEXT, anchor="rm")
+            d.text(P(344, LIST_HEADER_Y), self._ellipsize(self.font(10.2, True), scan_toast, 180),
+                   font=self.font(10.2, True), fill=PINK_TEXT, anchor="rm")
         else:
-            self._draw_scan_hint(d, s, P, LIST_HEADER_Y)
             if owned_map:
-                rt = "未探索 · 可做"
+                rt = "可做 · 未探索优先"
                 rcol = PINK_TEXT
             elif query:
                 rt = f"找到 {len(items)}"
@@ -674,9 +702,11 @@ class Renderer:
             else:
                 rt = f"已探索 {len(explored)}/{len(self.store.recipes)}"
                 rcol = INK_SOFT
-            d.text(P(380, LIST_HEADER_Y), rt, font=self.font(10.5), fill=rcol, anchor="rm")
+            d.text(P(344, LIST_HEADER_Y), rt, font=self.font(10.2), fill=rcol, anchor="rm")
 
-        view_top, view_bottom = LIST_TOP, LIST_BOTTOM
+        sel_r = self.store.by_id.get(selected_id) if selected_id is not None else None
+        view_top = LIST_TOP
+        view_bottom = LIST_BOTTOM if sel_r is not None else LIST_BOTTOM_FULL
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         rows = []
         y = view_top - scroll
@@ -705,6 +735,10 @@ class Renderer:
                 ty = track_top + int((th - thumb_h) * max(0, min(scroll, max_scroll)) / max_scroll)
                 d.rounded_rectangle(B((384, ty, 388, ty + thumb_h)), RAD(2), fill=(255, 170, 203, 255))
 
+        if sel_r is None:
+            self._draw_easter_line(d, s, P, RAD, getattr(self, "_cur_egg", ""))
+            return img
+
         # ============================== 详情面板 ==============================
         _pb = B(DETAIL_RECT)
         panel = _round_surface(_pb, RAD(18),
@@ -713,15 +747,7 @@ class Renderer:
         img.alpha_composite(panel, (_pb[0], _pb[1]))
         d = ImageDraw.Draw(img)
 
-        r = self.store.by_id.get(selected_id) if selected_id is not None else None
-        if r is None:
-            self._draw_pot(d, 11, 445, B, P, RAD)
-            d.text(P(140, 598), "点一道菜看配料与效果", font=self.font(12.5), fill=(154, 139, 174, 255), anchor="lm")
-            # 小星星点缀
-            d.polygon([P(x, y) for x, y in _sparkle_points(332, 544, 6.5)], fill=(255, 214, 122, 255))
-            d.polygon([P(x, y) for x, y in _sparkle_points(318, 555, 3.4)], fill=(255, 183, 210, 255))
-            return img
-
+        r = sel_r
         # 图标
         img.alpha_composite(self._icon(r["id"], 40), (46 * s, 518 * s))
         d = ImageDraw.Draw(img)
@@ -766,7 +792,11 @@ class Renderer:
 
     # ============================================================ 友邻页 ====
     def _neighbors_page(self, img, d, s, W, H, B, P, RAD, hover, query, items):
-        x0, y0, cw, ch, gx, gy, cols = 33, 174, 166, 94, 14, 8, 2
+        ft = self.font(13.5, True)
+        d.text(P(34, CLIST_HEADER_Y), "友邻", font=ft, fill=INK, anchor="lm")
+        d.text(P(34 + ft.getlength("友邻") / s + 8, CLIST_HEADER_Y + 1), str(len(items)),
+               font=self.font(11), fill=INK_SOFT, anchor="lm")
+        x0, y0, cw, ch, gx, gy, cols = 33, 156, 166, 94, 14, 8, 2
         self.last_card_rows = []
         for i, n in enumerate(items):
             cx = x0 + (i % cols) * (cw + gx)
@@ -790,6 +820,7 @@ class Renderer:
                 d.text(P(tx, cy + 66), "生日 " + n["birthday"], font=self.font(9), fill=(170, 155, 186, 255), anchor="lm")
         if not items:
             d.text(P(206, 360), "没有找到相关友邻", font=self.font(12), fill=(176, 162, 192, 255), anchor="mm")
+        self._draw_easter_line(d, s, P, RAD, getattr(self, "_cur_egg", ""))
         return img
 
     def _chip_flow(self, img, d, s, B, P, RAD, x0, y, x1, texts, bg, fg, f=None, h=22, gap=5):
@@ -916,6 +947,311 @@ class Renderer:
         if cur:
             lines.append(cur)
         return lines
+
+    # ------------------------------------------------------------ 米游社页 ---
+    @staticmethod
+    def _fmt_num(v):
+        try:
+            return "{:,}".format(int(float(str(v).replace(",", ""))))
+        except Exception:
+            return str(v)
+
+    def _mys_button(self, img, hover, rect, name, label, primary=True, disabled=False, fsz=None, register=True):
+        """米游社页通用按钮：返回新的 ImageDraw；可点区域登记到 self.mys_hit_rects。"""
+        s = self.S
+        B = lambda b: [int(round(v * s)) for v in b]
+        P = lambda x, y: (int(round(x * s)), int(round(y * s)))
+        RAD = lambda v: max(1, int(round(v * s)))
+        if register and not disabled:
+            self.mys_hit_rects[name] = rect
+        hov = hover == ("mys", name)
+        r = B(rect)
+        h = rect[3] - rect[1]
+        if disabled:
+            top, bot, tcol, ol = (241, 233, 246), (236, 228, 243), (176, 160, 192, 255), (235, 224, 246, 255)
+        elif primary:
+            top, bot = ((255, 164, 198), (255, 122, 170)) if hov else ((255, 149, 187), (255, 110, 158))
+            tcol, ol = (255, 255, 255, 255), (255, 214, 230, 255)
+        else:
+            top, bot = ((255, 244, 249), (251, 236, 246)) if hov else ((250, 246, 255), (247, 240, 252))
+            tcol, ol = ((190, 86, 130, 255) if hov else (126, 110, 146, 255)), (235, 224, 246, 255)
+        surf = _round_surface(r, RAD(15 if h >= 30 else 10), top, bot, outline=ol, ow=RAD(1.0))
+        img.alpha_composite(surf, (r[0], r[1]))
+        dd = ImageDraw.Draw(img)
+        fs = fsz if fsz is not None else (13 if h >= 30 else 9.8)
+        dd.text(P((rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2 - 0.5), label,
+                font=self.font(fs, True), fill=tcol, anchor="mm")
+        return dd
+
+    def _mys_page(self, img, d, s, W, H, B, P, RAD, hover, st):
+        self.mys_hit_rects = {}
+        logged = bool(st.get("logged_in"))
+        phase = st.get("phase") or ("main" if logged else "login")
+        if phase == "qr" and logged:
+            phase = "main"
+        title = "米游社 · 星布谷地" if (logged and phase == "main") else ("米游社 · 扫码登录" if phase == "qr" else "米游社")
+        d.text(P(34, 129), title, font=self.font(16, True), fill=INK, anchor="lm")
+        if logged and phase == "main":
+            busy_refresh = bool(st.get("busy_refresh"))
+            busy_sign = bool(st.get("busy_sign"))
+            armed = bool(st.get("logout_armed"))
+            label = "刷新中…" if busy_refresh else "刷新"
+            d = self._mys_button(img, hover, MYS_REFRESH_RECT, "refresh", label, primary=False,
+                                 disabled=(busy_refresh or busy_sign), fsz=9.8)
+            d = self._mys_button(img, hover, MYS_LOGOUT_RECT, "logout", "确认退出?" if armed else "退出",
+                                 primary=False, disabled=busy_sign, fsz=9.3 if armed else 9.8)
+            return self._mys_main_page(img, d, s, W, H, B, P, RAD, hover, st)
+        if phase == "qr":
+            return self._mys_qr_page(img, d, s, W, H, B, P, RAD, hover, st)
+        return self._mys_login_page(img, d, s, W, H, B, P, RAD, hover, st)
+
+    def _mys_login_page(self, img, d, s, W, H, B, P, RAD, hover, st):
+        ic = self._app_icon(int(94 * s), int(94 * s))
+        if ic is not None:
+            img.alpha_composite(ic, P(159, 162))
+            d = ImageDraw.Draw(img)
+        d.text(P(206, 280), "登录米游社", font=self.font(18, True), fill=INK, anchor="mm")
+        d.text(P(206, 304), "查看星球名片 · 手动每日签到", font=self.font(11), fill=INK_SOFT, anchor="mm")
+        pb = B((40, 326, 372, 452))
+        panel = _round_surface(pb, RAD(18), (250, 246, 255), (255, 247, 251),
+                               outline=(238, 226, 250, 255), ow=RAD(1.0))
+        img.alpha_composite(panel, (pb[0], pb[1]))
+        d = ImageDraw.Draw(img)
+        lines = ["扫码登录，不需要输入账号密码",
+                 "读取本人星布谷地角色与星球名片",
+                 "签到只在你手动点击时执行，不做自动签到"]
+        for i, line in enumerate(lines):
+            yy = 354 + i * 30
+            cx = 58
+            d.polygon([P(cx, yy - 4), P(cx + 4, yy), P(cx, yy + 4), P(cx - 4, yy)], fill=(255, 160, 196, 255))
+            d.text(P(72, yy), line, font=self.font(11.2), fill=(96, 78, 114, 255), anchor="lm")
+        notice = st.get("notice") or {}
+        if notice.get("text"):
+            col = {"err": (205, 80, 90, 255), "ok": (46, 140, 90, 255)}.get(notice.get("kind"), (196, 112, 50, 255))
+            ft = self.font(10.3, True)
+            d.text(P(206, 472), self._ellipsize(ft, str(notice.get("text")), 316), font=ft, fill=col, anchor="mm")
+        self._mys_button(img, hover, MYS_LOGIN_RECT, "login", "扫码登录", primary=True, fsz=14)
+        d = ImageDraw.Draw(img)
+        d.text(P(206, 544), "登录凭证仅保存在本机，约 30 天后过期", font=self.font(9.4), fill=(160, 144, 178, 255), anchor="mm")
+        d.text(P(206, 561), "过期或失效后重新扫码即可", font=self.font(9.4), fill=(180, 166, 196, 255), anchor="mm")
+        return img
+
+    def _mys_qr_page(self, img, d, s, W, H, B, P, RAD, hover, st):
+        status = str(st.get("qr_status") or "loading")
+        pb = B((58, 146, 354, 436))
+        panel = _round_surface(pb, RAD(20), (255, 255, 255), (252, 247, 255),
+                               outline=(238, 226, 250, 255), ow=RAD(1.0))
+        img.alpha_composite(panel, (pb[0], pb[1]))
+        d = ImageDraw.Draw(img)
+        qr = st.get("qr_img")
+        size = 204
+        qx, qy = 206 - size / 2, 162
+        if qr is not None:
+            try:
+                qimg = qr.convert("RGB").resize((int(size * s), int(size * s)), Image.Resampling.LANCZOS).convert("RGBA")
+                img.alpha_composite(qimg, P(qx, qy))
+                d = ImageDraw.Draw(img)
+            except Exception:
+                qr = None
+        if qr is None:
+            txt = "正在生成二维码…" if status == "loading" else ("二维码生成失败" if status == "error" else "二维码未就绪")
+            d.text(P(206, qy + size / 2 - 6), txt, font=self.font(12.5, True), fill=INK_SOFT, anchor="mm")
+        elif status == "expired":
+            ov = Image.new("RGBA", (int(size * s), int(size * s)), (255, 255, 255, 200))
+            img.alpha_composite(ov, P(qx, qy))
+            d = ImageDraw.Draw(img)
+            d.text(P(206, qy + size / 2 - 8), "二维码已过期", font=self.font(14, True), fill=(120, 100, 140, 255), anchor="mm")
+            d.text(P(206, qy + size / 2 + 12), "点下方「刷新二维码」", font=self.font(9.8), fill=INK_SOFT, anchor="mm")
+        if status == "scanned":
+            title, sub, tcol = "已扫码", "请在手机上确认登录", (226, 87, 142, 255)
+        elif status in ("confirmed", "adopting"):
+            title, sub, tcol = "登录成功", "正在获取星球名片与签到状态…", (66, 150, 110, 255)
+        elif status == "expired":
+            title, sub, tcol = "二维码已过期", "请点「刷新二维码」重新生成", (200, 110, 60, 255)
+        elif status == "error":
+            title, sub, tcol = "二维码获取失败", str(st.get("qr_message") or "请稍后重试"), (205, 80, 90, 255)
+        elif status == "loading":
+            title, sub, tcol = "正在生成二维码…", "请稍候", INK_SOFT
+        else:
+            title, sub, tcol = "请用米游社 App 扫一扫", str(st.get("qr_message") or "等待扫码…"), INK_SOFT
+        d.text(P(206, 388), title, font=self.font(13, True), fill=tcol, anchor="mm")
+        d.text(P(206, 410), self._ellipsize(self.font(10.3), sub, 276), font=self.font(10.3), fill=INK_SOFT, anchor="mm")
+        self._mys_button(img, hover, MYS_QR_REFRESH_RECT, "refresh_qr", "生成中…" if status == "loading" else "刷新二维码",
+                         primary=True, disabled=(status == "loading"), fsz=12)
+        self._mys_button(img, hover, MYS_QR_CANCEL_RECT, "cancel", "取消", primary=False, fsz=12)
+        d = ImageDraw.Draw(img)
+        d.text(P(206, 512), "二维码约 3 分钟内有效，仅在本机生成", font=self.font(9.4), fill=(160, 144, 178, 255), anchor="mm")
+        d.text(P(206, 528), "扫码确认后会自动返回此页面", font=self.font(9.4), fill=(180, 166, 196, 255), anchor="mm")
+        return img
+
+    def _mys_main_page(self, img, d, s, W, H, B, P, RAD, hover, st):
+        prof = st.get("profile") or {}
+        notice = st.get("notice") or {}
+        if not prof:
+            pb = B((40, 196, 372, 332))
+            panel = _round_surface(pb, RAD(20), (250, 246, 255), (255, 247, 251),
+                                   outline=(238, 226, 250, 255), ow=RAD(1.0))
+            img.alpha_composite(panel, (pb[0], pb[1]))
+            d = ImageDraw.Draw(img)
+            d.text(P(206, 244), "正在获取星球名片…", font=self.font(14, True), fill=INK, anchor="mm")
+            d.text(P(206, 270), "第一次读取需要几秒钟", font=self.font(10.3), fill=INK_SOFT, anchor="mm")
+            if notice.get("text"):
+                col = {"err": (205, 80, 90, 255), "ok": (46, 140, 90, 255)}.get(notice.get("kind"), (196, 112, 50, 255))
+                ft = self.font(10.3, True)
+                d.text(P(206, 300), self._ellipsize(ft, str(notice.get("text")), 300), font=ft, fill=col, anchor="mm")
+            d.text(P(206, 380), "可点右上角「刷新」重试", font=self.font(9.6), fill=(170, 154, 186, 255), anchor="mm")
+            return img
+
+        sign = st.get("sign") or {}
+        signed_today = bool(st.get("signed_today"))
+        busy_sign = bool(st.get("busy_sign"))
+        busy_refresh = bool(st.get("busy_refresh"))
+        brown = _MYS_THEME["brown"]; brown_soft = _MYS_THEME["brown_soft"]
+
+        # ---------- 星球名片（暖金渐变卡） ----------
+        pc = B((32, 144, 380, 270))
+        surf = _round_surface(pc, RAD(18), _MYS_THEME["warm_top"], _MYS_THEME["warm_bot"],
+                              outline=_MYS_THEME["warm_line"], ow=RAD(1.1))
+        img.alpha_composite(surf, (pc[0], pc[1]))
+        d = ImageDraw.Draw(img)
+        # 头像：粉嫩圆形 + 昵称首字
+        nick = str(prof.get("nickname") or "星")
+        d.ellipse(B((45, 154, 95, 204)), fill=(255, 226, 236, 255))
+        d.ellipse(B((49, 158, 91, 200)), fill=(255, 150, 188, 255))
+        d.text(P(70, 179), nick[:1], font=self.font(20, True), fill=(255, 255, 255, 255), anchor="mm")
+        d.text(P(104, 170), nick, font=self.font(17, True), fill=brown, anchor="lm")
+        d.text(P(104, 192), "UID " + str(prof.get("game_uid") or ""), font=self.font(10), fill=brown_soft, anchor="lm")
+        land = str(prof.get("main_land_name") or "")
+        if land and not land.endswith("星"):
+            land += "星"
+        if land:
+            d.text(P(104, 208), "星球名 · " + land, font=self.font(9.8), fill=brown_soft, anchor="lm")
+        galaxy = str(prof.get("galaxy_name") or "")
+        if galaxy:
+            pill = galaxy + "星系"
+            fp = self.font(9.5, True)
+            pw = fp.getlength(pill) / s + 16
+            d.rounded_rectangle(B((364 - pw, 158, 364, 178)), RAD(10), fill=(255, 245, 228, 255),
+                                outline=(246, 218, 178, 255), width=RAD(1.0))
+            d.text(P(364 - pw / 2, 168), pill, font=fp, fill=(154, 100, 44, 255), anchor="mm")
+        # 三项数据
+        d.line([P(48, 221), P(364, 221)], fill=(252, 228, 198, 255), width=RAD(1.0))
+        d.line([P(154, 227), P(154, 258)], fill=(252, 228, 198, 255), width=RAD(1.0))
+        d.line([P(258, 227), P(258, 258)], fill=(252, 228, 198, 255), width=RAD(1.0))
+        stats = (("已入住", "%d 天" % int(prof.get("cumulative_login_days") or 0)),
+                 ("露卡树", "%d 级" % int(prof.get("planet_tree_level") or 0)),
+                 ("房屋评分", str(prof.get("house_score") or "—")))
+        for i, (lab, val) in enumerate(stats):
+            cx = (101, 206, 311)[i]
+            d.text(P(cx, 232), lab, font=self.font(9.4), fill=brown_soft, anchor="mm")
+            d.text(P(cx, 248), val, font=self.font(16.5, True), fill=brown, anchor="mm")
+
+        # ---------- 每日签到（手动） ----------
+        sb = B((32, 278, 380, 390))
+        surf = _round_surface(sb, RAD(17), (255, 251, 253), (255, 241, 248),
+                              outline=(255, 224, 236, 255), ow=RAD(1.0))
+        img.alpha_composite(surf, (sb[0], sb[1]))
+        d = ImageDraw.Draw(img)
+        d.text(P(48, 300), "每日签到", font=self.font(13.5, True), fill=INK, anchor="lm")
+        if signed_today:
+            chip_bg, chip_fg, chip_txt = (228, 246, 236, 255), (52, 142, 96, 255), "今日已签到"
+        else:
+            chip_bg, chip_fg, chip_txt = (255, 238, 230, 255), (208, 96, 72, 255), "今日未签到"
+        d.rounded_rectangle(B((300, 289, 364, 311)), RAD(11), fill=chip_bg)
+        d.text(P(332, 300), chip_txt, font=self.font(9.8, True), fill=chip_fg, anchor="mm")
+        d.text(P(48, 323), "本月已签 %d 天 · 漏签 %d 天" % (int(sign.get("total_sign_day") or 0),
+                                                           int(sign.get("sign_cnt_missed") or 0)),
+               font=self.font(9.8), fill=(120, 100, 138, 255), anchor="lm")
+        today_award = st.get("today_award") or None
+        if busy_sign:
+            line2, lcol = "正在签到，请稍候…", PINK_TEXT
+        elif notice.get("text"):
+            line2 = str(notice.get("text"))
+            lcol = {"err": (205, 74, 82, 255), "ok": (46, 140, 90, 255)}.get(notice.get("kind"), (186, 120, 40, 255))
+        elif signed_today:
+            line2, lcol = "今天的签到已完成，明天再来吧", (60, 140, 100, 255)
+        elif today_award:
+            line2, lcol = "今日奖励：%s ×%d" % (today_award.get("name", ""), int(today_award.get("cnt", 1))), (186, 120, 40, 255)
+        else:
+            line2, lcol = "点击下方按钮手动签到", INK_SOFT
+        f2 = self.font(10.0, True)
+        d.text(P(48, 341), self._ellipsize(f2, line2, 316), font=f2, fill=lcol, anchor="lm")
+        if signed_today:
+            sr = B(MYS_SIGN_RECT)
+            d.rounded_rectangle(sr, RAD(15), fill=(231, 247, 238, 255), outline=(180, 226, 202, 255), width=RAD(1.0))
+            d.text(P(206, 366), "今日已签到", font=self.font(12.8, True), fill=(48, 140, 94, 255), anchor="mm")
+        elif busy_sign:
+            d = self._mys_button(img, hover, MYS_SIGN_RECT, "sign", "签到中…", primary=True, disabled=True, fsz=12.8)
+        else:
+            d = self._mys_button(img, hover, MYS_SIGN_RECT, "sign", "立即签到", primary=True,
+                                 disabled=busy_refresh, fsz=12.8)
+        d = ImageDraw.Draw(img)
+
+        # ---------- 万象收藏 ----------
+        cb = B((32, 398, 380, 556))
+        surf = _round_surface(cb, RAD(17), (250, 246, 255), (255, 247, 250),
+                              outline=(238, 226, 250, 255), ow=RAD(1.0))
+        img.alpha_composite(surf, (cb[0], cb[1]))
+        d = ImageDraw.Draw(img)
+        d.text(P(48, 419), "万象收藏", font=self.font(13.5, True), fill=INK, anchor="lm")
+        cscore = self._fmt_num(prof.get("codex_score") or 0)
+        d.text(P(364, 419), "收藏值 " + cscore, font=self.font(10.0, True), fill=(186, 124, 44, 255), anchor="rm")
+        pct = float(prof.get("total_percent") or 0)
+        d.text(P(48, 444), "%.1f%%" % pct, font=self.font(20, True), fill=(190, 126, 44, 255), anchor="lm")
+        pw_main = self.font(20, True).getlength("%.1f%%" % pct) / s
+        d.text(P(48 + pw_main + 10, 446), "已收集 %s / %s" % (self._fmt_num(prof.get("total_cur") or 0),
+                                                               self._fmt_num(prof.get("total_total") or 0)),
+               font=self.font(10.2), fill=(120, 100, 138, 255), anchor="lm")
+        # 总进度条
+        bx0, bx1, by0, by1 = 48, 364, 458, 465
+        d.rounded_rectangle(B((bx0, by0, bx1, by1)), RAD(3.5), fill=(241, 231, 216, 255))
+        tot = float(prof.get("total_total") or 0)
+        frac = max(0.0, min(1.0, (float(prof.get("total_cur") or 0) / tot) if tot > 0 else 0.0))
+        if frac > 0:
+            d.rounded_rectangle(B((bx0, by0, bx0 + max(7.0, (bx1 - bx0) * frac), by1)), RAD(3.5), fill=(242, 180, 78, 255))
+        # 六类进度（2 列 × 3 行）
+        cats = prof.get("categories") or []
+        cols = ((48, 198), (212, 364))
+        cat_col = {"生物": (72, 178, 162, 255), "植物": (116, 176, 86, 255), "菜肴": (212, 160, 60, 255),
+                   "家具": (196, 134, 86, 255), "服饰": (198, 126, 118, 255), "杂物": (128, 146, 214, 255)}
+        fc = self.font(9.5); fn = self.font(9.0)
+        for i, cat in enumerate(cats[:6]):
+            col = i % 2
+            row = i // 2
+            x0, x1 = cols[col]
+            yy = 475 + row * 25
+            nm = str(cat.get("name") or "")
+            cur, t = int(cat.get("cur") or 0), int(cat.get("total") or 0)
+            d.text(P(x0, yy + 6), nm, font=fc, fill=(94, 74, 108, 255), anchor="lm")
+            d.text(P(x1, yy + 6), "%d/%d" % (cur, t), font=fn, fill=(132, 114, 150, 255), anchor="rm")
+            d.rounded_rectangle(B((x0, yy + 14, x1, yy + 18)), RAD(2), fill=(238, 230, 244, 255))
+            if cur > 0 and t > 0:
+                fw = (x1 - x0) * min(1.0, cur / float(t))
+                d.rounded_rectangle(B((x0, yy + 14, x0 + max(4.0, fw), yy + 18)), RAD(2),
+                                    fill=cat_col.get(nm, (160, 140, 200, 255)))
+        # ---------- 入住友邻 ----------
+        nb = B((32, 562, 380, 634))
+        surf = _round_surface(nb, RAD(15), (255, 250, 250), (255, 245, 248),
+                              outline=(255, 228, 234, 255), ow=RAD(1.0))
+        img.alpha_composite(surf, (nb[0], nb[1]))
+        d = ImageDraw.Draw(img)
+        nbrs = prof.get("neighbors") or []
+        d.text(P(48, 578), "入住友邻", font=self.font(12, True), fill=INK, anchor="lm")
+        d.text(P(48 + self.font(12, True).getlength("入住友邻") / s + 6, 579), "%d 位" % len(nbrs),
+               font=self.font(9.2), fill=INK_SOFT, anchor="lm")
+        chip_f = self.font(9.5)
+        for i, nm in enumerate(nbrs[:8]):
+            col = i % 4
+            row = i // 4
+            x0 = 48 + col * 80
+            y0 = 590 + row * 22
+            d.rounded_rectangle(B((x0, y0, x0 + 74, y0 + 18)), RAD(9), fill=(255, 246, 250, 255),
+                                outline=(250, 220, 232, 255), width=RAD(1.0))
+            d.text(P(x0 + 37, y0 + 8.5), self._ellipsize(chip_f, str(nm), 66), font=chip_f,
+                   fill=(156, 86, 114, 255), anchor="mm")
+        d.text(P(206, 648), "数据来自米游社 · 仅本人账号 · 手动签到", font=self.font(9.0),
+               fill=(172, 156, 190, 255), anchor="mm")
+        return img
 
     def _settings_page(self, img, d, s, W, H, B, P, RAD, hover, st):
         d.text(P(34, 133), "设置", font=self.font(16, True), fill=INK, anchor="lm")
@@ -1058,6 +1394,216 @@ class Renderer:
         section("updates", "版本更新内容", CHANGELOG_ITEMS)
         return img
 
+    # ============================================================ 搜索与筛选 ====
+    @staticmethod
+    def _search_badge(page, query, owned_map, cfilters, ffilters):
+        """主界面放大镜图标角标：已生效的条件数（关键词算 1 条）。"""
+        n = 1 if query else 0
+        if page == "recipes":
+            n += len(owned_map or {})
+        elif page == "creatures":
+            n += sum(len(v) for v in (cfilters or {}).values())
+        elif page == "flowers":
+            n += sum(len(v) for v in (ffilters or {}).values())
+        return n
+
+    def _draw_search_button(self, img, d, s, B, P, RAD, hover, badge=0):
+        """主界面右上角的圆形放大镜按钮（点击展开搜索与筛选面板）。"""
+        cx, cy, r = 369, 137, 19
+        hov = hover == ("search_btn",)
+        d.ellipse(B((cx - r, cy - r, cx + r, cy + r)),
+                  fill=(255, 237, 246, 255) if hov else (250, 243, 255, 255),
+                  outline=(255, 160, 198, 255) if hov else (234, 221, 247, 255), width=RAD(1.4))
+        col = (214, 76, 131, 255) if hov else (122, 105, 152, 255)
+        d.ellipse(B((cx - 7.5, cy - 8.5, cx + 4.5, cy + 3.5)), outline=col, width=RAD(1.8))
+        d.line([P(cx + 3.2, cy + 2.2), P(cx + 9, cy + 8)], fill=col, width=RAD(2.0))
+        if badge:
+            txt = str(badge) if badge < 10 else "9+"
+            bw = 16 if len(txt) == 1 else 21
+            bx1, by1 = cx + r + 1, cy - r + 7
+            bx0, by0 = bx1 - bw, by1 - 16
+            d.rounded_rectangle(B((bx0, by0, bx1, by1)), RAD(8), fill=(255, 74, 132, 255),
+                                outline=(255, 255, 255, 255), width=RAD(1.4))
+            d.text(P((bx0 + bx1) / 2, (by0 + by1) / 2 - 0.5), txt, font=self.font(8.3, True),
+                   fill=(255, 255, 255, 255), anchor="mm")
+
+    def _search_panel(self, img, d, s, W, H, B, P, RAD, hover, page, query, editing, items,
+                      cfilters, ffilters, owned_map):
+        """放大镜展开后的「搜索与筛选」面板（菜谱 / 图鉴 / 鲜花 / 友邻共用）。"""
+        self.sp_chip_rects = {}
+        self.last_list_rows = []
+        _pr = B(SEARCH_PANEL_RECT)
+        _pan = _round_surface(_pr, RAD(20), (255, 252, 250), (255, 244, 250),
+                              outline=(246, 220, 235, 255), ow=RAD(1.2))
+        img.alpha_composite(_pan, (_pr[0], _pr[1]))
+        d = ImageDraw.Draw(img)
+
+        # 搜索框
+        _fb = B(SP_SEARCH_RECT)
+        field = _round_surface(_fb, RAD(20), (249, 244, 254), (244, 238, 250),
+                               outline=(235, 226, 247, 255), ow=RAD(1.0))
+        img.alpha_composite(field, (_fb[0], _fb[1]))
+        d = ImageDraw.Draw(img)
+        icol = (150, 134, 168, 255)
+        d.ellipse(B((52.5, 138.5, 63.5, 149.5)), outline=icol, width=RAD(1.7))
+        d.line([P(62, 148), P(66, 152)], fill=icol, width=RAD(1.9))
+        if not editing:
+            if query:
+                d.text(P(78, 146), self._ellipsize(self.font(12.5), query, 230),
+                       font=self.font(12.5), fill=INK, anchor="lm")
+            else:
+                ph = {"creatures": "搜索生物…", "flowers": "搜索鲜花…", "neighbors": "搜索友邻…"}.get(page, "搜索菜品…")
+                d.text(P(78, 146), ph, font=self.font(12.5), fill=(167, 155, 184, 255), anchor="lm")
+        if query and not editing:
+            hovq = hover == ("sp_clearq",)
+            cx, cy = 326, 146
+            d.ellipse(B((cx - 10, cy - 10, cx + 10, cy + 10)),
+                      fill=(228, 217, 240, 255) if hovq else (238, 228, 247, 255))
+            c2 = (96, 80, 118, 255) if hovq else (128, 112, 150, 255)
+            d.line([P(cx - 3.2, cy - 3.2), P(cx + 3.2, cy + 3.2)], fill=c2, width=RAD(1.6))
+            d.line([P(cx + 3.2, cy - 3.2), P(cx - 3.2, cy + 3.2)], fill=c2, width=RAD(1.6))
+
+        # 圆形关闭按钮：和主界面放大镜在同一个位置，再点一次 = 直接关闭（不改筛选）
+        hovx = hover == ("sp_close",)
+        cx, cy, r = 369, 137, 19
+        d.ellipse(B((cx - r, cy - r, cx + r, cy + r)),
+                  fill=(255, 237, 246, 255) if hovx else (250, 243, 255, 255),
+                  outline=(255, 160, 198, 255) if hovx else (234, 221, 247, 255), width=RAD(1.4))
+        xcol = (214, 76, 131, 255) if hovx else (122, 105, 152, 255)
+        d.line([P(cx - 5, cy - 5), P(cx + 5, cy + 5)], fill=xcol, width=RAD(1.9))
+        d.line([P(cx + 5, cy - 5), P(cx - 5, cy + 5)], fill=xcol, width=RAD(1.9))
+
+        fc = self.font(10.5)
+        fcb = self.font(10.5, True)
+        if page in ("creatures", "flowers"):
+            spec = CREATURE_FILTERS if page == "creatures" else FLOWER_FILTERS
+            store = self.cs if page == "creatures" else self.fs
+            selmap = cfilters if page == "creatures" else ffilters
+            y = 180
+            for key, label in spec:
+                opts = store.options.get(key, [])
+                sel = selmap.get(key) or set()
+                d.text(P(44, y + 8), label, font=fcb, fill=PINK_TEXT, anchor="lm")
+                if sel:
+                    lw = fcb.getlength(label) / s
+                    d.text(P(44 + lw + 8, y + 8.6), "已选 %d" % len(sel), font=self.font(9.3),
+                           fill=INK_SOFT, anchor="lm")
+                y += 18
+                x = 44.0
+                row_h = 23
+                for opt in opts:
+                    w = fc.getlength(opt) / s + 16
+                    if x + w > 368 and x > 44:
+                        x = 44.0
+                        y += row_h + 4
+                    hovc = hover == ("sp_chip", key, opt)
+                    on = opt in sel
+                    if on:
+                        d.rounded_rectangle(B((x, y, x + w, y + row_h)), RAD(12),
+                                            fill=(255, 118, 164, 255) if hovc else (255, 138, 180, 255))
+                        d.text(P(x + w / 2, y + row_h / 2 - 0.5), opt, font=fcb,
+                               fill=(255, 255, 255, 255), anchor="mm")
+                    else:
+                        d.rounded_rectangle(B((x, y, x + w, y + row_h)), RAD(12),
+                                            fill=(255, 236, 244, 255) if hovc else (248, 243, 253, 255),
+                                            outline=(255, 156, 196, 255) if hovc else (233, 221, 247, 255), width=RAD(1.0))
+                        d.text(P(x + w / 2, y + row_h / 2 - 0.5), opt, font=fc,
+                               fill=(110, 94, 128, 255), anchor="mm")
+                    self.sp_chip_rects[("sp_chip", key, opt)] = (x, y, x + w, y + row_h)
+                    x += w + 5
+                y += row_h + 4
+        elif page == "recipes":
+            y = 180
+            for gname, names in PICK_GROUPS:
+                _disabled = (gname == "颜色")
+                d.text(P(44, y + 8), gname, font=fcb, fill=(178, 160, 194, 255) if _disabled else PINK_TEXT, anchor="lm")
+                lw = fcb.getlength(gname) / s
+                if _disabled:
+                    d.text(P(44 + lw + 8, y + 8.6), "目前存疑中 · 暂不好用", font=self.font(9.3),
+                           fill=(190, 118, 104, 255), anchor="lm")
+                else:
+                    _cntg = sum(1 for n in names if owned_map.get(n))
+                    if _cntg:
+                        d.text(P(44 + lw + 8, y + 8.6), "已选 %d" % _cntg, font=self.font(9.3),
+                               fill=INK_SOFT, anchor="lm")
+                y += 18
+                x = 44.0
+                row_h = 23
+                for name in names:
+                    w = fcb.getlength(name) / s + 16
+                    if x + w > 368 and x > 44:
+                        x = 44.0
+                        y += row_h + 4
+                    if _disabled:
+                        d.rounded_rectangle(B((x, y, x + w, y + row_h)), RAD(12),
+                                            fill=(247, 244, 251, 255), outline=(233, 227, 241, 255), width=RAD(1.0))
+                        d.text(P(x + w / 2, y + row_h / 2 - 0.5), name, font=fc, fill=(184, 172, 200, 255), anchor="mm")
+                        x += w + 5
+                        continue
+                    q = owned_map.get(name)
+                    hovc = hover == ("sp_pick", name)
+                    if q == "紫":
+                        d.rounded_rectangle(B((x, y, x + w, y + row_h)), RAD(12),
+                                            fill=(173, 131, 236, 255) if hovc else (160, 118, 226, 255))
+                        d.text(P(x + w / 2, y + row_h / 2 - 0.5), name, font=fcb, fill=(255, 255, 255, 255), anchor="mm")
+                    elif q == "金":
+                        d.rounded_rectangle(B((x, y, x + w, y + row_h)), RAD(12),
+                                            fill=(250, 202, 108, 255) if hovc else (247, 193, 88, 255))
+                        d.text(P(x + w / 2, y + row_h / 2 - 0.5), name, font=fcb, fill=(112, 72, 18, 255), anchor="mm")
+                    elif q == "普通":
+                        d.rounded_rectangle(B((x, y, x + w, y + row_h)), RAD(12),
+                                            fill=(255, 158, 190, 255) if hovc else (255, 138, 178, 255))
+                        d.text(P(x + w / 2, y + row_h / 2 - 0.5), name, font=fcb, fill=(255, 255, 255, 255), anchor="mm")
+                    else:
+                        d.rounded_rectangle(B((x, y, x + w, y + row_h)), RAD(12),
+                                            fill=(255, 236, 244, 255) if hovc else (248, 243, 253, 255),
+                                            outline=(255, 156, 196, 255) if hovc else (233, 221, 247, 255), width=RAD(1.0))
+                        d.text(P(x + w / 2, y + row_h / 2 - 0.5), name, font=fc, fill=(110, 94, 128, 255), anchor="mm")
+                    self.sp_chip_rects[("sp_pick", name)] = (x, y, x + w, y + row_h)
+                    x += w + 5
+                y += row_h + 4
+
+            # 图例：点一下选中（普通），再点切换：普通 → 紫 → 金 → 取消
+            ly = 552.0
+            lf = self.font(10)
+            lfb = self.font(9.2, True)
+            lcol = (146, 130, 166, 255)
+            d.text(P(44, ly), "点一下选中，再点切换：", font=lf, fill=lcol, anchor="lm")
+            lx = 44 + lf.getlength("点一下选中，再点切换：") / s + 3
+            for _lbl, _bg, _fg in (("普通", (255, 138, 178, 255), (255, 255, 255, 255)),
+                                   ("紫", (160, 118, 226, 255), (255, 255, 255, 255)),
+                                   ("金", (247, 193, 88, 255), (112, 72, 18, 255))):
+                _w = lfb.getlength(_lbl) / s + 12
+                d.rounded_rectangle(B((lx, ly - 8.5, lx + _w, ly + 8.5)), RAD(8), fill=_bg)
+                d.text(P(lx + _w / 2, ly - 0.5), _lbl, font=lfb, fill=_fg, anchor="mm")
+                lx += _w + 3
+                d.text(P(lx, ly), "→", font=lf, fill=lcol, anchor="lm")
+                lx += lf.getlength("→") / s + 3
+            d.text(P(lx, ly), "取消", font=lf, fill=lcol, anchor="lm")
+            d.text(P(44, 577), "已探索的菜谱也会显示；可做菜谱里未探索的排在前面", font=self.font(9.5),
+                   fill=(160, 144, 178, 255), anchor="lm")
+        else:  # neighbors
+            d.text(P(46, 200), "输入关键词搜索友邻，清空后显示全部", font=self.font(10.5), fill=(160, 144, 178, 255), anchor="lm")
+            d.text(P(46, 224), "搜索范围：名字、身份、出身、标签、礼物名", font=self.font(9.8), fill=(176, 160, 192, 255), anchor="lm")
+
+        # 底部按钮
+        db = SP_DONE_RECT
+        hovd = hover == ("sp_done",)
+        top = (255, 160, 195) if hovd else (255, 149, 187)
+        bot = (255, 116, 164) if hovd else (255, 110, 158)
+        btn = _round_surface(B(db), RAD(16), top, bot)
+        img.alpha_composite(btn, (B(db)[0], B(db)[1]))
+        d = ImageDraw.Draw(img)
+        d.text(P((db[0] + db[2]) / 2, (db[1] + db[3]) / 2 - 0.5), "完成 · 找到 %d 条" % len(items),
+               font=self.font(12, True), fill=(255, 255, 255, 255), anchor="mm")
+        cb = SP_CLEAR_RECT
+        hovc = hover == ("sp_clear",)
+        d.rounded_rectangle(B(cb), RAD(16), fill=(255, 236, 244, 255) if hovc else (250, 244, 255, 255),
+                            outline=(255, 164, 198, 255) if hovc else (233, 221, 247, 255), width=RAD(1.1))
+        d.text(P((cb[0] + cb[2]) / 2, (cb[1] + cb[3]) / 2 - 0.5), "清空", font=self.font(12, hovc),
+               fill=PINK_TEXT if hovc else (126, 110, 146, 255), anchor="mm")
+        return img
+
     # ---- 扫描按钮 / 提示（菜谱页、图鉴页共用）
     def _draw_scan_button(self, d, B, P, RAD, hover, scanning, rect, cy):
         hov = hover == ("scan",)
@@ -1078,34 +1624,8 @@ class Renderer:
     # ============================================================ 生物图鉴 ===
     def _creatures_page(self, img, d, s, W, H, B, P, RAD, hover, query, items,
                         cfilters, selected_cid, scroll, dropdown, scanning=False, scan_toast=None):
-        # ---- 六个下拉筛选按钮（2 列 × 3 行）
-        for i, (key, label) in enumerate(CREATURE_FILTERS):
-            r = cf_rect(i)
-            sel = cfilters.get(key)
-            hov = hover == ("cfilter", key)
-            cy = (r[1] + r[3]) / 2
-            if sel:
-                ordered = [o for o in self.cs.options[key] if o in sel]
-                txt = ordered[0] if len(ordered) == 1 else (ordered[0] + f" +{len(ordered) - 1}")
-                d.rounded_rectangle(B(r), RAD(14), fill=(255, 230, 241, 255) if hov else (255, 238, 245, 255),
-                                    outline=(255, 168, 200, 255), width=RAD(1.2))
-                f = self.font(11, True)
-                d.text(P(r[0] + 12, cy), self._ellipsize(f, txt, 132), font=f,
-                       fill=(214, 76, 131, 255), anchor="lm")
-                cc = (214, 76, 131, 255)
-            else:
-                d.rounded_rectangle(B(r), RAD(14), fill=(243, 234, 250, 255) if hov else (248, 243, 253, 255),
-                                    outline=(233, 221, 247, 255), width=RAD(1.0))
-                d.text(P(r[0] + 12, cy), label, font=self.font(11.5), fill=(126, 110, 146, 255), anchor="lm")
-                cc = (150, 134, 168, 255)
-            cx = r[2] - 15
-            d.line([P(cx - 4, cy - 2), P(cx, cy + 2), P(cx + 4, cy - 2)], fill=cc, width=RAD(1.6), joint="curve")
-
-        if dropdown:
-            return self._draw_dropdown(img, d, s, W, H, B, P, RAD, hover,
-                                       dict(CREATURE_FILTERS)[dropdown], self.cs.options[dropdown],
-                                       cfilters.get(dropdown) or set())
-
+        sel_c = self.cs.by_id.get(selected_cid) if selected_cid is not None else None
+        view_bottom = CLIST_BOTTOM if sel_c is not None else CLIST_BOTTOM_FULL
         # ---- 列表头
         ft = self.font(13.5, True)
         d.text(P(34, CLIST_HEADER_Y), "生物", font=ft, fill=INK, anchor="lm")
@@ -1114,44 +1634,42 @@ class Renderer:
         # 「扫描」按钮：截图一次 → OCR 名字 → 自动标已获取
         self._draw_scan_button(d, B, P, RAD, hover, scanning, SCAN_RECT, CLIST_HEADER_Y)
         if scan_toast:
-            d.text(P(380, CLIST_HEADER_Y), self._ellipsize(self.font(10.5, True), scan_toast, 228),
-                   font=self.font(10.5, True), fill=PINK_TEXT, anchor="rm")
+            d.text(P(344, CLIST_HEADER_Y), self._ellipsize(self.font(10.2, True), scan_toast, 180),
+                   font=self.font(10.2, True), fill=PINK_TEXT, anchor="rm")
         else:
-            self._draw_scan_hint(d, s, P, CLIST_HEADER_Y)
-            if any(cfilters.values()):
-                hov = hover == ("clear_cfilters",)
-                d.text(P(380, CLIST_HEADER_Y), "清空筛选", font=self.font(10.5, hov),
-                       fill=PINK_TEXT if hov else (224, 126, 166, 255), anchor="rm")
-            else:
-                d.text(P(380, CLIST_HEADER_Y), f"已获取 {len(self.cs.obtained)}/{self.cs.total}",
-                       font=self.font(10.5), fill=INK_SOFT, anchor="rm")
+            d.text(P(344, CLIST_HEADER_Y), f"已获取 {len(self.cs.obtained)}/{self.cs.total}",
+                   font=self.font(10.2), fill=INK_SOFT, anchor="rm")
 
         # ---- 列表
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         rows = []
         y = CLIST_TOP - scroll
         for c in items:
-            if y + ROW_H > CLIST_TOP and y < CLIST_BOTTOM:
+            if y + ROW_H > CLIST_TOP and y < view_bottom:
                 self._draw_creature_row(layer, c, y, hover, selected_cid, self.cs.obtained)
                 rows.append((c["id"], y, y + ROW_H))
             y += ROW_H
         self.last_list_rows = rows
-        img.alpha_composite(layer.crop((0, CLIST_TOP * s, W, CLIST_BOTTOM * s)), (0, CLIST_TOP * s))
+        img.alpha_composite(layer.crop((0, CLIST_TOP * s, W, view_bottom * s)), (0, CLIST_TOP * s))
         d = ImageDraw.Draw(img)
         if not items:
             d.text(P(206, 400), "没有符合条件的生物", font=self.font(12), fill=(176, 162, 192, 255), anchor="mm")
 
         # 细滚动条
         content_h = len(items) * ROW_H
-        view_h = CLIST_BOTTOM - CLIST_TOP
+        view_h = view_bottom - CLIST_TOP
         if content_h > view_h:
-            track_top, track_bot = CLIST_TOP + 4, CLIST_BOTTOM - 4
+            track_top, track_bot = CLIST_TOP + 4, view_bottom - 4
             th = track_bot - track_top
             d.rounded_rectangle(B((384, track_top, 388, track_bot)), RAD(2), fill=(240, 232, 248, 255))
             thumb_h = max(26, int(th * view_h / content_h))
             max_scroll = max(1, content_h - view_h)
             ty = track_top + int((th - thumb_h) * max(0, min(scroll, max_scroll)) / max_scroll)
             d.rounded_rectangle(B((384, ty, 388, ty + thumb_h)), RAD(2), fill=(255, 170, 203, 255))
+
+        if sel_c is None:
+            self._draw_easter_line(d, s, P, RAD, getattr(self, "_cur_egg", ""))
+            return img
 
         # ---- 详情面板
         _pb = B(DETAIL_RECT)
@@ -1160,14 +1678,7 @@ class Renderer:
                                outline=(241, 226, 251, 255), ow=RAD(1.0))
         img.alpha_composite(panel, (_pb[0], _pb[1]))
         d = ImageDraw.Draw(img)
-        c = self.cs.by_id.get(selected_cid) if selected_cid is not None else None
-        if c is None:
-            self._draw_pot(d, 11, 445, B, P, RAD)
-            d.text(P(140, 598), "点一种生物看获取条件", font=self.font(12.5), fill=(154, 139, 174, 255), anchor="lm")
-            d.polygon([P(x, y) for x, y in _sparkle_points(332, 544, 6.5)], fill=(255, 214, 122, 255))
-            d.polygon([P(x, y) for x, y in _sparkle_points(318, 555, 3.4)], fill=(255, 183, 210, 255))
-            return img
-
+        c = sel_c
         st = CAT_STYLE.get(c.get("category", ""), CAT_STYLE["鱼类"])
         ic = self._cicon(c["id"], 60)
         if ic is not None:
@@ -1296,60 +1807,34 @@ class Renderer:
     # ============================================================ 鲜花杂交 ===
     def _flowers_page(self, img, d, s, W, H, B, P, RAD, hover, query, items,
                       ffilters, selected_fid, scroll, dropdown):
-        # ---- 5 个下拉筛选（2 列 × 3 行，最后一格空）
-        for i, (key, label) in enumerate(FLOWER_FILTERS):
-            r = cf_rect(i)
-            sel = ffilters.get(key)
-            hov = hover == ("ffilter", key)
-            cy = (r[1] + r[3]) / 2
-            if sel:
-                ordered = [o for o in self.fs.options[key] if o in sel]
-                txt = ordered[0] if len(ordered) == 1 else (ordered[0] + f" +{len(ordered) - 1}")
-                d.rounded_rectangle(B(r), RAD(14), fill=(255, 230, 241, 255) if hov else (255, 238, 245, 255),
-                                    outline=(255, 168, 200, 255), width=RAD(1.2))
-                f = self.font(11, True)
-                d.text(P(r[0] + 12, cy), self._ellipsize(f, txt, 132), font=f, fill=(214, 76, 131, 255), anchor="lm")
-                cc = (214, 76, 131, 255)
-            else:
-                d.rounded_rectangle(B(r), RAD(14), fill=(243, 234, 250, 255) if hov else (248, 243, 253, 255),
-                                    outline=(233, 221, 247, 255), width=RAD(1.0))
-                d.text(P(r[0] + 12, cy), label, font=self.font(11.5), fill=(126, 110, 146, 255), anchor="lm")
-                cc = (150, 134, 168, 255)
-            cx = r[2] - 15
-            d.line([P(cx - 4, cy - 2), P(cx, cy + 2), P(cx + 4, cy - 2)], fill=cc, width=RAD(1.6), joint="curve")
-
-        if dropdown:
-            return self._draw_dropdown(img, d, s, W, H, B, P, RAD, hover,
-                                       dict(FLOWER_FILTERS)[dropdown], self.fs.options[dropdown],
-                                       ffilters.get(dropdown) or set())
-
+        sel_f = self.fs.by_id.get(selected_fid) if selected_fid is not None else None
+        view_bottom = CLIST_BOTTOM if sel_f is not None else CLIST_BOTTOM_FULL
         ft = self.font(13.5, True)
         d.text(P(34, CLIST_HEADER_Y), "鲜花", font=ft, fill=INK, anchor="lm")
         d.text(P(34 + ft.getlength("鲜花") / s + 8, CLIST_HEADER_Y + 1), str(len(items)),
                font=self.font(11), fill=INK_SOFT, anchor="lm")
-        if any(ffilters.values()):
-            hov = hover == ("clear_ffilters",)
-            d.text(P(380, CLIST_HEADER_Y), "清空筛选", font=self.font(10.5, hov),
-                   fill=PINK_TEXT if hov else (224, 126, 166, 255), anchor="rm")
+        _nf = sum(len(v) for v in ffilters.values() if v)
+        if _nf:
+            d.text(P(344, CLIST_HEADER_Y), "筛选 %d 项" % _nf, font=self.font(10.2), fill=PINK_TEXT, anchor="rm")
 
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         rows = []
         y = CLIST_TOP - scroll
         for x in items:
-            if y + ROW_H > CLIST_TOP and y < CLIST_BOTTOM:
+            if y + ROW_H > CLIST_TOP and y < view_bottom:
                 self._draw_flower_row(layer, x, y, hover, selected_fid)
                 rows.append((x["id"], y, y + ROW_H))
             y += ROW_H
         self.last_list_rows = rows
-        img.alpha_composite(layer.crop((0, CLIST_TOP * s, W, CLIST_BOTTOM * s)), (0, CLIST_TOP * s))
+        img.alpha_composite(layer.crop((0, CLIST_TOP * s, W, view_bottom * s)), (0, CLIST_TOP * s))
         d = ImageDraw.Draw(img)
         if not items:
             d.text(P(206, 400), "没有符合条件的鲜花", font=self.font(12), fill=(176, 162, 192, 255), anchor="mm")
 
         content_h = len(items) * ROW_H
-        view_h = CLIST_BOTTOM - CLIST_TOP
+        view_h = view_bottom - CLIST_TOP
         if content_h > view_h:
-            track_top, track_bot = CLIST_TOP + 4, CLIST_BOTTOM - 4
+            track_top, track_bot = CLIST_TOP + 4, view_bottom - 4
             th = track_bot - track_top
             d.rounded_rectangle(B((384, track_top, 388, track_bot)), RAD(2), fill=(240, 232, 248, 255))
             thumb_h = max(26, int(th * view_h / content_h))
@@ -1357,20 +1842,17 @@ class Renderer:
             ty = track_top + int((th - thumb_h) * max(0, min(scroll, max_scroll)) / max_scroll)
             d.rounded_rectangle(B((384, ty, 388, ty + thumb_h)), RAD(2), fill=(255, 170, 203, 255))
 
+        if sel_f is None:
+            self._draw_easter_line(d, s, P, RAD, getattr(self, "_cur_egg", ""))
+            return img
+
         _pb = B(DETAIL_RECT)
         panel = _round_surface(_pb, RAD(18),
                                (248, 242, 255), (255, 241, 247),
                                outline=(241, 226, 251, 255), ow=RAD(1.0))
         img.alpha_composite(panel, (_pb[0], _pb[1]))
         d = ImageDraw.Draw(img)
-        f = self.fs.by_id.get(selected_fid) if selected_fid is not None else None
-        if f is None:
-            self._draw_pot(d, 11, 445, B, P, RAD)
-            d.text(P(140, 598), "点一朵花看来源与繁殖配方", font=self.font(12.5), fill=(154, 139, 174, 255), anchor="lm")
-            d.polygon([P(x, y) for x, y in _sparkle_points(332, 544, 6.5)], fill=(255, 214, 122, 255))
-            d.polygon([P(x, y) for x, y in _sparkle_points(318, 555, 3.4)], fill=(255, 183, 210, 255))
-            return img
-
+        f = sel_f
         ic = self._ficon(f["id"], 44)
         if ic is not None:
             img.alpha_composite(ic, (40 * s, 514 * s))
@@ -1532,7 +2014,7 @@ class Renderer:
         dr.polygon([P(67.6 + dx, 151.4 + dy), P(85.8 + dx, 151.4 + dy), P(76.8 + dx, 161.8 + dy)], fill=(255, 250, 253, 255))
 
     # ------------------------------------------------------------ 收起态 ---
-    def _collapsed(self, hover=False):
+    def _collapsed(self, hover=False, dot=False):
         s = self.S
         W, H = COL_W * s, COL_H * s
         img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -1556,4 +2038,9 @@ class Renderer:
         if hover:
             d = ImageDraw.Draw(img)
             d.rounded_rectangle(B((10, 9, 58, 57)), RAD(13), outline=(255, 150, 190, 255), width=RAD(2.2))
+        if dot:
+            d = ImageDraw.Draw(img)
+            cx, cy = 52, 15
+            d.ellipse(B((cx - 7.5, cy - 7.5, cx + 7.5, cy + 7.5)), fill=(255, 255, 255, 255))
+            d.ellipse(B((cx - 5.2, cy - 5.2, cx + 5.2, cy + 5.2)), fill=(255, 74, 132, 255))
         return img

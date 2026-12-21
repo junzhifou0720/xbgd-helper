@@ -10,6 +10,7 @@ DATA_DIR = os.path.join(HERE, "data")
 RECIPES_PATH = os.path.join(DATA_DIR, "recipes.json")
 ICON_DIR = os.path.join(DATA_DIR, "icons")
 STATE_PATH = os.path.join(HERE, "state.json")
+COLOR_CONFIRM_PATH = os.path.join(DATA_DIR, "color_confirm.json")   # 颜色归类后台核对表（待确认 / 确定）
 
 # ---------------------------------------------------------------- 品质 --------
 QUALITY_ORDER = ("普通", "紫", "金")
@@ -18,20 +19,23 @@ QUALITY_RANK = {"普通": 0, "无": 0, "紫": 1, "金": 2}
 # ---------------------------------------------------------------- 可选配料（按组排列，显示顺序即此顺序）
 PICK_GROUPS = [
     ("谷物", ["稻米", "小麦", "玉米"]),
-    ("水果", ["苹果", "牛油果", "蓝莓", "仙人掌果", "火龙果", "芒果", "甜瓜", "百香果", "菠萝", "李子", "草莓"]),
-    ("蔬菜", ["竹笋", "卷心菜", "胡萝卜", "黄瓜", "茄子", "大蒜", "辣椒", "土豆", "番茄"]),
-    ("蘑菇", ["金针菇", "杏鲍菇", "平菇", "香菇"]),
-    ("鲜花", ["鲜花"]),
-    ("肉蛋奶", ["肉", "蛋", "奶"]),
-    ("水产", ["淡水鱼", "海鱼", "虾", "龙虾", "蟹", "贝类", "海胆", "海星"]),
+    ("水果", ["蓝莓", "火龙果", "甜瓜", "百香果", "菠萝", "草莓"]),
+    ("树生水果", ["苹果", "牛油果", "仙人掌果", "芒果", "李子"]),
+    ("蔬菜", ["竹笋", "卷心菜", "菌菇", "胡萝卜", "黄瓜", "茄子", "大蒜", "辣椒", "土豆", "番茄"]),
+    ("生物", ["淡水鱼", "海鱼", "虾", "龙虾", "蟹", "贝类", "海胆", "海星"]),
+    ("特殊", ["肉", "蛋", "奶", "鲜花"]),
+    ("颜色", ["红色", "绿色", "黄色"]),
 ]
 ALL_PICK = [n for _, names in PICK_GROUPS for n in names]
 
-_FRUITS = ["苹果", "牛油果", "蓝莓", "仙人掌果", "火龙果", "芒果", "甜瓜", "百香果", "菠萝", "李子", "草莓"]
+_TREE_FRUITS = ["苹果", "牛油果", "仙人掌果", "芒果", "李子"]
+_FRUITS = ["蓝莓", "火龙果", "甜瓜", "百香果", "菠萝", "草莓"] + _TREE_FRUITS
 _VEG = ["竹笋", "卷心菜", "胡萝卜", "黄瓜", "茄子", "大蒜", "辣椒", "土豆", "番茄"]
-_MUSH = ["金针菇", "杏鲍菇", "平菇", "香菇"]
+_MUSH = ["菌菇"]
+_OLD_MUSH = ("金针菇", "杏鲍菇", "平菇", "香菇")     # 旧版本 state 里的四种菇 → 迁移为 菌菇
 _GRAINS = ["稻米", "小麦", "玉米"]
 _SEAFOOD = ["虾", "龙虾", "蟹", "贝类", "海胆", "海星"]
+_COLOR_TAGS = ("红色", "绿色", "黄色")
 
 _PLANT = set(_GRAINS) | set(_FRUITS) | set(_VEG) | set(_MUSH) | {"鲜花"}
 _ANIMAL = set(_SEAFOOD) | {"肉", "淡水鱼", "海鱼"}
@@ -44,8 +48,9 @@ REQ_MEMBERS = {
     "黄色水果": {"菠萝", "芒果"},
     "红色水果": {"苹果", "草莓", "火龙果", "李子"},
     "蓝色水果": {"蓝莓"},
-    "树生水果": {"牛油果", "苹果", "仙人掌果", "芒果", "李子"},
+    "树生水果": set(_TREE_FRUITS),
     "蔬菜": set(_VEG) | set(_MUSH),
+    "菌菇": set(_MUSH),
     "蘑菇": set(_MUSH),
     "绿色蔬菜": {"卷心菜", "黄瓜", "竹笋"},
     "红色蔬菜": {"辣椒", "番茄"},
@@ -79,7 +84,7 @@ _ALIAS_GROUPS = [
     {"谷物", "谷类"},
     {"树生水果", "树果"},
     {"稻米", "水稻"},
-    {"蘑菇", "菇类", "菌类"},
+    {"蘑菇", "菌菇", "菇类", "菌类"},
     {"土豆", "马铃薯"},
     {"番茄", "西红柿"},
     {"卷心菜", "包菜", "圆白菜"},
@@ -98,6 +103,12 @@ class RecipeStore:
         self.by_id = {r["id"]: r for r in self.recipes}
         self.explored = set()
         self.owned = {}          # {食材名: "普通"|"紫"|"金"}
+        self.color_confirm = {}  # 颜色归类核对表（data/color_confirm.json）
+        try:
+            with open(COLOR_CONFIRM_PATH, encoding="utf-8") as f:
+                self.color_confirm = json.load(f).get("groups", {})
+        except Exception:
+            self.color_confirm = {}
         self._blob = {}
         for r in self.recipes:
             parts = [r.get("name", ""), r.get("name_en", ""), r.get("category_zh", ""),
@@ -133,10 +144,19 @@ class RecipeStore:
                 for k, v in own.items():
                     if k in ALL_PICK and v in QUALITY_ORDER:
                         d[k] = v
+                # 旧版四种菇（金针菇/杏鲍菇/平菇/香菇）统一迁移成 菌菇（取最高品质）
+                for k in _OLD_MUSH:
+                    v = own.get(k)
+                    if v in QUALITY_ORDER and (d.get("菌菇") is None
+                                               or QUALITY_RANK[v] > QUALITY_RANK.get(d["菌菇"], 0)):
+                        d["菌菇"] = v
             elif isinstance(own, (list, tuple)):         # 兼容 v2 旧格式 [name, ...] → 普通
                 for k in own:
                     if k in ALL_PICK:
                         d[k] = "普通"
+            # 颜色栏目前存疑、暂不可用：不加载旧的「红色/绿色/黄色」选中状态
+            for _t in _COLOR_TAGS:
+                d.pop(_t, None)
             self.owned = d
         except Exception:
             self.explored = set()
@@ -194,16 +214,15 @@ class RecipeStore:
     def query_recipes(self, text, owned, explored):
         """返回 [(recipe, covered, total), ...]。
 
-        - 未选配料：显示全部，按编号；text 仅作搜索过滤。
-        - 选了配料：只显示「未探索」且**每一格都被满足（可做）**的菜谱，按编号排序。
+        - text 只作搜索过滤，已探索的菜谱同样搜得到。
+        - 选了配料：显示每一格都被满足（可做）的菜谱（已探索的也可做、也会出现）。
+        - 排序与图鉴一致：未探索的排前面，已探索的排后面（同组按编号）。
         """
         owned = owned if isinstance(owned, dict) else {n: "普通" for n in (owned or [])}
         q = (text or "").strip().lower()
         out = []
         for r in self.recipes:
             if owned:
-                if r["id"] in explored:
-                    continue
                 c, t = self.match_counts(r, owned)
                 if not (t > 0 and c >= t):
                     continue
@@ -215,8 +234,7 @@ class RecipeStore:
                 if not all(t in blob for t in terms):
                     continue
             out.append((r, c, t))
-        if owned:
-            out.sort(key=lambda x: x[0]["id"])
+        out.sort(key=lambda x: (1 if x[0]["id"] in explored else 0, x[0]["id"]))
         return out
 
     # ------------------------------------------------------------ 图标 ----

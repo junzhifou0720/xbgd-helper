@@ -1,28 +1,28 @@
 {
- "version": "0.19.0",
- "tag": "v0.19.0",
+ "version": "0.20.0",
+ "tag": "v0.20.0",
  "date": "2026-12-21",
- "notes": "v0.19.0：菜谱搜索按配料归类展开；鲜花详情显示来源与可繁殖的配方（交配→繁殖）；设置页精简并新增可折叠的版本更新内容。",
+ "notes": "1. 增加部分页面红点提示，检查更新等\n2. 增加米游社登录界面，登录后可查看绑定角色信息及星布谷地签到\n3. 优化界面显示内容，筛选机制搜索机制等\n4. 优化界面特效",
  "files": [
   {
    "path": "app.py",
-   "sha256": "573ac5993e80bb17750f6b6b90d868a4fe6d73e56fabb3724eda6037d8a005ae",
-   "size": 60039
+   "sha256": "443f3b87b0d6faada98da28d0896931b3e166b86b05fe45e1d8cdf05ad18eef4",
+   "size": 82070
   },
   {
    "path": "ui.py",
-   "sha256": "99f5119994ec82e1853c966ec1a3160f8c22ebbbeb3d92b51322118bab7749ba",
-   "size": 75411
+   "sha256": "ac78d0a1b2e5d9ff8fb0698bd00298180a5541e7b7c545ca0294d1ec35880041",
+   "size": 105006
   },
   {
    "path": "store.py",
-   "sha256": "b8c43bb08abb3bce143f1916b7f0b73916522af3948872fbff604099230aefc8",
-   "size": 9034
+   "sha256": "e558f2359d46f2a5af499df6d08676e2547209fc98252c510b60cc285d627a03",
+   "size": 10219
   },
   {
    "path": "creatures.py",
-   "sha256": "981453ca63cb4d29d834063e4c3855232a72b64045b976a9b9c62751d05c6229",
-   "size": 3785
+   "sha256": "f71a5bc764bca30eea1a11e6f4de53f893ca65b837105dbb88572890990a9436",
+   "size": 5659
   },
   {
    "path": "flowers.py",
@@ -50,8 +50,13 @@
    "size": 9730
   },
   {
+   "path": "miyoushe.py",
+   "sha256": "a78cc3d656910ebf12cc3b3ba22ad8bd0baa4f1a5324277800938a1d7d6aea08",
+   "size": 27952
+  },
+  {
    "path": "version.py",
-   "sha256": "9f672453963d5d5bd7093a42eeed304d8bac4eea871833accfb516fa46c22914",
+   "sha256": "e9f12fa2c068fa5cb369cfc3deccc5692dd70fcb08874f4f28d0df39dfdfdf54",
    "size": 132
   },
   {
@@ -66,18 +71,18 @@
   },
   {
    "path": "README.md",
-   "sha256": "2a51df5e2b5b983a6ca681a6645d2e568cbcf1097b292ad33a3c8f94ed28053d",
-   "size": 26690
+   "sha256": "35aac730676e4dd61526384d84696b38dd865b0a81c6aeaba2c1b665cf9cce4f",
+   "size": 37333
   },
   {
    "path": "data/recipes.json",
-   "sha256": "cb7d0e677bfd06442a2d54f278fa613df783b6bdc9470ec3fc7a30e79d8cbe62",
+   "sha256": "4b6076c3384cee3468501cbd36a45c26a49d689785334153bcccd518a044e7da",
    "size": 123664
   },
   {
    "path": "data/creatures.json",
-   "sha256": "0f1a04f7601ad46df1210dbff0a2055c39d09730005784643d0872b5c2f1b339",
-   "size": 116201
+   "sha256": "13de989080a90949311ae56b12e82251659c6b0aaa0dc9e3b4aace692a8db7fe",
+   "size": 112326
   },
   {
    "path": "data/flowers.json",
@@ -93,6 +98,166 @@
    "path": "data/app_icon_store.png",
    "sha256": "556c520872f277c97dcec7defe7838e32a21cdefea0db7c01e1ad3efacc520b4",
    "size": 548802
+  },
+  {
+   "path": "data/color_confirm.json",
+   "sha256": "2a099fd9169d0a1f0255c76370ff4476ce8dbd23f9fded859c8aa64b5cf8011b",
+   "size": 975
+  },
+  {
+   "path": "vendor/qrcode/LICENSE",
+   "sha256": "40dfb903c94ee3f789500131311186548ecba5cefd3557623d7700e2522ab994",
+   "size": 2143
+  },
+  {
+   "path": "vendor/qrcode/__init__.py",
+   "sha256": "cef3387453d8e8572b9015d433c2acab09525ef8d0fc9f8a6265eb72d0f36d7a",
+   "size": 1260
+  },
+  {
+   "path": "vendor/qrcode/_symbols.py",
+   "sha256": "a5f0c98c2a5d0580003a825658dbf868d850f9f48a25f71401a0a36564d35c53",
+   "size": 5328
+  },
+  {
+   "path": "vendor/qrcode/base.py",
+   "sha256": "9cf829dcc2a86781cbc75837cd494163154abffbe4c3c82d2ef946b24cfa157f",
+   "size": 7527
+  },
+  {
+   "path": "vendor/qrcode/constants.py",
+   "sha256": "e77789d71da4e98f479ceecf8fa7494378a0637d3902c370d34e28d3af42ee5b",
+   "size": 239
+  },
+  {
+   "path": "vendor/qrcode/exceptions.py",
+   "sha256": "0b294e35a381dbe47e983082f217c0046f278315c56fedf1cd8bcc3aea57df65",
+   "size": 281
+  },
+  {
+   "path": "vendor/qrcode/main.py",
+   "sha256": "be1f7701e3f7b6e6982f530dbb8cbab41b32a11cba65afbfc643460d73fbca55",
+   "size": 32417
+  },
+  {
+   "path": "vendor/qrcode/micro.py",
+   "sha256": "6a0cb26c93a853154c2f4734aacafdeca60665186a22847d3fcd177f9173717b",
+   "size": 16108
+  },
+  {
+   "path": "vendor/qrcode/rmqr.py",
+   "sha256": "b7d2ac2a5eea18aab3f75bbc8bf10c15b1742537a885a271816086a3512b3cfc",
+   "size": 23873
+  },
+  {
+   "path": "vendor/qrcode/util.py",
+   "sha256": "6bdc05777a69499a3f0af0204c04c8d3892fbd01470d6a87f02fe44c0d6845ec",
+   "size": 27333
+  },
+  {
+   "path": "vendor/qrcode/compat/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "vendor/qrcode/compat/etree.py",
+   "sha256": "8d08d95b0d2ad8650b9147321c5feec6a40ad9fc1465a37360226565fe7c29ca",
+   "size": 120
+  },
+  {
+   "path": "vendor/qrcode/image/__init__.py",
+   "sha256": "9074400711a499c171e068ca879f7c2f0fc381f2bbf8c3813f218cd2e13f4a25",
+   "size": 3346
+  },
+  {
+   "path": "vendor/qrcode/image/_display.py",
+   "sha256": "9e8ca7270c225cc7b65e79873a33c94526ecb9fb59aa3ea7e387a7b3a38a58c9",
+   "size": 2450
+  },
+  {
+   "path": "vendor/qrcode/image/_png_images.py",
+   "sha256": "d3a44cd1d26cf6357a56cd89abcb93047cc7d3f71e545c42572db63bf9543bb3",
+   "size": 16093
+  },
+  {
+   "path": "vendor/qrcode/image/_svg_images.py",
+   "sha256": "1902f9e11ec789d3b4141cc5eebf303e473953b57b65cdb01594b1eeb486008d",
+   "size": 3165
+  },
+  {
+   "path": "vendor/qrcode/image/base.py",
+   "sha256": "1e6820d7b79feb70363c7c6ef10cc83243ebe3fe06e873e72082d610dac1efab",
+   "size": 16634
+  },
+  {
+   "path": "vendor/qrcode/image/pil.py",
+   "sha256": "e0d70bc024ad7ac75bb22c68599b12a8dcc9a13453bd8832b45b680c899f4621",
+   "size": 14460
+  },
+  {
+   "path": "vendor/qrcode/image/pure.py",
+   "sha256": "ee993ed52bae8fb398710e06cd738218f8c6dd4a651729ac5d86dcfdf90466c2",
+   "size": 19142
+  },
+  {
+   "path": "vendor/qrcode/image/styledpil.py",
+   "sha256": "4a034f7689b309070035ca530334e8557a06cd0c11626d1297a336f8e8b99907",
+   "size": 691
+  },
+  {
+   "path": "vendor/qrcode/image/svg.py",
+   "sha256": "2ff0abfd4bb2bb197cbb3f796756a4ad1e427ad96c590fde4ab6634a47563fc2",
+   "size": 25182
+  },
+  {
+   "path": "vendor/qrcode/image/text.py",
+   "sha256": "edceb5b049a4ec4bd5db24946547d6ae1742958045691097890a4dd71e879470",
+   "size": 4316
+  },
+  {
+   "path": "vendor/qrcode/image/styles/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "vendor/qrcode/image/styles/body.py",
+   "sha256": "658fd96890f6b4645862e5eff215bf7e591b21831cfb9fab6124dbac51621065",
+   "size": 2169
+  },
+  {
+   "path": "vendor/qrcode/image/styles/colormasks.py",
+   "sha256": "27114e182964c77c1245e1fd0ec5ea34afc892adb4d220f2838e78230e9e3751",
+   "size": 11213
+  },
+  {
+   "path": "vendor/qrcode/image/styles/embedded.py",
+   "sha256": "83ccbae4ef2d26cfc52417551609b8b9613c75429e183979e327f2c9ddbb5f99",
+   "size": 672
+  },
+  {
+   "path": "vendor/qrcode/image/styles/eyes.py",
+   "sha256": "990e086c65350952e446cbce538b5773b46a46e053fe0c26fff99d2f883ce446",
+   "size": 5314
+  },
+  {
+   "path": "vendor/qrcode/image/styles/moduledrawers/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "path": "vendor/qrcode/image/styles/moduledrawers/base.py",
+   "sha256": "3637b25e51e14a45d0960d44adf8b02f71fdabad89a37dd4a265f497c63e44a9",
+   "size": 1032
+  },
+  {
+   "path": "vendor/qrcode/image/styles/moduledrawers/pil.py",
+   "sha256": "f7a9d102dbb7fcf6668bb409e9cc0e8bbeb60d99bc1f24ac792cbaf15944c490",
+   "size": 4243
+  },
+  {
+   "path": "vendor/qrcode/image/styles/moduledrawers/svg.py",
+   "sha256": "102403e4f73a17847429e39c5b7fef257621b4c81f3cd58d7d3a920abd5827e4",
+   "size": 7616
   },
   {
    "path": "data/icons/001.png",

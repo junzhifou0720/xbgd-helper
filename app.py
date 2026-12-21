@@ -27,6 +27,7 @@ from flowers import FlowerStore, FLOWER_FILTERS
 from neighbors import NeighborStore
 from ui import Renderer
 import updater
+import miyoushe
 
 APP_NAME = "星布谷地小助手"
 APP_CLASS = "XingBuGuDiHelperWindow"
@@ -176,6 +177,7 @@ WM_APP = 0x8000
 WM_SCAN_CAPTURED = WM_APP + 1     # 扫描线程：截图完成 → 主线程把窗口显示回来
 WM_SCAN_DONE = WM_APP + 2         # 扫描线程：OCR/匹配完成 → 主线程落盘
 WM_UPDATE = WM_APP + 3            # 更新线程：状态变了 → 主线程重绘
+AUTO_UPDATE_INTERVAL = 6 * 3600.0  # 启动后每 6 小时静默重查一次更新
 
 # 全局热键：Ctrl+Alt+H → 在右上角 / 左上角之间切换；Ctrl+Alt+S → 展开 / 收起成小图标
 HOTKEY_ID = 1
@@ -193,6 +195,7 @@ DEFAULT_HOTKEYS = {"corner": {"mods": MOD_CONTROL | MOD_ALT, "vk": ord("H")},
                    "toggle": {"mods": MOD_CONTROL | MOD_ALT, "vk": ord("S")}}
 SETTINGS_PATH = os.path.join(HERE, "settings.json")
 WM_HK_RESULT = WM_APP + 4
+WM_MYS = WM_APP + 5                # 米游社后台线程：二维码 / 刷新 / 签到状态变化 → 主线程重绘
 WH_KEYBOARD_LL = 13
 _VK_NAMES = {0x20: "Space", 0x09: "Tab", 0x0D: "Enter", 0x08: "Backspace", 0x24: "Home", 0x23: "End",
              0x21: "PgUp", 0x22: "PgDn", 0x2D: "Ins", 0x2E: "Del"}
@@ -428,6 +431,7 @@ class OverlayApp:
         self.scan_toast_until = 0.0
         self._scan_result = None
         self.upd_status = "idle"
+        self._upd_prev_status = "idle"
         self.upd_info = None
         self.upd_error = ""
         self.upd_progress = 0.0
@@ -439,12 +443,27 @@ class OverlayApp:
         self.hk_capture = None
         self.hk_status = ""
         self.set_open = None
+        self.egg_idx = 0              # 底部彩蛋文字：每 60 秒固定切换一条
+        self._egg_next = time.time() + 60.0
+        self._cur_frame = None        # 最近一次真正显示在窗口上的 412×712 帧
+        self.detail_anim = None       # 底部详情滑入/滑出动画 {kind,start,dur,frame,panel,dist}
         self._hk_pending = None
         self._hk_hook = None
         self._hk_proc = None
         self._hk_mods_down = set()
         self.search = SearchBox(self)
         self._last_top = 0.0
+        # ---- 米游社（星球名片 / 手动签到）
+        self.mys = miyoushe.MiYouSheService()
+        self.mys_qr_status = None       # None | loading / waiting / scanned / confirmed / expired / error
+        self.mys_qr_message = ""
+        self.mys_qr_img = None          # PIL 图（本机生成）
+        self.mys_qr_ticket = None
+        self.mys_qr_gen = 0
+        self.mys_busy_refresh = False
+        self.mys_busy_sign = False
+        self.mys_notice = None          # {"kind": "ok|err|info", "text": "…"}
+        self.mys_logout_arm_until = 0.0
         self._proc = WNDPROC(self._wndproc)
         self._reload_items()
 
@@ -454,7 +473,7 @@ class OverlayApp:
             self.items = self.cs.query(self.query, self.cfilters, self.cs.obtained)
         elif self.page == "flowers":
             self.items = self.fs.query(self.query, self.ffilters)
-        elif self.page == "settings":
+        elif self.page in ("settings", "miyoushe"):
             self.items = []
         elif self.page == "neighbors":
             self.items = self.ns.query(self.query)
@@ -477,25 +496,39 @@ class OverlayApp:
                 self.selected_id = None
 
     def _max_scroll(self):
-        if self.page in ("settings", "neighbors"):
+        if self.page in ("settings", "neighbors", "miyoushe"):
             return 0
-        view_h = (ui.CLIST_BOTTOM - ui.CLIST_TOP) if self.page in ("creatures", "flowers") else (ui.LIST_BOTTOM - ui.LIST_TOP)
+        if self.page == "creatures":
+            bottom = ui.CLIST_BOTTOM if self.selected_cid is not None else ui.CLIST_BOTTOM_FULL
+            view_h = bottom - ui.CLIST_TOP
+        elif self.page == "flowers":
+            bottom = ui.CLIST_BOTTOM if self.selected_fid is not None else ui.CLIST_BOTTOM_FULL
+            view_h = bottom - ui.CLIST_TOP
+        else:
+            bottom = ui.LIST_BOTTOM if self.selected_id is not None else ui.LIST_BOTTOM_FULL
+            view_h = bottom - ui.LIST_TOP
         return max(0, len(self.items) * ui.ROW_H - view_h)
 
     # ---- 绘制
-    def _refresh(self):
+    def _compose_frame(self):
+        mys_state = self._mys_view()
         if self.state == "collapsed":
-            img = self.r.render_collapsed(self.hover == ("expand",))
-        else:
-            img = self.r.render(page=self.page, view=self.view, hover=self.hover, query=self.query,
-                                editing=self.search.open, items=self.items,
-                                explored=self.store.explored, owned=self.store.owned,
-                                selected_id=self.selected_id, scroll=self.scroll,
-                                creature_filters=self.cfilters, selected_cid=self.selected_cid,
-                                dropdown=self.dropdown,
-                                flower_filters=self.ffilters, selected_fid=self.selected_fid,
-                                scanning=self.scanning, scan_toast=self.scan_toast,
-                                update_state=self._update_state(), selected_nid=self.selected_nid)
+            return self.r.render_collapsed(self.hover == ("expand",), bool(mys_state.get("dot")))
+        return self.r.render(page=self.page, view=self.view, hover=self.hover, query=self.query,
+                             editing=self.search.open, items=self.items,
+                             explored=self.store.explored, owned=self.store.owned,
+                             selected_id=self.selected_id, scroll=self.scroll,
+                             creature_filters=self.cfilters, selected_cid=self.selected_cid,
+                             dropdown=self.dropdown,
+                             flower_filters=self.ffilters, selected_fid=self.selected_fid,
+                             scanning=self.scanning, scan_toast=self.scan_toast,
+                             update_state=self._update_state(), selected_nid=self.selected_nid,
+                             mys=mys_state)
+
+    def _refresh(self):
+        self.detail_anim = None
+        img = self._compose_frame()
+        self._cur_frame = img
         self._update_layered(img)
 
     def _update_layered(self, img):
@@ -529,6 +562,166 @@ class OverlayApp:
         gdi32.DeleteObject(hbmp)
         gdi32.DeleteDC(hdc_mem)
         user32.ReleaseDC(None, hdc_screen)
+
+    # ---- 底部详情：从下往上滑出 / 向下滑回收起 ----
+    _DETAIL_ATTRS = {"recipes": "selected_id", "creatures": "selected_cid", "flowers": "selected_fid"}
+    DETAIL_ANIM_DIST = 188
+
+    def _detail_value(self, page=None):
+        attr = self._DETAIL_ATTRS.get(page or self.page)
+        return getattr(self, attr) if attr else None
+
+    def _set_detail_value(self, value, page=None):
+        attr = self._DETAIL_ATTRS.get(page or self.page)
+        if attr:
+            setattr(self, attr, value)
+
+    def _clamp_scroll(self):
+        self.scroll = max(0, min(self.scroll, self._max_scroll()))
+
+    @staticmethod
+    def _panel_overlay(frame):
+        """从含详情面板的整帧里抠出带圆角的详情面板图层（RGBA，348×170）。"""
+        x0, y0, x1, y1 = ui.DETAIL_RECT
+        W, H = frame.size
+        m = Image.new("L", (W * 2, H * 2), 0)
+        ImageDraw.Draw(m).rounded_rectangle((x0 * 2, y0 * 2, x1 * 2, y1 * 2), 18 * 2, fill=255)
+        m = m.resize((W, H), Image.Resampling.LANCZOS)
+        ov = frame.crop((x0, y0, x1, y1)).convert("RGBA")
+        ov.putalpha(m.crop((x0, y0, x1, y1)))
+        return ov
+
+    def _begin_detail_open(self, value):
+        """选中条目：从下往上滑出详情（已展开时则直接切换内容）。"""
+        cur = self._detail_value()
+        if cur is not None:
+            self.detail_anim = None
+            self._set_detail_value(value)
+            self._clamp_scroll()
+            self._refresh()
+            return
+        if self.detail_anim is not None and self.detail_anim.get("kind") == "close":
+            bg = self.detail_anim["frame"].copy()          # 关闭动画中的完整列表帧
+        else:
+            bg = self._cur_frame.copy() if self._cur_frame is not None else None
+        self.detail_anim = None
+        self._set_detail_value(value)
+        self._clamp_scroll()
+        full = self._compose_frame()
+        if bg is None or bg.size != full.size:
+            self._cur_frame = full
+            self._update_layered(full)
+            return
+        ov = self._panel_overlay(full)
+        self.detail_anim = {"kind": "open", "start": time.time(), "dur": 0.22,
+                            "frame": bg, "panel": ov, "dist": self.DETAIL_ANIM_DIST}
+        self._step_detail_anim()
+
+    def _begin_detail_close(self):
+        """点击其他区域 / 再点同一行：详情向下滑回收起。"""
+        if self._detail_value() is None:
+            return
+        if self.detail_anim is not None:      # 动画中途被打断：直接落到收起态
+            self.detail_anim = None
+            self._set_detail_value(None)
+            self._clamp_scroll()
+            self._refresh()
+            return
+        prev = self._cur_frame.copy() if self._cur_frame is not None else None
+        self._set_detail_value(None)
+        bg = self._compose_frame()
+        if prev is None or prev.size != bg.size:
+            self._cur_frame = bg
+            self._update_layered(bg)
+            return
+        ov = self._panel_overlay(prev)
+        self.detail_anim = {"kind": "close", "start": time.time(), "dur": 0.16,
+                            "frame": bg, "panel": ov, "dist": self.DETAIL_ANIM_DIST}
+        self._step_detail_anim()
+
+    # ---- 搜索与筛选面板：从放大镜图标位置沿对角线展开 / 收回 ----
+    def _begin_panel_open(self):
+        if self.view == "search":
+            return
+        if self.search.open:
+            self.search.close()
+        bg = self._cur_frame.copy() if self._cur_frame is not None else None
+        self.detail_anim = None
+        self.view = "search"
+        self.hover = None
+        self.dropdown = None
+        full = self._compose_frame()
+        if bg is None or bg.size != full.size:
+            self._cur_frame = full
+            self._update_layered(full)
+            return
+        self.detail_anim = {"kind": "panel_open", "start": time.time(), "dur": 0.26,
+                            "frame": bg, "panel": full, "from": ui.SEARCH_BTN_RECT, "to": ui.SEARCH_PANEL_RECT}
+        self._step_detail_anim()
+
+    def _begin_panel_close(self):
+        if self.view != "search":
+            return
+        prev = self._cur_frame.copy() if self._cur_frame is not None else None
+        if self.search.open:
+            self.search.close()      # 会触发 _refresh（此时 view 仍为 search）
+            prev = self._cur_frame.copy() if self._cur_frame is not None else prev
+        self.detail_anim = None
+        self.view = "main"
+        self.hover = None
+        bg = self._compose_frame()
+        if prev is None or prev.size != bg.size:
+            self._cur_frame = bg
+            self._update_layered(bg)
+            return
+        self.detail_anim = {"kind": "panel_close", "start": time.time(), "dur": 0.20,
+                            "frame": bg, "panel": prev, "from": ui.SEARCH_PANEL_RECT, "to": ui.SEARCH_BTN_RECT}
+        self._step_detail_anim()
+
+    def _step_detail_anim(self, now=None):
+        a = self.detail_anim
+        if not a:
+            return
+        if now is None:
+            now = time.time()
+        p = (now - a["start"]) / a["dur"]
+        if p >= 1.0:
+            self.detail_anim = None
+            self._refresh()
+            return
+        if p < 0.0:
+            p = 0.0
+        _k = a["kind"]
+        if _k in ("panel_open", "panel_close"):
+            if _k == "panel_open":
+                e = 1.0 - (1.0 - p) ** 3
+            else:
+                e = p * p
+            fr, to = a["from"], a["to"]
+            rx0 = int(round(fr[0] + (to[0] - fr[0]) * e))
+            ry0 = int(round(fr[1] + (to[1] - fr[1]) * e))
+            rx1 = int(round(fr[2] + (to[2] - fr[2]) * e))
+            ry1 = int(round(fr[3] + (to[3] - fr[3]) * e))
+            rx1 = max(rx0 + 2, rx1)
+            ry1 = max(ry0 + 2, ry1)
+            img = a["frame"].copy()
+            sub = a["panel"].crop((rx0, ry0, rx1, ry1))
+            img.alpha_composite(sub, (rx0, ry0))
+            self._update_layered(img)
+            return
+        if a["kind"] == "open":
+            e = 1.0 - (1.0 - p) ** 3
+            dy = int(round((1.0 - e) * a["dist"]))
+        else:
+            e = p * p
+            dy = int(round(e * a["dist"]))
+        img = a["frame"].copy()
+        x0, y0, _x1, _y1 = ui.DETAIL_RECT
+        draw_y = y0 + dy
+        vis_h = min(a["panel"].height, ui.CARD[3] - draw_y)   # 只在卡片范围内可见
+        if vis_h > 0:
+            img.alpha_composite(a["panel"].crop((0, 0, a["panel"].width, vis_h)), (x0, draw_y))
+        self._update_layered(img)
 
     # ---- 几何
     def _size(self):
@@ -574,6 +767,8 @@ class OverlayApp:
             return ("tab", "flowers")
         if self._in(x, y, ui.TAB_NBR):
             return ("tab", "neighbors")
+        if self._in(x, y, ui.TAB_MYS):
+            return ("tab", "miyoushe")
         if self._in(x, y, ui.TAB_SET):
             return ("tab", "settings")
         if self.page == "settings":
@@ -586,41 +781,45 @@ class OverlayApp:
                 if self._in(x, y, _r):
                     return ("set_toggle", _k)
             return None
+        if self.page == "miyoushe":
+            for _name, _rect in self.r.mys_hit_rects.items():
+                if self._in(x, y, _rect):
+                    return ("mys", _name)
+            return None
         if self.page == "neighbors" and self.selected_nid is not None:
             if self._in(x, y, ui.NBR_BACK_RECT):
                 return ("nback",)
             return None
-        if self._in(x, y, ui.SEARCH_RECT):
-            if self.query and not self.search.open and self._in(x, y, ui.SEARCH_CLEAR_RECT):
-                return ("search_clear",)
-            return ("search",)
+        if self.view == "search":
+            for _hk, _hr in self.r.sp_chip_rects.items():
+                if self._in(x, y, _hr):
+                    return _hk
+            if self._in(x, y, ui.SP_DONE_RECT):
+                return ("sp_done",)
+            if self._in(x, y, ui.SP_CLEAR_RECT):
+                return ("sp_clear",)
+            if self._in(x, y, ui.SEARCH_BTN_RECT):
+                return ("sp_close",)
+            if self._in(x, y, ui.SP_SEARCH_RECT):
+                if self.query and not self.search.open and self._in(x, y, ui.SP_CLEAR_Q_RECT):
+                    return ("sp_clearq",)
+                return ("sp_search",)
+            return None
+        if self.view == "main" and self._in(x, y, ui.SEARCH_BTN_RECT):
+            return ("search_btn",)
         if self.page == "creatures":
             if not self.scanning and self._in(x, y, ui.SCAN_RECT):
                 return ("scan",)
-            for i, (key, _label) in enumerate(CREATURE_FILTERS):
-                if self._in(x, y, ui.cf_rect(i)):
-                    return ("cfilter", key)
-            if any(self.cfilters.values()) and self._in(x, y, (300, 274, 388, 302)):
-                return ("clear_cfilters",)
-            if ui.CLIST_TOP <= y < ui.CLIST_BOTTOM:
-                for cid, top, bottom in self.r.last_list_rows:
-                    if top <= y < bottom:
-                        if 346 <= x <= 378 and top + 10 <= y <= top + 44:
-                            return ("ccheck", cid)
-                        if 26 <= x <= 381:
-                            return ("row", cid)
+            for cid, top, bottom in self.r.last_list_rows:
+                if top <= y < bottom and 26 <= x <= 381:
+                    if 346 <= x <= 378 and top + 10 <= y <= top + 44:
+                        return ("ccheck", cid)
+                    return ("row", cid)
             return None
         if self.page == "flowers":
-            for i, (key, _label) in enumerate(FLOWER_FILTERS):
-                if self._in(x, y, ui.cf_rect(i)):
-                    return ("ffilter", key)
-            if any(self.ffilters.values()) and self._in(x, y, (300, 274, 388, 302)):
-                return ("clear_ffilters",)
-            if ui.CLIST_TOP <= y < ui.CLIST_BOTTOM:
-                for fid, top, bottom in self.r.last_list_rows:
-                    if top <= y < bottom:
-                        if 26 <= x <= 381:
-                            return ("row", fid)
+            for fid, top, bottom in self.r.last_list_rows:
+                if 26 <= x <= 381 and top <= y < bottom:
+                    return ("row", fid)
             return None
         if self.page == "neighbors":
             for nid, x0, y0, x1, y1 in self.r.last_card_rows:
@@ -639,16 +838,11 @@ class OverlayApp:
         # main view
         if not self.scanning and self._in(x, y, ui.RSCAN_RECT):
             return ("scan",)
-        if self._in(x, y, ui.BAR_RECT):
-            return ("bar",)
-        if ui.LIST_TOP <= y < ui.LIST_BOTTOM:
-            for rid, top, bottom in self.r.last_list_rows:
-                if top <= y < bottom:
-                    if 346 <= x <= 378 and top + 10 <= y <= top + 44:
-                        return ("check", rid)
-                    if 26 <= x <= 381:
-                        return ("row", rid)
-                    return None
+        for rid, top, bottom in self.r.last_list_rows:
+            if top <= y < bottom and 26 <= x <= 381:
+                if 346 <= x <= 378 and top + 10 <= y <= top + 44:
+                    return ("check", rid)
+                return ("row", rid)
         return None
 
     # ---- 动作
@@ -670,6 +864,12 @@ class OverlayApp:
             self.hover = None
             self._apply_state()
             return
+        # 点击详情以外的任何控件/按钮：先收起已展开的详情
+        if kind not in ("row", "check", "ccheck") and self._detail_value() is not None:
+            self.detail_anim = None
+            self._set_detail_value(None)
+            self._clamp_scroll()
+            self._refresh()
         if kind == "tab":
             if hit[1] != self.page:
                 if self.search.open:
@@ -684,6 +884,83 @@ class OverlayApp:
                 self.selected_nid = None
                 self.hover = None
                 self._reload_items(reset_scroll=True)
+                if self.page == "miyoushe" and self.mys.logged_in() and not self.mys_busy_refresh and not self.mys_busy_sign:
+                    self._mys_refresh_worker()
+                self._refresh()
+            elif self.view == "search":
+                self.hover = None
+                self._begin_panel_close()
+            return
+        if kind == "mys":
+            self._mys_action(hit[1])
+            return
+        if kind == "search_btn":
+            self._begin_panel_open()
+            return
+        if kind in ("sp_done", "sp_close"):
+            if self.search.open:
+                self.search.close()
+            self._begin_panel_close()
+            return
+        if kind == "sp_search":
+            self._open_search()
+            return
+        if kind == "sp_clearq":
+            self.query = ""
+            self._reload_items(reset_scroll=True)
+            self._refresh()
+            return
+        if kind == "sp_clear":
+            if self.page == "creatures":
+                self.cfilters = self.cs.blank_filters()
+            elif self.page == "flowers":
+                self.ffilters = self.fs.blank_filters()
+            elif self.page == "recipes":
+                self.store.owned = {}
+                self.store.save_state()
+            self.query = ""
+            self._reload_items(reset_scroll=True)
+            self._refresh()
+            return
+        if kind == "sp_chip":
+            _key, _val = hit[1], hit[2]
+            if self.page == "flowers":
+                _sel = self.ffilters.setdefault(_key, set())
+            elif self.page == "creatures":
+                _sel = self.cfilters.setdefault(_key, set())
+            else:
+                return
+            if _val in _sel:
+                _sel.discard(_val)
+            else:
+                _sel.add(_val)
+            self._reload_items(reset_scroll=True)
+            self._refresh()
+            return
+        if kind == "sp_pick":
+            name = hit[1]
+            if name in ("红色", "绿色", "黄色"):
+                return      # 颜色栏目前存疑中 · 暂不好用
+            owned = self.store.owned
+            cur = owned.get(name)
+            if cur is None:
+                owned[name] = "普通"
+            elif cur == "普通":
+                owned[name] = "紫"
+            elif cur == "紫":
+                owned[name] = "金"
+            else:
+                owned.pop(name, None)
+            self.store.save_state()
+            self._reload_items(reset_scroll=False)
+            self._refresh()
+            return
+        if kind == "sp_owned":
+            if self.page == "recipes":
+                if self.search.open:
+                    self.search.close()
+                self.view = "picker"
+                self.hover = None
                 self._refresh()
             return
         if kind == "scan":
@@ -846,14 +1123,235 @@ class OverlayApp:
             return
         if kind == "row":
             rid = hit[1]
-            if self.page == "creatures":
-                self.selected_cid = None if self.selected_cid == rid else rid
-            elif self.page == "flowers":
-                self.selected_fid = None if self.selected_fid == rid else rid
+            if self._detail_value() == rid:
+                self._begin_detail_close()      # 再点同一行 → 收起
             else:
-                self.selected_id = None if self.selected_id == rid else rid
-            self._refresh()
+                self._begin_detail_open(rid)    # 首次 → 滑出；已展开 → 直接换内容
             return
+
+    # ---- 米游社（星球名片 / 手动签到） -------------------------------------
+    @staticmethod
+    def _mys_today():
+        return time.strftime("%Y-%m-%d")
+
+    def _mys_dot(self):
+        """小红点：已登录、且今天还没有签到（含今天尚未核对过）。"""
+        if not self.mys.logged_in():
+            return False
+        sign = self.mys.state.get("sign") or {}
+        return not (sign.get("today") == self._mys_today() and sign.get("is_sign"))
+
+    def _mys_view(self):
+        v = self.mys.view()
+        signed_today = bool(v["sign"].get("is_sign")) and v["sign"].get("today") == self._mys_today()
+        if v["logged_in"]:
+            phase = "main"
+        elif self.mys_qr_status:
+            phase = "qr"
+        else:
+            phase = "login"
+        return {
+            "logged_in": v["logged_in"], "phase": phase,
+            "profile": v["profile"], "sign": v["sign"], "today_award": v["today_award"],
+            "signed_today": signed_today,
+            "busy_refresh": self.mys_busy_refresh, "busy_sign": self.mys_busy_sign,
+            "notice": self.mys_notice or {}, "logout_armed": time.time() < self.mys_logout_arm_until,
+            "qr_status": self.mys_qr_status or "", "qr_message": self.mys_qr_message,
+            "qr_img": self.mys_qr_img, "qr_ticket": self.mys_qr_ticket or "",
+            "dot": self._mys_dot(),
+        }
+
+    def _mys_post(self):
+        try:
+            if self.hwnd:
+                user32.PostMessageW(self.hwnd, WM_MYS, 0, 0)
+        except Exception:
+            pass
+
+    def _mys_action(self, name):
+        if name == "login" or name == "refresh_qr":
+            self._mys_begin_login()
+        elif name == "cancel":
+            self._mys_cancel_login()
+        elif name == "refresh":
+            if self.mys_busy_refresh or self.mys_busy_sign:
+                return
+            self.mys_notice = None
+            self._mys_refresh_worker(manual=True)
+            self._refresh()
+        elif name == "sign":
+            self._mys_sign_async()
+        elif name == "logout":
+            self._mys_logout_click()
+
+    def _mys_begin_login(self):
+        if self.mys_busy_sign or self.mys_busy_refresh:
+            return
+        self.mys_qr_gen += 1
+        gen = self.mys_qr_gen
+        self.mys_qr_status = "loading"
+        self.mys_qr_message = "正在生成二维码…"
+        self.mys_qr_img = None
+        self.mys_qr_ticket = None
+        self.mys_notice = None
+        self.mys_logout_arm_until = 0.0
+        self.hover = None
+        self._refresh()
+
+        def work():
+            res = self.mys.create_qr()
+            if gen != self.mys_qr_gen:
+                return
+            if not res.get("ok"):
+                self.mys_qr_status = "error"
+                self.mys_qr_message = res.get("message") or "生成二维码失败"
+                self._mys_post()
+                return
+            try:
+                qimg = self.mys.make_qr_image(res["url"])
+            except Exception:
+                qimg = None
+            self.mys_qr_img = qimg
+            self.mys_qr_ticket = res["ticket"]
+            self.mys_qr_status = "waiting"
+            self.mys_qr_message = "等待扫码…"
+            self._mys_post()
+            ticket = res["ticket"]
+            t0 = time.time()
+            last = None
+            while time.time() - t0 < 170:
+                if gen != self.mys_qr_gen:
+                    return
+                r = self.mys.poll_qr(ticket)
+                if gen != self.mys_qr_gen:
+                    return
+                st = r.get("status")
+                if st == "confirmed":
+                    self.mys_qr_status = "confirmed"
+                    self.mys_qr_message = r.get("message") or "登录成功"
+                    self._mys_post()
+                    ok = self.mys.adopt_qr_login(r)
+                    if not ok:
+                        self.mys_qr_status = "error"
+                        self.mys_qr_message = "登录信息不完整，请重新扫码"
+                        self._mys_post()
+                        return
+                    self.mys_notice = None
+                    self._mys_refresh_worker()
+                    self._mys_post()
+                    return
+                if st == "scanned":
+                    if last != "scanned":
+                        self.mys_qr_status = "scanned"
+                        self.mys_qr_message = r.get("message") or "已扫码，请在手机上确认登录"
+                        last = "scanned"
+                        self._mys_post()
+                elif st == "expired":
+                    self.mys_qr_status = "expired"
+                    self.mys_qr_message = "二维码已过期，请刷新"
+                    self._mys_post()
+                    return
+                elif st == "error":
+                    self.mys_qr_status = "error"
+                    self.mys_qr_message = r.get("message") or "网络异常，请稍后重试"
+                    self._mys_post()
+                    return
+                else:
+                    if last != "waiting":
+                        self.mys_qr_status = "waiting"
+                        self.mys_qr_message = r.get("message") or "等待扫码…"
+                        last = "waiting"
+                        self._mys_post()
+                time.sleep(1.5)
+            if gen == self.mys_qr_gen and self.mys_qr_status in ("waiting", "scanned"):
+                self.mys_qr_status = "expired"
+                self.mys_qr_message = "二维码已过期，请刷新"
+                self._mys_post()
+
+        threading.Thread(target=work, daemon=True, name="mys-qr").start()
+
+    def _mys_cancel_login(self):
+        self.mys_qr_gen += 1
+        self.mys_qr_status = None
+        self.mys_qr_message = ""
+        self.mys_qr_img = None
+        self.mys_qr_ticket = None
+        self.hover = None
+        self._refresh()
+
+    def _mys_logout_click(self):
+        now = time.time()
+        if now < self.mys_logout_arm_until:
+            self.mys_logout_arm_until = 0.0
+            self.mys.logout()
+            self.mys_qr_gen += 1
+            self.mys_qr_status = None
+            self.mys_qr_message = ""
+            self.mys_qr_img = None
+            self.mys_qr_ticket = None
+            self.mys_notice = {"kind": "info", "text": "已退出米游社账号"}
+            self.hover = None
+            self._refresh()
+        else:
+            self.mys_logout_arm_until = now + 3.0
+            self._refresh()
+
+    def _mys_refresh_worker(self, manual=False):
+        if self.mys_busy_refresh:
+            return
+        self.mys_busy_refresh = True
+        if manual:
+            self.mys_notice = None
+
+        def work():
+            res = self.mys.refresh_all()
+            self.mys_busy_refresh = False
+            if res.get("ok"):
+                if manual or not self.mys_notice:
+                    self.mys_notice = None
+            else:
+                msg = res.get("message") or "刷新失败，请稍后重试"
+                self.mys_notice = {"kind": "err", "text": msg}
+                if res.get("need_login") or not self.mys.logged_in():
+                    self.mys_qr_gen += 1
+                    self.mys_qr_status = None
+                    self.mys_qr_message = ""
+                    self.mys_qr_img = None
+                    self.mys_qr_ticket = None
+            self._mys_post()
+
+        threading.Thread(target=work, daemon=True, name="mys-refresh").start()
+
+    def _mys_sign_async(self):
+        if self.mys_busy_sign or self.mys_busy_refresh:
+            return
+        if not self.mys.logged_in():
+            return
+        v = self.mys.view()
+        sign = v.get("sign") or {}
+        if sign.get("today") == self._mys_today() and sign.get("is_sign"):
+            return
+        self.mys_busy_sign = True
+        self.mys_notice = None
+        self.hover = None
+        self._refresh()
+
+        def work():
+            res = self.mys.sign_today()
+            self.mys_busy_sign = False
+            if res.get("ok"):
+                self.mys_notice = {"kind": "ok", "text": res.get("message") or "签到成功"}
+            elif res.get("need_login"):
+                self.mys_notice = {"kind": "err", "text": res.get("message") or "登录已失效，请重新扫码登录"}
+                self.mys_qr_gen += 1
+                self.mys_qr_status = None
+                self.mys_qr_img = None
+                self.mys_qr_ticket = None
+            else:
+                self.mys_notice = {"kind": "err", "text": res.get("message") or "签到失败，请稍后再试"}
+            self._mys_post()
+
+        threading.Thread(target=work, daemon=True, name="mys-sign").start()
 
     def _apply_state(self):
         x, y, w, h = self._frame_rect()
@@ -968,6 +1466,15 @@ class OverlayApp:
         self._reload_items(reset_scroll=False)
         self._refresh()
 
+    # ---- 底部彩蛋：固定每 60 秒切换一条（不随详情收起/点按而变）
+    def _tick_egg(self, now):
+        if now < self._egg_next:
+            return False
+        steps = int((now - self._egg_next) // 60.0) + 1
+        self.egg_idx = (self.egg_idx + steps) % max(1, len(ui.EASTER_EGGS))
+        self._egg_next += steps * 60.0
+        return True
+
     # ---- 在线更新
     def _update_state(self):
         info = self.upd_info or {}
@@ -984,6 +1491,7 @@ class OverlayApp:
             "hk_capture": self.hk_capture or "",
             "hk_status": self.hk_status,
             "set_open": self.set_open or "",
+            "egg": ui.EASTER_EGGS[self.egg_idx % max(1, len(ui.EASTER_EGGS))],
         }
 
     def _post_update(self):
@@ -995,6 +1503,7 @@ class OverlayApp:
     def _start_update_check(self, auto=False):
         if self.upd_status in ("checking", "downloading"):
             return
+        self._upd_prev_status = self.upd_status
         self.upd_status = "checking"
         self.upd_error = ""
         if not auto:
@@ -1009,7 +1518,8 @@ class OverlayApp:
             self.upd_error = ""
         except Exception as ex:
             if auto:
-                self.upd_status = "idle"
+                # 静默重查失败时保留上次的显示状态（不在界面上凭空变成空白）
+                self.upd_status = self._upd_prev_status if self._upd_prev_status in ("idle", "uptodate") else "idle"
                 self.upd_error = ""
             else:
                 self.upd_status = "error"
@@ -1217,7 +1727,7 @@ class OverlayApp:
         x, y, _, _ = self._frame_rect()
         l, t, r, b = ui.SEARCH_EDIT_RECT
         self.search.open_with(self.query, (x + l, y + t, r - l, b - t))
-        cue = {"creatures": "搜索生物…", "flowers": "搜索鲜花…"}.get(self.page, "搜索菜品…")
+        cue = {"creatures": "搜索生物…", "flowers": "搜索鲜花…", "neighbors": "搜索友邻…"}.get(self.page, "搜索菜品…")
         self.search.set_cue(cue)
 
     def on_search_text(self, text):
@@ -1248,6 +1758,9 @@ class OverlayApp:
             if msg == WM_HK_RESULT:
                 self._hk_deliver()
                 return 0
+            if msg == WM_MYS:
+                self._refresh()
+                return 0
             if msg == WM_MOUSEMOVE:
                 x = ctypes.c_short(lparam & 0xFFFF).value
                 y = ctypes.c_short((lparam >> 16) & 0xFFFF).value
@@ -1265,7 +1778,8 @@ class OverlayApp:
                 h = self._hit(x, y)
                 if h != self.hover:
                     self.hover = h
-                    self._refresh()
+                    if self.detail_anim is None:
+                        self._refresh()
                 tme = TRACKMOUSEEVENT()
                 tme.cbSize = ctypes.sizeof(TRACKMOUSEEVENT)
                 tme.dwFlags = TME_LEAVE
@@ -1275,7 +1789,8 @@ class OverlayApp:
             if msg == WM_MOUSELEAVE:
                 if self.hover is not None:
                     self.hover = None
-                    self._refresh()
+                    if self.detail_anim is None:
+                        self._refresh()
                 return 0
             if msg == WM_MOUSEWHEEL:
                 if self.state == "expanded" and self.view == "main":
@@ -1289,6 +1804,8 @@ class OverlayApp:
             if msg == WM_LBUTTONDOWN:
                 x = ctypes.c_short(lparam & 0xFFFF).value
                 y = ctypes.c_short((lparam >> 16) & 0xFFFF).value
+                if self.detail_anim is not None and self.detail_anim.get("kind") in ("panel_open", "panel_close"):
+                    return 0
                 if self.search.open:
                     self.search.close()
                 hit = self._hit(x, y)
@@ -1298,6 +1815,9 @@ class OverlayApp:
                         user32.SetCapture(hwnd)
                     else:
                         self.press = hit
+                elif self._detail_value() is not None and not self._in(x, y, ui.DETAIL_RECT):
+                    # 点击了其他空白区域（不在详情面板内）→ 自动回收详情
+                    self._begin_detail_close()
                 return 0
             if msg == WM_LBUTTONUP:
                 x = ctypes.c_short(lparam & 0xFFFF).value
@@ -1352,6 +1872,8 @@ class OverlayApp:
         self._refresh()
         user32.ShowWindow(self.hwnd, SW_SHOWNOACTIVATE)
         user32.UpdateWindow(self.hwnd)
+        if self.mys.logged_in():
+            self._mys_refresh_worker()       # 启动时只读刷新一次（用于小白点/名片；不会签到）
         for _which, _id in HOTKEY_IDS.items():
             _hk = self.hotkeys[_which]
             if not user32.RegisterHotKey(self.hwnd, _id, _hk["mods"] | MOD_NOREPEAT, _hk["vk"]):
@@ -1362,17 +1884,30 @@ class OverlayApp:
                     pass
 
         threading.Thread(target=self._update_check_worker, args=(True,), daemon=True).start()   # 启动后后台静默检查更新
+        next_auto_update = time.time() + AUTO_UPDATE_INTERVAL
         msg = wintypes.MSG()
         while self.running:
             while user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 1):
                 user32.TranslateMessage(ctypes.byref(msg))
                 user32.DispatchMessageW(ctypes.byref(msg))
             now = time.time()
+            if now >= next_auto_update:
+                next_auto_update = now + AUTO_UPDATE_INTERVAL
+                if self.upd_status in ("idle", "uptodate"):
+                    self._start_update_check(auto=True)
+            if self.detail_anim is not None:
+                self._step_detail_anim(now)
             if self.search.open and user32.GetForegroundWindow() != self.search.hwnd:
                 self.search.close()
             if self.scan_toast is not None and not self.scanning and now > self.scan_toast_until:
                 self.scan_toast = None
                 self._refresh()
+            if self._tick_egg(now) and self.state == "expanded":
+                self._refresh()
+            if self.mys_logout_arm_until and now >= self.mys_logout_arm_until:
+                self.mys_logout_arm_until = 0.0
+                if self.page == "miyoushe":
+                    self._refresh()
             if now - self._last_top > 2.0 and not self.search.open:
                 user32.SetWindowPos(self.hwnd, wintypes.HWND(-1), 0, 0, 0, 0,
                                     SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE)

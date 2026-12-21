@@ -81,8 +81,47 @@ class CreatureStore:
         return self._icon_paths.get(cid)
 
     # ------------------------------------------------------------ 查询 ----
+    @staticmethod
+    def _season_ok(val, sel):
+        """选 春/夏/秋/冬 → 该季节 + 全年；选 全年 → 只显示全年。支持同维多选（OR）。"""
+        tokens = set(str(val or "").split("、"))
+        for s in sel:
+            if s == "全年":
+                if "全年" in tokens:
+                    return True
+            else:
+                if "全年" in tokens or s in tokens:
+                    return True
+        return False
+
+    @staticmethod
+    def _time_ok(val, sel):
+        """选 白天/夜晚 → 该时段 + 全天；选 全天 → 只显示全天。"""
+        for s in sel:
+            if s == "全天":
+                if val == "全天":
+                    return True
+            else:
+                if val == s or val == "全天":
+                    return True
+        return False
+
+    @staticmethod
+    def _weather_ok(val, sel):
+        """选 雨天/雪天 → 该天气 + 任意天气；选 任意天气 → 只显示任意天气。"""
+        for s in sel:
+            if s == "任意天气":
+                if val == "任意天气":
+                    return True
+            else:
+                if val == s or val == "任意天气":
+                    return True
+        return False
+
     def query(self, text, filters, obtained=None):
-        """多选筛选：各维度内 OR，维度间 AND；未获取的排前面，已获取的排后面。"""
+        """多选筛选：各维度内 OR，维度间 AND；未获取的排前面，已获取的排后面。
+        季节 / 时段 / 天气按「玩家当前所处条件」匹配：选具体值时包含对应的全年/全天/任意天气，
+        选 全年/全天/任意天气 时只显示该值本身。"""
         q = (text or "").strip().lower()
         filters = filters or {}
         obtained = obtained or set()
@@ -91,9 +130,19 @@ class CreatureStore:
             ok = True
             for k, _ in CREATURE_FILTERS:
                 sel = filters.get(k)
-                if sel and c.get(k) not in sel:
-                    ok = False
-                    break
+                if sel:
+                    val = c.get(k, "")
+                    if k == "season":
+                        good = self._season_ok(val, sel)
+                    elif k == "time":
+                        good = self._time_ok(val, sel)
+                    elif k == "weather":
+                        good = self._weather_ok(val, sel)
+                    else:
+                        good = val in sel
+                    if not good:
+                        ok = False
+                        break
             if not ok:
                 continue
             if q and q not in self._blob[c["id"]]:

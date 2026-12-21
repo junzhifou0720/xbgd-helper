@@ -26,8 +26,9 @@ DIST = os.path.join(HERE, "dist")
 TOP = "星布谷地小助手"
 
 FILES = ["app.py", "ui.py", "store.py", "creatures.py", "flowers.py", "neighbors.py", "scan.py", "winocr.ps1",
-         "updater.py", "version.py", "update_config.json", "start.bat", "README.md"]
-DATA_FILES = ["recipes.json", "creatures.json", "flowers.json", "neighbors.json", "app_icon_store.png"]
+         "updater.py", "miyoushe.py", "version.py", "update_config.json", "start.bat", "README.md"]
+DATA_FILES = ["recipes.json", "creatures.json", "flowers.json", "neighbors.json", "app_icon_store.png",
+              "color_confirm.json"]
 DATA_DIRS = ["icons", "creature_icons", "flower_icons", "neighbor_avatars", "neighbor_standees", "neighbor_items"]
 
 
@@ -65,6 +66,12 @@ def main():
         os.remove(out_zip)
 
     rel_files = list(FILES) + ["data/" + x for x in DATA_FILES]
+    # 内嵌的纯 Python 二维码库（vendor/qrcode，生成扫码登录二维码用）
+    for root, dirs, files in os.walk(os.path.join(HERE, "vendor")):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for fn in sorted(files):
+            if fn.endswith((".py", ".md", "LICENSE")):
+                rel_files.append(os.path.relpath(os.path.join(root, fn), HERE).replace("\\", "/"))
     for d in DATA_DIRS:
         dd = os.path.join(HERE, "data", d)
         for fn in sorted(os.listdir(dd)):

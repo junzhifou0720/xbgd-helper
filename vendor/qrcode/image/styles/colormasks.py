@@ -1,0 +1,310 @@
+import math
+from typing import NamedTuple
+
+
+class QRColorMask:
+    """
+    QRColorMask is used to color in the QRCode.
+
+    By the time apply_mask is called, the QRModuleDrawer of the PilImage
+    will have drawn all of the modules on the canvas (the color of these
+    modules will be mostly black, although antialiasing may result in
+    gradients) In the base class, apply_mask is implemented such that the
+    background color will remain, but the foreground pixels will be replaced by
+    a color determined by a call to get_fg_pixel. There is additional
+    calculation done to preserve the gradient artifacts of antialiasing.
+
+    All QRColorMask objects should be careful about RGB vs RGBA color spaces.
+    """
+
+    back_color = (255, 255, 255)
+    has_transparency = False
+    paint_color = back_color
+
+    def initialize(self, styledPilImage, image):
+        self.paint_color = styledPilImage.paint_color
+
+    def apply_mask(self, image, use_cache=False):
+        width, height = image.size
+        pixels = image.load()
+        fg_color_cache = {} if use_cache else None
+        for x in range(width):
+            for y in range(height):
+                current_color = pixels[x, y]
+                if current_color == self.back_color:
+                    continue
+                if use_cache and current_color in fg_color_cache:
+                    pixels[x, y] = fg_color_cache[current_color]
+                    continue
+                norm = self.extrap_color(
+                    self.back_color, self.paint_color, current_color
+                )
+                if norm is not None:
+                    new_color = self.interp_color(
+                        self.get_bg_pixel(image, x, y),
+                        self.get_fg_pixel(image, x, y),
+                        norm,
+                    )
+                    pixels[x, y] = new_color
+
+                    if use_cache:
+                        fg_color_cache[current_color] = new_color
+                else:
+                    pixels[x, y] = self.get_bg_pixel(image, x, y)
+
+    def get_fg_pixel(self, image, x, y):
+        raise NotImplementedError("QRModuleDrawer.paint_fg_pixel")
+
+    def get_bg_pixel(self, image, x, y):
+        return self.back_color
+
+    # The following functions are helpful for color calculation:
+
+    # interpolate a number between two numbers
+    def interp_num(self, n1, n2, norm):
+        return int(n2 * norm + n1 * (1 - norm))
+
+    # interpolate a color between two colors
+    def interp_color(self, col1, col2, norm):
+        # An RGB color mixed into an RGBA one is opaque.
+        if len(col2) < len(col1):
+            col2 = (*col2, 255)
+        return tuple(self.interp_num(col1[i], col2[i], norm) for i in range(len(col1)))
+
+    # find the interpolation coefficient between two numbers
+    def extrap_num(self, n1, n2, interped_num):
+        if n2 == n1:
+            return None
+        return (interped_num - n1) / (n2 - n1)
+
+    # find the interpolation coefficient between two numbers
+    def extrap_color(self, col1, col2, interped_color):
+        normed = []
+        for c1, c2, ci in zip(col1, col2, interped_color, strict=False):
+            extrap = self.extrap_num(c1, c2, ci)
+            if extrap is not None:
+                normed.append(extrap)
+        if not normed:
+            return None
+        return sum(normed) / len(normed)
+
+
+class SolidFillColorMask(QRColorMask):
+    """
+    Just fills in the background with one color and the foreground with another
+    """
+
+    def __init__(self, back_color=(255, 255, 255), front_color=(0, 0, 0)):
+        self.back_color = back_color
+        self.front_color = front_color
+        self.has_transparency = len(self.back_color) == 4
+
+    def apply_mask(self, image):
+        from PIL import Image  # noqa: PLC0415
+
+        if self.back_color == (255, 255, 255) and self.front_color == (0, 0, 0):
+            # Optimization: the image is already drawn by QRModuleDrawer in
+            # black and white, so if these are also our mask colors we don't
+            # need to do anything. This is much faster than actually applying a
+            # mask.
+            return
+
+        # The canvas holds modules in paint_color on back_color, with blends of
+        # the two on antialiased edges. Measure how far each pixel is from the
+        # background, on the channel where the two differ most.
+        channel = max(
+            range(len(self.back_color)),
+            key=lambda i: abs(self.paint_color[i] - self.back_color[i]),
+        )
+        back = self.back_color[channel]
+        span = self.paint_color[channel] - back
+        coverage = image.getchannel(channel).point(
+            lambda p: max(0, min(255, round((p - back) * 255 / span)))
+        )
+        image.paste(
+            Image.composite(
+                Image.new(image.mode, image.size, self.front_color),
+                Image.new(image.mode, image.size, self.back_color),
+                coverage,
+            )
+        )
+
+    def get_fg_pixel(self, image, x, y):
+        return self.front_color
+
+
+class RadialGradiantColorMask(QRColorMask):
+    """
+    Fills in the foreground with a radial gradient from the center to the edge
+    """
+
+    def __init__(
+        self, back_color=(255, 255, 255), center_color=(0, 0, 0), edge_color=(0, 0, 255)
+    ):
+        self.back_color = back_color
+        self.center_color = center_color
+        self.edge_color = edge_color
+        self.has_transparency = len(self.back_color) == 4
+
+    def get_fg_pixel(self, image, x, y):
+        width, _ = image.size
+        normedDistanceToCenter = math.sqrt(
+            (x - width / 2) ** 2 + (y - width / 2) ** 2
+        ) / (math.sqrt(2) * width / 2)
+        return self.interp_color(
+            self.center_color, self.edge_color, normedDistanceToCenter
+        )
+
+
+class SquareGradiantColorMask(QRColorMask):
+    """
+    Fills in the foreground with a square gradient from the center to the edge
+    """
+
+    def __init__(
+        self, back_color=(255, 255, 255), center_color=(0, 0, 0), edge_color=(0, 0, 255)
+    ):
+        self.back_color = back_color
+        self.center_color = center_color
+        self.edge_color = edge_color
+        self.has_transparency = len(self.back_color) == 4
+
+    def get_fg_pixel(self, image, x, y):
+        width, _ = image.size
+        normedDistanceToCenter = max(abs(x - width / 2), abs(y - width / 2)) / (
+            width / 2
+        )
+        return self.interp_color(
+            self.center_color, self.edge_color, normedDistanceToCenter
+        )
+
+
+class HorizontalGradiantColorMask(QRColorMask):
+    """
+    Fills in the foreground with a gradient sweeping from the left to the right
+    """
+
+    def __init__(
+        self, back_color=(255, 255, 255), left_color=(0, 0, 0), right_color=(0, 0, 255)
+    ):
+        self.back_color = back_color
+        self.left_color = left_color
+        self.right_color = right_color
+        self.has_transparency = len(self.back_color) == 4
+
+    def get_fg_pixel(self, image, x, y):
+        width, _ = image.size
+        return self.interp_color(self.left_color, self.right_color, x / width)
+
+
+class VerticalGradiantColorMask(QRColorMask):
+    """
+    Fills in the foreground with a gradient sweeping from the top to the bottom
+    """
+
+    def __init__(
+        self, back_color=(255, 255, 255), top_color=(0, 0, 0), bottom_color=(0, 0, 255)
+    ):
+        self.back_color = back_color
+        self.top_color = top_color
+        self.bottom_color = bottom_color
+        self.has_transparency = len(self.back_color) == 4
+
+    def get_fg_pixel(self, image, x, y):
+        width, _ = image.size
+        return self.interp_color(self.top_color, self.bottom_color, y / width)
+
+
+class ImageColorMask(QRColorMask):
+    """
+    Fills in the foreground with pixels from another image, either passed by
+    path or passed by image object.
+    """
+
+    def __init__(
+        self, back_color=(255, 255, 255), color_mask_path=None, color_mask_image=None
+    ):
+        self.back_color = back_color
+        if color_mask_image is None and color_mask_path is None:
+            raise ValueError("Provide color_mask_image or color_mask_path")
+        self.color_mask_image = color_mask_image
+        self.color_mask_path = color_mask_path
+        self.has_transparency = len(self.back_color) == 4
+
+    def initialize(self, styledPilImage, image):
+        # The PNG and SVG writers read the source directly.
+        from PIL import Image  # noqa: PLC0415
+
+        self.paint_color = styledPilImage.paint_color
+        if self.color_mask_image is not None:
+            source = self.color_mask_image.convert(image.mode)
+        else:
+            with Image.open(self.color_mask_path) as original:
+                source = original.convert(image.mode)
+        self.color_img = source.resize(image.size)
+
+    def get_fg_pixel(self, image, x, y):
+        return self.color_img.getpixel((x, y))
+
+
+class _Gradient(NamedTuple):
+    kind: str
+    start: tuple
+    end: tuple
+
+
+# The methods that decide a mask's colors. The standard-library writers paint
+# the built-in masks themselves, so they take a subclass only if it keeps all
+# of these: one that overrides any of them needs Pillow to be drawn as meant.
+_PAINT_METHODS = (
+    "initialize",
+    "apply_mask",
+    "get_fg_pixel",
+    "get_bg_pixel",
+    "interp_num",
+    "interp_color",
+    "extrap_num",
+    "extrap_color",
+)
+
+
+def _is_plain(mask, cls) -> bool:
+    """Whether mask is a cls, or a subclass that paints exactly as cls does."""
+    if type(mask) is cls:
+        return True
+    return isinstance(mask, cls) and all(
+        getattr(type(mask), name) is getattr(cls, name) for name in _PAINT_METHODS
+    )
+
+
+def _mask_colors(mask, fill_color, back_color, *, allow_image=False):
+    """Resolve the built-in masks supported by the standard-library writers."""
+    if fill_color is not None or back_color is not None:
+        raise ValueError(
+            "Pass either color_mask or fill_color and back_color, not both."
+        )
+
+    def rgba(color):
+        if (
+            not isinstance(color, (tuple, list))
+            or len(color) not in (3, 4)
+            or not all(type(c) is int and 0 <= c <= 255 for c in color)
+        ):
+            raise ValueError(f"Invalid color {color!r}")
+        return (*color, 255) if len(color) == 3 else tuple(color)
+
+    if allow_image and _is_plain(mask, ImageColorMask):
+        return None, rgba(mask.back_color), mask
+    if _is_plain(mask, SolidFillColorMask):
+        return rgba(mask.front_color), rgba(mask.back_color), None
+    if _is_plain(mask, HorizontalGradiantColorMask):
+        kind, start, end = "horizontal", mask.left_color, mask.right_color
+    elif _is_plain(mask, VerticalGradiantColorMask):
+        kind, start, end = "vertical", mask.top_color, mask.bottom_color
+    elif _is_plain(mask, RadialGradiantColorMask):
+        kind, start, end = "radial", mask.center_color, mask.edge_color
+    elif _is_plain(mask, SquareGradiantColorMask):
+        kind, start, end = "square", mask.center_color, mask.edge_color
+    else:
+        raise TypeError("Unsupported color_mask. Custom masks require Pillow.")
+    return None, rgba(mask.back_color), _Gradient(kind, rgba(start), rgba(end))

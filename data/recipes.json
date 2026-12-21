@@ -122,12 +122,12 @@
      "qty": 1
     },
     {
-     "name": "蘑菇",
+     "name": "菌菇",
      "quality": "无",
      "qty": 1
     }
    ],
-   "recipe": "水果/鲜花 + 蘑菇",
+   "recipe": "水果/鲜花 + 菌菇",
    "quality": "无",
    "strength": 35,
    "effect": "—",
@@ -146,12 +146,12 @@
    "cookware": "煮锅",
    "ingredients": [
     {
-     "name": "蘑菇",
+     "name": "菌菇",
      "quality": "无",
      "qty": 2
     }
    ],
-   "recipe": "蘑菇×2",
+   "recipe": "菌菇×2",
    "quality": "无",
    "strength": 30,
    "effect": "—",
@@ -281,7 +281,7 @@
    "cookware": "煮锅",
    "ingredients": [
     {
-     "name": "蘑菇",
+     "name": "菌菇",
      "quality": "无",
      "qty": 1
     },
@@ -291,7 +291,7 @@
      "qty": 1
     }
    ],
-   "recipe": "蘑菇 + 鱼",
+   "recipe": "菌菇 + 鱼",
    "quality": "无",
    "strength": 40,
    "effect": "—",
@@ -1794,7 +1794,7 @@
      "qty": 1
     },
     {
-     "name": "蘑菇",
+     "name": "菌菇",
      "quality": "无",
      "qty": 1
     },
@@ -1804,7 +1804,7 @@
      "qty": 1
     }
    ],
-   "recipe": "水果 + 蘑菇 + 蔬菜",
+   "recipe": "水果 + 菌菇 + 蔬菜",
    "quality": "无",
    "strength": 40,
    "effect": "—",
@@ -2187,7 +2187,7 @@
    "cookware": "烤箱",
    "ingredients": [
     {
-     "name": "蘑菇",
+     "name": "菌菇",
      "quality": "无",
      "qty": 1
     },
@@ -2202,7 +2202,7 @@
      "qty": 1
     }
    ],
-   "recipe": "蘑菇 + 小麦 + 黄瓜",
+   "recipe": "菌菇 + 小麦 + 黄瓜",
    "quality": "无",
    "strength": 60,
    "effect": "快速翻土 一阶",
@@ -2255,7 +2255,7 @@
    "cookware": "煮锅",
    "ingredients": [
     {
-     "name": "蘑菇",
+     "name": "菌菇",
      "quality": "无",
      "qty": 1
     },
@@ -2270,7 +2270,7 @@
      "qty": 1
     }
    ],
-   "recipe": "蘑菇 + 玉米（紫） + 蔬菜",
+   "recipe": "菌菇 + 玉米（紫） + 蔬菜",
    "quality": "紫×1",
    "strength": 70,
    "effect": "快速翻土 一阶",
@@ -2697,7 +2697,7 @@
      "qty": 1
     },
     {
-     "name": "蘑菇",
+     "name": "菌菇",
      "quality": "无",
      "qty": 1
     },
@@ -2707,7 +2707,7 @@
      "qty": 1
     }
    ],
-   "recipe": "海鱼（金） + 蘑菇 + 番茄",
+   "recipe": "海鱼（金） + 菌菇 + 番茄",
    "quality": "金×1",
    "strength": 130,
    "effect": "钓鱼之力 三阶",
@@ -3018,12 +3018,12 @@
      "qty": 1
     },
     {
-     "name": "蘑菇",
+     "name": "菌菇",
      "quality": "无",
      "qty": 1
     }
    ],
-   "recipe": "虾（金） + 鱼 + 蔬菜 + 蘑菇",
+   "recipe": "虾（金） + 鱼 + 蔬菜 + 菌菇",
    "quality": "金×1",
    "strength": 170,
    "effect": "轻盈潜行 三阶",
@@ -3144,7 +3144,7 @@
      "qty": 1
     },
     {
-     "name": "蘑菇",
+     "name": "菌菇",
      "quality": "无",
      "qty": 1
     },
@@ -3159,7 +3159,7 @@
      "qty": 1
     }
    ],
-   "recipe": "龙虾 + 蘑菇 + 蟹 + 贝类（金）",
+   "recipe": "龙虾 + 菌菇 + 蟹 + 贝类（金）",
    "quality": "金×1",
    "strength": 170,
    "effect": "轻盈潜行 三阶",
@@ -3383,7 +3383,7 @@
      "qty": 1
     },
     {
-     "name": "蘑菇",
+     "name": "菌菇",
      "quality": "无",
      "qty": 1
     },
@@ -3393,7 +3393,7 @@
      "qty": 1
     }
    ],
-   "recipe": "小麦 + 稻米 + 蘑菇 + 蔬菜",
+   "recipe": "小麦 + 稻米 + 菌菇 + 蔬菜",
    "quality": "无",
    "strength": 80,
    "effect": "大力敲伐 一阶",
@@ -3427,12 +3427,12 @@
      "qty": 1
     },
     {
-     "name": "蘑菇",
+     "name": "菌菇",
      "quality": "无",
      "qty": 1
     }
    ],
-   "recipe": "龙虾（紫） + 淡水鱼 + 贝类 + 蘑菇",
+   "recipe": "龙虾（紫） + 淡水鱼 + 贝类 + 菌菇",
    "quality": "紫×1",
    "strength": 120,
    "effect": "钓鱼之力 二阶",
@@ -3724,7 +3724,7 @@
      "qty": 1
     },
     {
-     "name": "蘑菇",
+     "name": "菌菇",
      "quality": "无",
      "qty": 1
     },
@@ -3739,7 +3739,7 @@
      "qty": 1
     }
    ],
-   "recipe": "肉 + 蘑菇 + 竹笋 + 茄子（金）",
+   "recipe": "肉 + 菌菇 + 竹笋 + 茄子（金）",
    "quality": "金×1",
    "strength": 170,
    "effect": "大力敲伐 三阶",
@@ -4218,7 +4218,7 @@
    "cookware": "煮锅",
    "ingredients": [
     {
-     "name": "蘑菇",
+     "name": "菌菇",
      "quality": "无",
      "qty": 1
     },
@@ -4228,7 +4228,7 @@
      "qty": 1
     }
    ],
-   "recipe": "蘑菇 + 海鲜（紫）",
+   "recipe": "菌菇 + 海鲜（紫）",
    "quality": "紫×1",
    "strength": 90,
    "effect": "大力敲伐 二阶",
@@ -4363,7 +4363,7 @@
    "cookware": "煮锅",
    "ingredients": [
     {
-     "name": "蘑菇",
+     "name": "菌菇",
      "quality": "无",
      "qty": 1
     },
@@ -4378,7 +4378,7 @@
      "qty": 1
     }
    ],
-   "recipe": "蘑菇 + 竹笋 + 蔬菜（紫）",
+   "recipe": "菌菇 + 竹笋 + 蔬菜（紫）",
    "quality": "紫×1",
    "strength": 80,
    "effect": "大力播撒 一阶",
