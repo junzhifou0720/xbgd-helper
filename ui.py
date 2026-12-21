@@ -41,8 +41,13 @@ SCAN_HINT = "万象收藏对应图鉴内点击扫描自动记录"
 SCAN_HINT_X = 152
 TAB_SET = (312, 80, 378, 110)          # 第 5 个页签：设置
 NBR_BACK_RECT = (28, 118, 104, 146)    # 友邻详情页「返回」按钮
-SET_UPD_BTN = (48, 308, 148, 336)      # 设置页「检查更新 / 下载并更新 / 重启并安装」小按钮
-HK_EDIT_RECTS = {"corner": (336, 402, 376, 426), "toggle": (336, 440, 376, 464)}   # 设置页「改键」按钮
+SET_UPD_BTN = (48, 190, 148, 218)      # 设置页「检查更新 / 下载并更新 / 重启并安装」小按钮
+HK_EDIT_RECTS = {"corner": (336, 298, 376, 322), "toggle": (336, 336, 376, 360)}   # 设置页「改键」按钮
+CHANGELOG_ITEMS = [
+    "增加选择具体材料筛选类别型配料功能，现在筛选小麦就会显示所有菜单显示谷物的未解锁菜谱",
+    "增加搜索鲜花名字显示可作为亲本的鲜花功能，现在搜索白百合会显示出白百合可以跟什么杂交或者自交了",
+    "修改软件内部分文本描述",
+]
 ABOUT_ITEMS = [
     "数据真实性不做保证，来源于各大网站攻略对比，取可能性较大的数据",
     "小助手是开源软件，如发现数据错误可以直接尝试自行修改或联系作者好友QQ：1246513492",
@@ -193,6 +198,7 @@ class Renderer:
         self._icons = {}
         self.last_list_rows = []   # [(rid, top, bottom)]
         self.last_card_rows = []   # [(nid, x0, y0, x1, y1)] 友邻卡片
+        self.settings_toggle_rects = {}   # 设置页折叠块标题的可点区域
         self._shadow_exp = None
         self._dd_shadows = {}
         self._coll_cache = {}
@@ -913,66 +919,38 @@ class Renderer:
 
     def _settings_page(self, img, d, s, W, H, B, P, RAD, hover, st):
         d.text(P(34, 133), "设置", font=self.font(16, True), fill=INK, anchor="lm")
+        self.settings_toggle_rects = {}
 
-        # ---------- 在线更新 ----------
-        _pb = B((32, 146, 380, 344))
+        # ---------- 在线更新（精简：当前版本 / 检查更新 / 状态） ----------
+        _pb = B((32, 148, 380, 238))
         panel = _round_surface(_pb, RAD(17), (250, 246, 255), (255, 246, 250),
                                outline=(238, 226, 250, 255), ow=RAD(1.0))
         img.alpha_composite(panel, (_pb[0], _pb[1]))
         d = ImageDraw.Draw(img)
-        d.text(P(48, 170), "在线更新", font=self.font(13, True), fill=INK, anchor="lm")
-        d.line([P(48, 184), P(364, 184)], fill=(236, 226, 248, 255), width=RAD(1.0))
-
-        d.text(P(48, 204), "当前版本", font=self.font(10), fill=INK_SOFT, anchor="lm")
-        d.text(P(122, 204), "v" + str(st.get("current", "")), font=self.font(11.5, True), fill=INK, anchor="lm")
-        d.text(P(48, 225), "更新源", font=self.font(10), fill=INK_SOFT, anchor="lm")
-        repo = str(st.get("repo", "") or "")
-        if repo:
-            d.text(P(122, 225), self._ellipsize(self.font(10.5), repo, 244), font=self.font(10.5), fill=INK, anchor="lm")
-        else:
-            d.text(P(122, 225), "未配置（update_config.json 的 repo）", font=self.font(10.5), fill=DOUBT_COL, anchor="lm")
+        d.text(P(48, 171), "当前版本", font=self.font(10.5), fill=INK_SOFT, anchor="lm")
+        d.text(P(126, 171), "v" + str(st.get("current", "")), font=self.font(12, True), fill=INK, anchor="lm")
 
         status = str(st.get("status", "idle"))
-        top = 256
         btn_label, btn_on = "检查更新", True
+        msg, mcol = "", INK_SOFT
         if status == "available":
-            d.text(P(48, top), "发现新版本 v%s" % st.get("latest", ""), font=self.font(12.5, True),
-                   fill=PINK_TEXT, anchor="lm")
-            notes = str(st.get("notes", "") or "")
-            f_note = self.font(9.5)
-            yy = top + 20
-            for ln in (self._wrap_chars(f_note, notes, 312)[:1] if notes else []):
-                d.text(P(48, yy), ln, font=f_note, fill=(104, 86, 122, 255), anchor="lm")
+            msg, mcol = "发现新版本 v%s" % st.get("latest", ""), PINK_TEXT
             btn_label = "下载并更新"
         elif status == "downloading":
             pct = max(0, min(100, int(st.get("progress", 0))))
-            d.text(P(48, top), "正在下载更新… %d%%" % pct, font=self.font(11.5, True), fill=INK, anchor="lm")
-            bx0, by0, bx1, by1 = 48, top + 20, 364, top + 29
-            d.rounded_rectangle(B((bx0, by0, bx1, by1)), RAD(5), fill=(238, 229, 246, 255))
-            if pct > 0:
-                d.rounded_rectangle(B((bx0, by0, bx0 + (bx1 - bx0) * pct / 100.0, by1)), RAD(5), fill=(255, 130, 170, 255))
+            msg = "正在下载… %d%%" % pct
             btn_label, btn_on = "下载中…", False
         elif status == "ready":
-            d.text(P(48, top), "更新已下载，重启后生效", font=self.font(12, True), fill=(66, 150, 110, 255), anchor="lm")
-            d.text(P(48, top + 20), "新版本 v%s" % st.get("latest", ""), font=self.font(10), fill=INK_SOFT, anchor="lm")
+            msg, mcol = "更新已下载，重启生效", (66, 150, 110, 255)
             btn_label = "重启并安装"
         elif status == "checking":
-            d.text(P(48, top), "正在检查更新…", font=self.font(11.5), fill=INK_SOFT, anchor="lm")
+            msg, mcol = "正在检查更新…", INK_SOFT
             btn_label, btn_on = "检查中…", False
         elif status == "uptodate":
-            d.text(P(48, top - 2), "已是最新版本", font=self.font(12, True), fill=(66, 150, 110, 255), anchor="lm")
-            d.text(P(48, top + 20), "有新版本时再点一次检查更新", font=self.font(10), fill=INK_SOFT, anchor="lm")
-            btn_label = "检查更新"
+            msg, mcol = "已是最新版本", (66, 150, 110, 255)
         elif status == "error":
-            d.text(P(48, top), "检查/更新没有成功", font=self.font(12, True), fill=(200, 80, 90, 255), anchor="lm")
-            f_err = self.font(10)
-            yy = top + 20
-            for ln in self._wrap_chars(f_err, str(st.get("error", "")), 312)[:1]:
-                d.text(P(48, yy), ln, font=f_err, fill=(168, 90, 96, 255), anchor="lm")
+            msg, mcol = "检查失败：" + str(st.get("error", "")), (200, 80, 90, 255)
             btn_label = "重新检查"
-        else:
-            d.text(P(48, top), "点下面按钮检查有没有新版本", font=self.font(11), fill=INK_SOFT, anchor="lm")
-            btn_label = "检查更新"
 
         br = SET_UPD_BTN
         hov = (hover == ("update_primary",)) and btn_on
@@ -988,22 +966,24 @@ class Renderer:
         d = ImageDraw.Draw(img)
         d.text(P((br[0] + br[2]) / 2, (br[1] + br[3]) / 2 - 0.5), btn_label, font=self.font(11, True),
                fill=tcol, anchor="mm")
+        if msg:
+            d.text(P(164, 204), self._ellipsize(self.font(11), msg, 208), font=self.font(11), fill=mcol, anchor="lm")
 
-        # ---------- 快捷键 ----------
-        _kb = B((32, 352, 380, 504))
+        # ---------- 快捷键（去掉下方说明行） ----------
+        _kb = B((32, 246, 380, 374))
         kpanel = _round_surface(_kb, RAD(17), (250, 246, 255), (255, 246, 250),
                                 outline=(238, 226, 250, 255), ow=RAD(1.0))
         img.alpha_composite(kpanel, (_kb[0], _kb[1]))
         d = ImageDraw.Draw(img)
-        d.text(P(48, 376), "快捷键", font=self.font(13, True), fill=INK, anchor="lm")
-        d.line([P(48, 390), P(364, 390)], fill=(236, 226, 248, 255), width=RAD(1.0))
+        d.text(P(48, 270), "快捷键", font=self.font(13, True), fill=INK, anchor="lm")
+        d.line([P(48, 284), P(364, 284)], fill=(236, 226, 248, 255), width=RAD(1.0))
 
         cap = str(st.get("hk_capture", "") or "")
         rows = (("corner", "切换位置（右上 / 左上）", st.get("hk_corner") or "Ctrl + Alt + H"),
                 ("toggle", "展开 / 收起成图标", st.get("hk_toggle") or "Ctrl + Alt + S"))
         cap_font = self.font(10, True)
         for i, (key, label, txt) in enumerate(rows):
-            cy = 414 + i * 38
+            cy = 310 + i * 38
             d.text(P(48, cy), label, font=self.font(11), fill=(86, 66, 102, 255), anchor="lm")
             shown = "等待按键…" if cap == key else str(txt or "")
             kw = cap_font.getlength(shown) / s + 16
@@ -1029,31 +1009,53 @@ class Renderer:
                    fill=(214, 76, 131, 255), anchor="mm")
 
         hk_status = str(st.get("hk_status", "") or "")
-        if hk_status:
+        if cap:
+            tip, tcol2 = "请按新组合键（Esc 取消）", PINK_TEXT
+        elif hk_status:
             tip = hk_status
             tcol2 = (110, 92, 130, 255) if "已保存" in hk_status else (200, 80, 90, 255)
-        elif cap:
-            tip = "请按下新的组合键（需带 Ctrl 或 Alt），Esc 取消"
-            tcol2 = PINK_TEXT
         else:
-            tip = "点「改键」后直接按新组合键，立即生效并保存"
-            tcol2 = (150, 136, 168, 255)
-        d.text(P(48, 484), self._ellipsize(self.font(9.5), tip, 312), font=self.font(9.5), fill=tcol2, anchor="lm")
+            tip, tcol2 = "", INK_SOFT
+        if tip:
+            d.text(P(364, 270.5), self._ellipsize(self.font(9.5), tip, 190), font=self.font(9.5), fill=tcol2, anchor="rm")
 
-        # ---------- 作者说明 ----------
-        _ab = B((32, 512, 380, 668))
-        apanel = _round_surface(_ab, RAD(17), (250, 246, 255), (255, 246, 250),
-                                outline=(238, 226, 250, 255), ow=RAD(1.0))
-        img.alpha_composite(apanel, (_ab[0], _ab[1]))
-        d = ImageDraw.Draw(img)
-        d.text(P(48, 534), "作者说明", font=self.font(13, True), fill=INK, anchor="lm")
-        d.line([P(48, 548), P(364, 548)], fill=(236, 226, 248, 255), width=RAD(1.0))
-        f_ab = self.font(9)
-        yy = 561
-        for i, item in enumerate(ABOUT_ITEMS, 1):
-            for ln in self._wrap_chars(f_ab, "%d. %s" % (i, item), 314):
-                d.text(P(48, yy), ln, font=f_ab, fill=(110, 94, 128, 255), anchor="lm")
-                yy += 14.4
+        # ---------- 可折叠：作者说明 / 版本更新内容 ----------
+        opened = str(st.get("set_open", "") or "")
+        acc_y = 382
+        ax0, ax1 = 32, 380
+
+        def section(key, title, items):
+            nonlocal acc_y
+            h = 46
+            self.settings_toggle_rects[key] = (ax0, acc_y, ax1, acc_y + h)
+            is_open = (opened == key)
+            hovh = hover == ("settoggle", key)
+            lines = []
+            if is_open:
+                f_item = self.font(9)
+                for i, item in enumerate(items, 1):
+                    lines.extend(self._wrap_chars(f_item, "%d. %s" % (i, item), 314))
+                h = 46 + 16 + len(lines) * 14.2 + 12
+            d.rounded_rectangle(B((ax0, acc_y, ax1, acc_y + h)), RAD(16),
+                                fill=(255, 247, 252, 255) if hovh else (250, 246, 255, 255),
+                                outline=(255, 170, 202, 255) if hovh else (238, 226, 250, 255), width=RAD(1.0))
+            d.text(P(48, acc_y + 23), title, font=self.font(13, True), fill=INK, anchor="lm")
+            cx, cy = 356, acc_y + 23
+            if is_open:
+                d.line([P(cx - 5, cy - 2), P(cx, cy + 4), P(cx + 5, cy - 2)], fill=(160, 140, 185, 255),
+                       width=RAD(1.8), joint="curve")
+                d.line([P(48, acc_y + 44), P(364, acc_y + 44)], fill=(236, 226, 248, 255), width=RAD(1.0))
+                yy = acc_y + 46 + 16
+                for ln in lines:
+                    d.text(P(48, yy), ln, font=self.font(9), fill=(110, 94, 128, 255), anchor="lm")
+                    yy += 14.2
+            else:
+                d.line([P(cx - 2, cy - 5), P(cx + 4, cy), P(cx - 2, cy + 5)], fill=(160, 140, 185, 255),
+                       width=RAD(1.8), joint="curve")
+            acc_y += h + 8
+
+        section("about", "作者说明", ABOUT_ITEMS)
+        section("updates", "版本更新内容", CHANGELOG_ITEMS)
         return img
 
     # ---- 扫描按钮 / 提示（菜谱页、图鉴页共用）
@@ -1364,45 +1366,62 @@ class Renderer:
         f = self.fs.by_id.get(selected_fid) if selected_fid is not None else None
         if f is None:
             self._draw_pot(d, 11, 445, B, P, RAD)
-            d.text(P(140, 598), "点一朵花看杂交配方", font=self.font(12.5), fill=(154, 139, 174, 255), anchor="lm")
+            d.text(P(140, 598), "点一朵花看来源与繁殖配方", font=self.font(12.5), fill=(154, 139, 174, 255), anchor="lm")
             d.polygon([P(x, y) for x, y in _sparkle_points(332, 544, 6.5)], fill=(255, 214, 122, 255))
             d.polygon([P(x, y) for x, y in _sparkle_points(318, 555, 3.4)], fill=(255, 183, 210, 255))
             return img
 
-        ic = self._ficon(f["id"], 60)
+        ic = self._ficon(f["id"], 44)
         if ic is not None:
-            img.alpha_composite(ic, (42 * s, 511 * s))
+            img.alpha_composite(ic, (40 * s, 514 * s))
             d = ImageDraw.Draw(img)
-        d.text(P(108, 532), self._ellipsize(self.font(16, True), f["name_zh"], 206), font=self.font(16, True),
+        d.text(P(96, 525), self._ellipsize(self.font(15.5, True), f["name_zh"], 200), font=self.font(15.5, True),
                fill=INK, anchor="lm")
-        d.text(P(368, 533), f.get("family", ""), font=self.font(10.5), fill=PINK_TEXT, anchor="rm")
-        d.text(P(108, 553), self._ellipsize(self.font(10.5), f["name_en"], 258), font=self.font(10.5),
+        d.text(P(372, 526), f.get("family", ""), font=self.font(10.5), fill=PINK_TEXT, anchor="rm")
+        d.text(P(96, 544), self._ellipsize(self.font(9.8), f["name_en"], 272), font=self.font(9.8),
+               fill=INK_SOFT, anchor="lm")
+        meta = " · ".join([x for x in (f.get("tier_label") or f.get("tier", ""), f.get("region", ""),
+                                       ("基础色" if f.get("type") == "基础色" else "杂交色")) if x])
+        d.text(P(96, 560), self._ellipsize(self.font(9.5), meta, 274), font=self.font(9.5),
                fill=INK_SOFT, anchor="lm")
 
-        def kv(y, segments):
-            x = 46.0
-            for label, val in segments:
-                fl = self.font(10.5)
-                fv = self.font(11.5)
-                d.text(P(x, y), label, font=fl, fill=INK_SOFT, anchor="lm")
-                x += fl.getlength(label) / s + 5
-                val = self._ellipsize(fv, str(val), 368 - x - 2)
-                d.text(P(x, y), val, font=fv, fill=(86, 66, 102, 255), anchor="lm")
-                x += fv.getlength(val) / s + 14
-
+        # 来源（这朵花本身怎么来的）
         if f.get("type") == "杂交色":
-            pa, pb = f.get("parents_zh", ["", ""])
-            kv(590, [("亲本", f"{pa} + {pb}")])
-            kv(616, [("交配", f.get("method", "")), ("档位", f.get("tier_label") or f.get("tier", ""))])
-            kv(638, [("区域", f.get("region", ""))])
+            pa = (f.get("parents_zh") or ["", ""]) + ["", ""]
+            src = "%s + %s（%s）" % (pa[0], pa[1], f.get("method", "") or "杂交")
         else:
-            kv(590, [("类型", "基础色 · 无需杂交")])
-            kv(616, [("档位", f.get("tier", ""))])
-            kv(638, [("区域", f.get("region", ""))])
+            src = "基础亲本 · 无需杂交"
+        d.text(P(42, 582), "来源", font=self.font(10), fill=INK_SOFT, anchor="lm")
+        d.text(P(73, 582), self._ellipsize(self.font(10.8), src, 300), font=self.font(10.8),
+               fill=(86, 66, 102, 255), anchor="lm")
+
+        # 可作为亲本繁殖出的配方
+        ch = self.fs.children_of(f["id"]) if hasattr(self.fs, "children_of") else []
+        hy = 602
+        hf = self.font(10.5, True)
+        d.text(P(42, hy), "可繁殖的配方", font=hf, fill=PINK_TEXT, anchor="lm")
+        if ch:
+            d.text(P(42 + hf.getlength("可繁殖的配方") / s + 7, hy + 0.5), "%d 条" % len(ch), font=self.font(9.5),
+                   fill=INK_SOFT, anchor="lm")
+        yy = hy + 17
+        if ch:
+            fl = self.font(10.5)
+            for c in ch[:4]:
+                if c["partner"] is None:
+                    txt = "自交 → %s（%s）" % (c["child"], c["method"])
+                else:
+                    txt = "配 %s → %s（%s）" % (c["partner"], c["child"], c["method"])
+                d.text(P(44, yy), self._ellipsize(fl, txt, 320), font=fl, fill=(86, 66, 102, 255), anchor="lm")
+                yy += 15.5
+        else:
+            d.text(P(44, yy), "暂未收录它的繁殖配方", font=self.font(10), fill=(176, 162, 192, 255), anchor="lm")
+            yy += 15
         note = f.get("note") or f.get("notes48") or ""
-        if note:
-            kv(660, [("备注", note)])
+        if note and yy <= 656:
+            d.text(P(42, yy), self._ellipsize(self.font(9.2), "备注：" + note, 324), font=self.font(9.2),
+                   fill=INK_SOFT, anchor="lm")
         return img
+
 
     def _draw_flower_row(self, layer, f, y, hover, selected_fid):
         s = self.S

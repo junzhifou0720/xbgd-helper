@@ -438,6 +438,7 @@ class OverlayApp:
         self.hotkeys = self._load_hotkeys()
         self.hk_capture = None
         self.hk_status = ""
+        self.set_open = None
         self._hk_pending = None
         self._hk_hook = None
         self._hk_proc = None
@@ -581,6 +582,9 @@ class OverlayApp:
             for _which in ("corner", "toggle"):
                 if self._in(x, y, ui.HK_EDIT_RECTS[_which]):
                     return ("hk_edit", _which)
+            for _k, _r in self.r.settings_toggle_rects.items():
+                if self._in(x, y, _r):
+                    return ("set_toggle", _k)
             return None
         if self.page == "neighbors" and self.selected_nid is not None:
             if self._in(x, y, ui.NBR_BACK_RECT):
@@ -687,6 +691,12 @@ class OverlayApp:
             return
         if kind == "update_primary":
             self._update_primary_action()
+            return
+        if kind == "set_toggle":
+            _k = hit[1]
+            self.set_open = None if self.set_open == _k else _k
+            self.hover = None
+            self._refresh()
             return
         if kind == "nrow":
             self.selected_nid = hit[1]
@@ -973,6 +983,7 @@ class OverlayApp:
             "hk_toggle": self._hotkey_label("toggle"),
             "hk_capture": self.hk_capture or "",
             "hk_status": self.hk_status,
+            "set_open": self.set_open or "",
         }
 
     def _post_update(self):

@@ -41,9 +41,10 @@ REQ_MEMBERS = {
     "谷物": set(_GRAINS),
     "水果": set(_FRUITS),
     "绿色水果": {"甜瓜"},
-    "黄色水果": {"菠萝", "芒果", "仙人掌果", "百香果", "甜瓜"},
+    "黄色水果": {"菠萝", "芒果"},
     "红色水果": {"苹果", "草莓", "火龙果", "李子"},
     "蓝色水果": {"蓝莓"},
+    "树生水果": {"牛油果", "苹果", "仙人掌果", "芒果", "李子"},
     "蔬菜": set(_VEG) | set(_MUSH),
     "蘑菇": set(_MUSH),
     "绿色蔬菜": {"卷心菜", "黄瓜", "竹笋"},
@@ -60,6 +61,34 @@ REQ_MEMBERS = {
     "海胆": {"海胆"},
 }
 
+# ---------------------------------------------------------------- 搜索用的归类/别名 ----
+# 配方里写的是泛称时，具体食材也能匹配；反过来搜泛指也应找到具体作物的菜。
+_CATEGORY_MEMBERS = dict(REQ_MEMBERS)
+_CATEGORY_MEMBERS.update({
+    "素菜/荤菜": set(_PLANT) | set(_ANIMAL),
+    "荤菜": set(_ANIMAL),
+    "水果/鲜花": set(_FRUITS) | {"鲜花"},
+})
+_ITEM_CATEGORIES = {}
+for _cat, _members in _CATEGORY_MEMBERS.items():
+    for _m in _members:
+        _ITEM_CATEGORIES.setdefault(_m, set()).add(_cat)
+
+# 口语/别名 → 数据里用的名字（互查）
+_ALIAS_GROUPS = [
+    {"谷物", "谷类"},
+    {"树生水果", "树果"},
+    {"稻米", "水稻"},
+    {"蘑菇", "菇类", "菌类"},
+    {"土豆", "马铃薯"},
+    {"番茄", "西红柿"},
+    {"卷心菜", "包菜", "圆白菜"},
+]
+_ALIAS_MAP = {}
+for _grp in _ALIAS_GROUPS:
+    for _w in _grp:
+        _ALIAS_MAP.setdefault(_w, set()).update(_grp)
+
 
 class RecipeStore:
     def __init__(self, path=RECIPES_PATH):
@@ -75,6 +104,19 @@ class RecipeStore:
                      r.get("recipe", ""), r.get("effect", ""), r.get("cookware", ""),
                      r.get("acquire", ""), f"{r['id']:03d}",
                      " ".join(i.get("name", "") for i in (r.get("ingredients") or []))]
+            # 搜索时把配料归类展开：具体作物 ⇄ 它能填的类别（如 小麦 → 谷物、素菜/荤菜）
+            terms = set()
+            for ing in (r.get("ingredients") or []):
+                nm = ing.get("name", "")
+                if not nm:
+                    continue
+                terms.add(nm)
+                terms |= _CATEGORY_MEMBERS.get(nm, set())
+                terms |= _ITEM_CATEGORIES.get(nm, set())
+            extra = set(terms)
+            for t in terms:
+                extra |= _ALIAS_MAP.get(t, set())
+            parts.append(" ".join(sorted(extra)))
             self._blob[r["id"]] = " ".join(parts).lower()
         self.load_state()
 
@@ -167,8 +209,11 @@ class RecipeStore:
                     continue
             else:
                 c = t = 0
-            if q and q not in self._blob[r["id"]]:
-                continue
+            if q:
+                terms = q.split()
+                blob = self._blob[r["id"]]
+                if not all(t in blob for t in terms):
+                    continue
             out.append((r, c, t))
         if owned:
             out.sort(key=lambda x: x[0]["id"])

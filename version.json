@@ -1,23 +1,23 @@
 {
- "version": "0.18.0",
- "tag": "v0.18.0",
+ "version": "0.19.0",
+ "tag": "v0.19.0",
  "date": "2026-12-21",
- "notes": "v0.18.0：新增「友邻」页 — 10 位友邻的立绘、身份、生日、最爱礼物、喜好与反感标签、讨厌物品，支持搜索。",
+ "notes": "v0.19.0：菜谱搜索按配料归类展开；鲜花详情显示来源与可繁殖的配方（交配→繁殖）；设置页精简并新增可折叠的版本更新内容。",
  "files": [
   {
    "path": "app.py",
-   "sha256": "9f75e3c94e765ae8c7d7fd58c9bd764e0f82905a4ea25a904d9b2742b5f0e68f",
-   "size": 59618
+   "sha256": "573ac5993e80bb17750f6b6b90d868a4fe6d73e56fabb3724eda6037d8a005ae",
+   "size": 60039
   },
   {
    "path": "ui.py",
-   "sha256": "f130a06f51c4cc45448f792e1c69269906cd9800b54b8889599eb53a92a34328",
-   "size": 74765
+   "sha256": "99f5119994ec82e1853c966ec1a3160f8c22ebbbeb3d92b51322118bab7749ba",
+   "size": 75411
   },
   {
    "path": "store.py",
-   "sha256": "b5fcb8e65cae1bd7de78c27af6fa7d2746e95f39112b59d8f28bf14263224e54",
-   "size": 7317
+   "sha256": "b8c43bb08abb3bce143f1916b7f0b73916522af3948872fbff604099230aefc8",
+   "size": 9034
   },
   {
    "path": "creatures.py",
@@ -26,8 +26,8 @@
   },
   {
    "path": "flowers.py",
-   "sha256": "7e36374d0af4f88cd5d038bd98877e184092596276031f38402fefe6099ae4d3",
-   "size": 2750
+   "sha256": "948d8bc6fe5b993ed3e5c3149b22538b11d91e268ac792cf243accd1adb020ff",
+   "size": 3703
   },
   {
    "path": "neighbors.py",
@@ -51,7 +51,7 @@
   },
   {
    "path": "version.py",
-   "sha256": "e124e49d467f4e3ba9450c4f8f395e63059ad12bbb629218505510d7fe46e026",
+   "sha256": "9f672453963d5d5bd7093a42eeed304d8bac4eea871833accfb516fa46c22914",
    "size": 132
   },
   {
@@ -66,8 +66,8 @@
   },
   {
    "path": "README.md",
-   "sha256": "74ae7a6ccdf8a384b08e02358a7dbeafc2992e93c8b962850fb482240796667a",
-   "size": 24260
+   "sha256": "2a51df5e2b5b983a6ca681a6645d2e568cbcf1097b292ad33a3c8f94ed28053d",
+   "size": 26690
   },
   {
    "path": "data/recipes.json",
