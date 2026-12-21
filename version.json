@@ -1,8 +1,9 @@
 {
- "version": "0.20.0",
- "tag": "v0.20.0",
+ "version": "0.20.1",
+ "tag": "v0.20.1",
  "date": "2026-12-21",
- "notes": "1. 增加部分页面红点提示，检查更新等\n2. 增加米游社登录界面，登录后可查看绑定角色信息及星布谷地签到\n3. 优化界面显示内容，筛选机制搜索机制等\n4. 优化界面特效",
+ "notes": "v0.20.1 启动方式改为 EXE：双击「星布谷地小助手.exe」即可，无需安装 Python，不再使用 start.bat\n1. 增加部分页面红点提示，检查更新等\n2. 增加米游社登录界面，登录后可查看绑定角色信息及星布谷地签到\n3. 优化界面显示内容，筛选机制搜索机制等\n4. 优化界面特效\n提示：请完整解压后再运行，不要删除 _runtime 文件夹；旧版用户需下载本次完整压缩包一次。",
+ "launcher": "星布谷地小助手.exe",
  "files": [
   {
    "path": "app.py",
@@ -56,7 +57,7 @@
   },
   {
    "path": "version.py",
-   "sha256": "e9f12fa2c068fa5cb369cfc3deccc5692dd70fcb08874f4f28d0df39dfdfdf54",
+   "sha256": "5fb59ef0b541d26b0dbd6d42d3281cd11a366f1a389c4e3298b963ddf89ddd4a",
    "size": 132
   },
   {
@@ -65,14 +66,9 @@
    "size": 42
   },
   {
-   "path": "start.bat",
-   "sha256": "c3479c295721066214d2a49a60f7ac7aea58d1dae9ac69eba07c418b1b5d80d0",
-   "size": 192
-  },
-  {
    "path": "README.md",
-   "sha256": "35aac730676e4dd61526384d84696b38dd865b0a81c6aeaba2c1b665cf9cce4f",
-   "size": 37333
+   "sha256": "ba8f1418c3c951bd718f791dd25ed3d244520d23229f9706fe5ed8f1d95f3432",
+   "size": 39244
   },
   {
    "path": "data/recipes.json",

@@ -11,6 +11,7 @@ app.pid
 app_error.log
 dist/
 __pycache__/
+build_exe/
 *.pyc
 *.pyo
 preview_*.png

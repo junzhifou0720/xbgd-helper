@@ -26,7 +26,7 @@ DIST = os.path.join(HERE, "dist")
 TOP = "星布谷地小助手"
 
 FILES = ["app.py", "ui.py", "store.py", "creatures.py", "flowers.py", "neighbors.py", "scan.py", "winocr.ps1",
-         "updater.py", "miyoushe.py", "version.py", "update_config.json", "start.bat", "README.md"]
+         "updater.py", "miyoushe.py", "version.py", "update_config.json", "README.md"]
 DATA_FILES = ["recipes.json", "creatures.json", "flowers.json", "neighbors.json", "app_icon_store.png",
               "color_confirm.json"]
 DATA_DIRS = ["icons", "creature_icons", "flower_icons", "neighbor_avatars", "neighbor_standees", "neighbor_items"]
@@ -60,6 +60,9 @@ def main():
     notes = ""
     if "--notes" in args:
         notes = args[args.index("--notes") + 1]
+    # EXE 启动器 + 内嵌精简 Python 运行时（build_exe/，不进 version.json 的文件清单）
+    import build_exe
+    build_exe.ensure_all()
     os.makedirs(DIST, exist_ok=True)
     out_zip = os.path.join(DIST, "星布谷地小助手_v%s.zip" % version)
     if os.path.exists(out_zip):
@@ -86,12 +89,26 @@ def main():
                 raise SystemExit("缺少文件：" + rel)
             z.write(src, TOP + "/" + rel)
             manifest_files.append({"path": rel, "sha256": _sha(src), "size": os.path.getsize(src)})
+        # EXE 启动器与内嵌运行时：只随完整 zip 分发，不进 version.json 增量清单
+        # （在线更新沿用旧版按文件覆盖，不重下 80MB 运行时；用户双击 星布谷地小助手.exe 启动）
+        z.write(build_exe.LAUNCHER, TOP + "/星布谷地小助手.exe")
+        extra_n = 1
+        for root, dirs, files in os.walk(build_exe.RUNTIME):
+            dirs[:] = sorted(d for d in dirs if d != "__pycache__")
+            for fn in sorted(files):
+                if fn.endswith((".pyc", ".pyo")):
+                    continue
+                src = os.path.join(root, fn)
+                arc = TOP + "/_runtime/" + os.path.relpath(src, build_exe.RUNTIME).replace("\\", "/")
+                z.write(src, arc)
+                extra_n += 1
 
     manifest = {"version": version, "tag": "v" + version, "date": time.strftime("%Y-%m-%d"),
-                "notes": notes, "files": manifest_files}
+                "notes": notes, "launcher": "星布谷地小助手.exe", "files": manifest_files}
     with open(os.path.join(DIST, "version.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
-    print("version:", version, "| files:", len(manifest_files), "| zip:", round(os.path.getsize(out_zip) / 1e6, 1), "MB")
+    print("version:", version, "| manifest files:", len(manifest_files), "| zip entries:", len(manifest_files) + extra_n,
+          "| zip:", round(os.path.getsize(out_zip) / 1e6, 1), "MB")
     print("->", out_zip)
     print("->", os.path.join(DIST, "version.json"))
 

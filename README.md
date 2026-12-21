@@ -4,7 +4,8 @@
 
 ## 启动 / 退出
 
-- 双击 `start.bat`（用 DSH 自带 python + pythonw，无黑框）
+- 双击 **`星布谷地小助手.exe`**（自带精简 Python 运行环境，无需另装 Python、无黑框；首次启动会比脚本版慢 1–3 秒，属正常情况）
+- 请先把压缩包**完整解压**到一个文件夹里再运行，不要只单独复制 exe，也不要删除 `_runtime` 文件夹（它是运行环境，不是垃圾文件）
 - 退出：右上角 `×`，或在卡片上**右键**
 - 单实例；置顶显示在游戏之上（WS_EX_TOPMOST | LAYERED | NOACTIVATE | TOOLWINDOW）
 
@@ -220,3 +221,10 @@
 - 米游社页签到按钮文字由「立即签到（手动）」简化为「立即签到」。
 - 底部彩蛋改为**固定每 60 秒自动切换一条**（`app._tick_egg`，主循环到点换一条并重绘；不再随详情面板收起而切换），依次循环；底部只显示文案本身，前面不再带「彩蛋 · 」两个字（保留小菱形装饰）。
 - 新文案 10 条：震撼！克制... / 吓...吓一跳... / 像我这样的大人... / 前面忘了中间忘了后面忘了，嚯嚯~ / 嘿飒！ / 种星人又整活了，明天新闻又有乐子了，哒啦~ / 是咩是咩~蓬松松~ / 嗷呜~ / 我寻思我也妹有口音啊 / 天老爷~
+
+**v36（EXE 启动打包）**：
+- 发布包启动方式从 `start.bat` 改为 **`星布谷地小助手.exe`**（双击即可）；用户不需要安装 Python，也不会弹出控制台黑框。
+- 新增 `build_exe.py`：用系统自带 .NET Framework 的 `csc.exe` 编译 C# WinExe 启动器（134 KB，图标由 `data/app_icon_store.png` 生成 `build_exe/app.ico`）；并准备精简 Python 3.12 运行时 `build_exe/runtime/`（约 79 MB：标准库 + numpy + Pillow，去掉 pandas/docx/pptx 等无关包），`_runtime` 文件夹随 zip 一起分发。exe 找不到运行文件时会弹窗提示「完整解压、不要只复制 exe」。
+- `make_release.py` 打包时：`星布谷地小助手.exe` 与 `_runtime/...` 写入 zip，但**不写进 `version.json` 的 `files` 清单**（在线更新仍只按文件覆盖 app 脚本/数据/资源，不重新下载 80 MB 运行时）；旧 `start.bat` 不再进发布包（源码里保留给开发用）。版本号沿用当前 `version.py`（发版时再改版本号）。
+- 启动流程：`星布谷地小助手.exe` → `_runtime\pythonw.exe app.py`（工作目录 = exe 所在目录）；`sys.executable` 是 `_runtime\pythonw.exe`，所以现有更新器的下载/应用/重启流程无需改动即可继续工作；`state.json` / `settings.json` / `mys_state.json` 照旧在 app 目录；zip 里不含这些个人文件。README「启动 / 退出」已同步更新。
+- 实测：解压 zip 到临时目录 → 双击 EXE 启动窗口正常、5 个旧素材+米游社等数据与功能正常；旧 `version.json` 清单逻辑仍在（发版再由 release 生成）。
