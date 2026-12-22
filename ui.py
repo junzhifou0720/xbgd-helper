@@ -5,13 +5,15 @@ from __future__ import annotations
 import math
 import os
 import threading
+import time
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
 from store import ALL_PICK, PICK_GROUPS
 from creatures import CREATURE_FILTERS
 from flowers import FLOWER_FILTERS
+from starisles import StarStore, CATEGORY_KEYS
 
 # ---------------------------------------------------------------- 几何 --------
 WIN_W, WIN_H = 412, 712            # 展开态窗口（含 16px 阴影留白）
@@ -20,12 +22,63 @@ CARD = (16, 16, 396, 696)
 
 COLLAPSE_RECT = (316, 30, 346, 58)
 CLOSE_RECT = (350, 30, 378, 58)
-TAB_REC = (32, 80, 87, 110)            # 6 个页签均分（每个 55 宽，间隔 3）
-TAB_CRE = (90, 80, 145, 110)
-TAB_FLW = (148, 80, 203, 110)
-TAB_NBR = (206, 80, 261, 110)          # 第 4 个页签：友邻
-TAB_MYS = (264, 80, 319, 110)          # 第 5 个页签：米游社（星球名片 / 手动签到）
-TAB_SET = (322, 80, 377, 110)          # 第 6 个页签：设置
+# 顶栏功能图标（最小化按钮左边）：米游社 / 设置
+TOP_MYS_RECT = (240, 30, 270, 58)       # 顶栏：米游社（星球名片 / 手动签到）
+TOP_SET_RECT = (278, 30, 308, 58)       # 顶栏：设置
+# 内容页签（只在顶部这一行放内容页；以后加新页继续往右排，超出可横向滚动）
+TAB_STRIP_RECT = (32, 80, 380, 110)     # 页签可视区域（宽 348）
+TAB_W = 84                              # 页签最大宽（4 个刚好 4*84+3*4=348；5 个均分 66，6 个均分 54）
+TAB_SCROLL_W = 54                       # 超过 6 个后每个固定 54，改为横向滚动
+TAB_GAP = 4
+CONTENT_TABS = [("recipes", "菜谱"), ("creatures", "图鉴"), ("flowers", "鲜花"), ("neighbors", "友邻"),
+                ("starisles", "星屿"), ("memo", "备忘")]
+
+
+def tab_width(n=None):
+    """当前页签宽度：≤6 个时均分整条（4 个=84，5 个=66，6 个=54），超过 6 个固定 54 并横向滚动。"""
+    n = len(CONTENT_TABS) if n is None else n
+    if n <= 0:
+        return TAB_W
+    if n <= 6:
+        return int(((TAB_STRIP_RECT[2] - TAB_STRIP_RECT[0]) - (n - 1) * TAB_GAP) // n)
+    return TAB_SCROLL_W
+
+
+def tab_total_width(n=None):
+    n = len(CONTENT_TABS) if n is None else n
+    return n * tab_width(n) + max(0, n - 1) * TAB_GAP
+
+
+def max_tab_scroll():
+    """页签条横向最多可滚动多少逻辑像素（<=0 表示不需要滚动）。"""
+    return max(0, int(round(tab_total_width() - (TAB_STRIP_RECT[2] - TAB_STRIP_RECT[0]))))
+
+
+def tab_rects(scroll=0.0):
+    """返回 [(key, label, (x0,y0,x1,y1)), ...]（已应用横向滚动偏移，可能部分在视口外）。"""
+    out = []
+    x = float(TAB_STRIP_RECT[0]) - float(scroll)
+    w = tab_width()
+    for key, label in CONTENT_TABS:
+        out.append((key, label, (x, float(TAB_STRIP_RECT[1]), x + w, float(TAB_STRIP_RECT[3]))))
+        x += w + TAB_GAP
+    return out
+
+
+def tab_scroll_to_show(key, scroll=0.0):
+    """让指定内容页签完整滚入可视区，返回新的滚动偏移。"""
+    maxs = max_tab_scroll()
+    if maxs <= 0:
+        return 0.0
+    r = next((rc for k, _l, rc in tab_rects(scroll) if k == key), None)
+    s = float(scroll)
+    if r is not None:
+        vx0, vx1 = TAB_STRIP_RECT[0], TAB_STRIP_RECT[2]
+        if r[0] < vx0:
+            s += r[0] - vx0
+        elif r[2] > vx1:
+            s += r[2] - vx1
+    return max(0.0, min(s, float(maxs)))
 SEARCH_BTN_RECT = (350, 118, 388, 156)   # 主界面圆形放大镜按钮（38×38）
 SEARCH_PANEL_RECT = (24, 114, 388, 676)  # 点击后沿对角线展开的「搜索与筛选」面板
 SP_SEARCH_RECT = (40, 126, 344, 166)     # 面板内搜索框（右侧缩短，给同位置的圆形关闭按钮让位）
@@ -42,6 +95,84 @@ DETAIL_RECT = (32, 508, 380, 678)
 LIST_BOTTOM_FULL = 652          # 未选中条目时：列表可以一直用到接近底部（只留一行彩蛋）
 CLIST_BOTTOM_FULL = 652
 EGG_Y = 671.5                   # 未弹出详情时，底部一行彩蛋文字的中心 y
+
+# ---------------------------------------------------------------- 星屿页几何 --
+ISLE_REGION_RECT = (32, 158, 380, 200)      # 三地区切换（3 栏均分，每栏 116）
+ISLE_SUMMARY_Y = 216                        # 当前地区 / 搜索结果摘要行
+ISLE_SEARCH_RECT = (32, 226, 380, 262)      # 星屿页搜索框（始终可见）
+ISLE_SEARCH_EDIT_RECT = (64, 228, 342, 258) # 原生 EDIT 覆盖区域
+ISLE_CLEAR_RECT = (345, 230, 371, 258)      # 搜索框清除按钮
+ISLE_LIST_TOP, ISLE_LIST_BOTTOM = 272, 650  # 星屿卡片列表可视区
+ISLE_CARD_X0, ISLE_CARD_Y0 = 33, 272
+ISLE_CARD_W, ISLE_CARD_H = 166, 88
+ISLE_CARD_GX, ISLE_CARD_GY = 14, 8
+ISLE_COLS = 2
+ISLE_BACK_RECT = (28, 118, 104, 146)        # 星屿详情「返回」按钮
+
+
+def isle_grid_rects(n):
+    """n 座星屿的 2 列卡片位置（未减滚动偏移）。"""
+    out = []
+    for i in range(n):
+        row, col = divmod(i, ISLE_COLS)
+        x = ISLE_CARD_X0 + col * (ISLE_CARD_W + ISLE_CARD_GX)
+        y = ISLE_CARD_Y0 + row * (ISLE_CARD_H + ISLE_CARD_GY)
+        out.append((x, y, x + ISLE_CARD_W, y + ISLE_CARD_H))
+    return out
+
+
+def isle_max_scroll(n):
+    rows = (n + ISLE_COLS - 1) // ISLE_COLS
+    if rows <= 0:
+        return 0
+    content_h = rows * ISLE_CARD_H + (rows - 1) * ISLE_CARD_GY
+    return max(0, content_h - (ISLE_LIST_BOTTOM - ISLE_LIST_TOP))
+
+# 星屿详情：3 列图标墙（可滚动）
+ISLE_DETAIL_TOP, ISLE_DETAIL_BOTTOM = 174, 650
+ISLE_TILE_COLS = 3
+ISLE_TILE_X0, ISLE_TILE_X1 = 32, 380
+ISLE_TILE_GX, ISLE_TILE_GY = 8, 7
+ISLE_TILE_H = 74
+ISLE_TILE_IMG_H = 44
+ISLE_TILE_W = ((ISLE_TILE_X1 - ISLE_TILE_X0) - (ISLE_TILE_COLS - 1) * ISLE_TILE_GX) / ISLE_TILE_COLS
+_ISLE_SECTION_ORDER = ("fish", "insects", "coastal", "plants", "minerals", "items")
+_ISLE_SECTION_GAP_BOTTOM = 14.0
+_ISLE_SECTION_HEAD_H = 28.0  # 分类胶囊 22 + 与图标墙间距 6
+
+
+def isle_detail_content_height(isle):
+    """星屿详情图标墙总内容高度（用于滚动上限）。"""
+    y = 0.0
+    for k in _ISLE_SECTION_ORDER:
+        n = len(isle.get(k) or [])
+        if not n:
+            continue
+        rows = (n + ISLE_TILE_COLS - 1) // ISLE_TILE_COLS
+        y += _ISLE_SECTION_HEAD_H + rows * ISLE_TILE_H + max(0, rows - 1) * ISLE_TILE_GY + _ISLE_SECTION_GAP_BOTTOM
+    return y
+
+
+def isle_detail_max_scroll(isle):
+    if not isle:
+        return 0
+    return max(0, int(round(isle_detail_content_height(isle) - (ISLE_DETAIL_BOTTOM - ISLE_DETAIL_TOP))))
+
+# ---------------------------------------------------------------- 备忘录页几何 --
+MEMO_TIMER_CARD = (32, 154, 380, 392)
+MEMO_TIME_RECT = (128, 250, 284, 278)       # 精确时间输入胶囊（idle 时可点）
+MEMO_TIME_EDIT_RECT = (154, 251, 267, 277)  # 原生 EDIT 覆盖精确时间文字
+MEMO_SLIDER_X0, MEMO_SLIDER_X1, MEMO_SLIDER_Y = 64.0, 348.0, 309.0
+MEMO_SLIDER_RECT = (48, 294, 364, 334)      # 滑块可拖动/点击热区
+MEMO_START_RECT = (204, 342, 362, 376)
+MEMO_CANCEL_RECT = (50, 342, 194, 376)
+MEMO_NOTE_CARD = (32, 404, 380, 650)
+MEMO_NOTE_RECT = MEMO_NOTE_CARD            # 点便签卡片编辑
+MEMO_NOTE_EDIT_RECT = (48, 456, 364, 632)   # 原生多行 EDIT 覆盖区域
+MEMO_SET_CARD = (32, 382, 380, 452)         # 设置页「到点气泡」卡片
+MEMO_BUBBLE_RECTS = {"always": (48, 414, 202, 444), "10": (210, 414, 364, 444)}
+MEMO_BUBBLE_SIZE = (176, 66)                # 到点气泡（带小尖尖，主文字居中）
+MEMO_BUBBLE_TIPS = {"left": (18.0, 3.0), "right": (158.0, 3.0)}  # 气泡尖尖位置（左尖/右尖）
 
 CLIST_HEADER_Y = 136
 CLIST_TOP, CLIST_BOTTOM = 154, 500
@@ -66,10 +197,10 @@ _MYS_THEME = {
     "brown": (104, 64, 38, 255), "brown_soft": (166, 126, 88, 255),
 }
 CHANGELOG_ITEMS = [
-    "增加部分页面红点提示，检查更新等",
-    "增加米游社登录界面，登录后可查看绑定角色信息及星布谷地签到",
-    "优化界面显示内容，筛选机制搜索机制等",
-    "优化界面特效",
+    "更新奇迹菜获取渠道及有概率升级的菜的目标菜，现在点击一道菜你就可以知道它有概率做出什么更高级的菜或者奇迹盛宴",
+    "增加星屿查看界面可以看到各个星屿及星屿内可获取的物品",
+    "增加备忘录功能及肥料筒计时功能，可以写一些自己要记的东西，以及肥料筒到时间的提醒",
+    "优化整体界面，设置和米游社迁移至右上角，整体界面优化",
 ]
 ABOUT_ITEMS = [
     "数据真实性不做保证，来源于各大网站攻略对比，取可能性较大的数据",
@@ -226,11 +357,12 @@ def _sparkle_points(cx, cy, r):
 class Renderer:
     S = 2
 
-    def __init__(self, store, cs=None, fs=None, ns=None):
+    def __init__(self, store, cs=None, fs=None, ns=None, isles=None):
         self.store = store
         self.cs = cs
         self.fs = fs
         self.ns = ns
+        self.isles = isles if isles is not None else StarStore()
         self._fonts = {}
         self._icons = {}
         self.last_list_rows = []   # [(rid, top, bottom)]
@@ -238,6 +370,16 @@ class Renderer:
         self.settings_toggle_rects = {}   # 设置页折叠块标题的可点区域
         self.sp_chip_rects = {}    # 搜索面板里筛选 chip 的可点区域 {(kind,key,val): (x0,y0,x1,y1)}
         self.mys_hit_rects = {}    # 米游社页按钮的可点区域 {name: (x0,y0,x1,y1)}
+        self.tab_rects = {}        # 当前可见内容页签的可点区域 {key: (x0,y0,x1,y1)}
+        self.tab_arrow_rects = {}  # 页签条溢出时左右滚动箭头 {dir: rect}
+        self.tab_scroll_clamped = 0.0
+        self._top_icon_cache = {}
+        self._star_card_cache = {}    # 星屿主页卡片背景（岛屿图压暗）缓存
+        self._star_thumb_cache = {}   # 星屿详情图标缩略图缓存
+        self._line_icon_cache = {}    # 备忘录页/气泡的线条图标缓存
+        self._bubble_cache = {}       # 到点气泡（左尖/右尖）
+        self.isle_card_rects = []     # [(isle_id, (x0,y0,x1,y1))] 星屿卡片可点区域
+        self.isle_region_rects = {}   # {region_key: rect} 星屿页三地区切换可点区域
         self._shadow_exp = None
         self._dd_shadows = {}
         self._coll_cache = {}
@@ -266,6 +408,45 @@ class Renderer:
             ic = None
         self._app_cache[key] = ic
         return ic
+
+    def _top_icon(self, name, col, size):
+        """顶栏线稿图标：name = 'mys'（星球 + 星环）或 'settings'（齿轮）。带缓存。"""
+        key = (name, col, size)
+        if key in self._top_icon_cache:
+            return self._top_icon_cache[key]
+        ss = 4
+        S = max(16, int(size) * ss)
+        c = S / 2.0
+        im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        if name == "settings":
+            dr = ImageDraw.Draw(im)
+            w = max(2, int(round(S * 0.085)))
+            rr = S * 0.235
+            dr.ellipse((c - rr, c - rr, c + rr, c + rr), outline=col, width=w)
+            rdot = S * 0.062
+            dr.ellipse((c - rdot, c - rdot, c + rdot, c + rdot), fill=col)
+            for i in range(8):
+                ang = i * math.pi / 4.0
+                x0 = c + math.cos(ang) * (rr + w * 0.15)
+                y0 = c + math.sin(ang) * (rr + w * 0.15)
+                x1 = c + math.cos(ang) * (rr + w * 1.15)
+                y1 = c + math.sin(ang) * (rr + w * 1.15)
+                dr.line((x0, y0, x1, y1), fill=col, width=w)
+        else:
+            # 小星球 + 星环：先画倾斜星环，再清空星球内部画星球轮廓（星环像从背后穿过）
+            w = max(2, int(round(S * 0.085)))
+            ring = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+            rd = ImageDraw.Draw(ring)
+            rd.ellipse((S * 0.06, S * 0.335, S * 0.94, S * 0.665), outline=col, width=w)
+            ring = ring.rotate(-22, resample=Image.Resampling.BICUBIC, center=(c, c))
+            im.alpha_composite(ring)
+            dr = ImageDraw.Draw(im)
+            pr = S * 0.255
+            dr.ellipse((c - pr, c - pr, c + pr, c + pr), fill=(0, 0, 0, 0))
+            dr.ellipse((c - pr, c - pr, c + pr, c + pr), outline=col, width=w)
+        out = im.resize((int(size), int(size)), Image.Resampling.LANCZOS)
+        self._top_icon_cache[key] = out
+        return out
 
     # ------------------------------------------------------------ 基础 ----
     def font(self, size, bold=False):
@@ -394,6 +575,50 @@ class Renderer:
             lines[-1] = self._ellipsize(font, lines[-1] + " + " + rest, max_w)
         return lines
 
+    def _wrap_names(self, font, names, max_w, max_lines=8, sep="、"):
+        """把一组菜名按整名换行（用 sep 连接，不在一个菜名中间断开）；超出 max_lines 时末行加省略号。"""
+        s = self.S
+        names = [str(x) for x in (names or []) if str(x)]
+        if not names:
+            return []
+        lines, cur = [], ""
+        for i, nm in enumerate(names):
+            cand = nm if not cur else cur + sep + nm
+            if font.getlength(cand) / s <= max_w or not cur:
+                cur = cand
+                continue
+            lines.append(cur)
+            cur = nm
+            if len(lines) >= max_lines:
+                rest = names[i:]
+                lines[-1] = self._ellipsize(font, lines[-1] + sep + sep.join(rest), max_w)
+                return lines[:max_lines]
+        if cur and len(lines) < max_lines:
+            lines.append(cur)
+        return lines
+
+    def _wrap_text(self, font, text, max_w, max_lines=2):
+        """按字符折行（用于获取方式等长文本）；超出 max_lines 时末行加省略号。"""
+        s = self.S
+        text = str(text or "")
+        if not text:
+            return []
+        lines, cur = [], ""
+        for i, ch in enumerate(text):
+            cand = cur + ch
+            if font.getlength(cand) / s <= max_w or not cur:
+                cur = cand
+                continue
+            lines.append(cur)
+            if len(lines) >= max_lines:
+                rest = text[i:]
+                lines[-1] = self._ellipsize(font, lines[-1] + rest, max_w)
+                return lines
+            cur = ch
+        if cur and len(lines) < max_lines:
+            lines.append(cur)
+        return lines
+
     @staticmethod
     def _down(img):
         w, h = img.size
@@ -443,10 +668,12 @@ class Renderer:
 
     def _render_full(self, page, view, hover, query, editing, items, explored, owned_map, selected_id, scroll,
                      cfilters, selected_cid, dropdown, ffilters, selected_fid, scanning=False, scan_toast=None,
-                     update_state=None, selected_nid=None, mys=None):
+                     update_state=None, selected_nid=None, mys=None, tab_scroll=0.0, selected_isle=None, isle_region="H83",
+                     memo=None, note_editing=False):
         return self._down(self._expanded(page, view, hover, query, editing, items, explored, owned_map, selected_id,
                                          scroll, cfilters, selected_cid, dropdown, ffilters, selected_fid,
-                                         scanning, scan_toast, update_state or {}, selected_nid, mys))
+                                         scanning, scan_toast, update_state or {}, selected_nid, mys, tab_scroll,
+                                         selected_isle, isle_region, memo, note_editing))
 
     @staticmethod
     def _mys_sig(mys):
@@ -459,7 +686,8 @@ class Renderer:
                explored=frozenset(), owned=None, selected_id=None, scroll=0,
                creature_filters=None, selected_cid=None, dropdown=None,
                flower_filters=None, selected_fid=None, scanning=False, scan_toast=None, update_state=None,
-               selected_nid=None, mys=None):
+               selected_nid=None, mys=None, tab_scroll=0.0, selected_isle=None, isle_region="H83",
+               memo=None, note_editing=False):
         items = items or []
         owned_map = dict(owned or {})
         cf = creature_filters or {}
@@ -470,7 +698,8 @@ class Renderer:
                tuple(sorted((k, tuple(sorted(v))) for k, v in ff.items())), selected_fid,
                bool(scanning), scan_toast,
                tuple(sorted((k, str(v)) for k, v in (update_state or {}).items())), selected_nid,
-               self._mys_sig(mys))
+               self._mys_sig(mys), round(float(tab_scroll or 0.0), 2), selected_isle, isle_region,
+               tuple(sorted((k, str(v)) for k, v in (memo or {}).items())), bool(note_editing))
         if page == "creatures" and self.cs is not None:
             key += (tuple(sorted(self.cs.obtained)),)
         if self._base_frame is None or key != self._base_key:
@@ -479,10 +708,11 @@ class Renderer:
             self._base_key = key
             self._base_frame = self._render_full(page, view, None, query, editing, items, explored, owned_map,
                                                  selected_id, scroll, cf, selected_cid, dropdown, ff, selected_fid,
-                                                 scanning, scan_toast, update_state, selected_nid, mys)
+                                                 scanning, scan_toast, update_state, selected_nid, mys, tab_scroll,
+                                                 selected_isle, isle_region, memo, note_editing)
             self._last_args = (page, view, query, editing, items, explored, owned_map, selected_id, scroll,
                                cf, selected_cid, dropdown, ff, selected_fid, scanning, scan_toast, update_state,
-                               selected_nid, mys)
+                               selected_nid, mys, tab_scroll, selected_isle, isle_region, memo, note_editing)
             self._start_prefetch()
         if hover is None:
             return self._base_frame
@@ -491,12 +721,15 @@ class Renderer:
         if fr is None:
             fr = self._render_full(page, view, hover, query, editing, items, explored, owned_map,
                                    selected_id, scroll, cf, selected_cid, dropdown, ff, selected_fid,
-                                   scanning, scan_toast, update_state, selected_nid, mys)
+                                   scanning, scan_toast, update_state, selected_nid, mys, tab_scroll,
+                                   selected_isle, isle_region, memo, note_editing)
             self._frame_cache[fk] = fr
         return fr
 
     def _start_prefetch(self):
         """后台预渲染可见行的 hover 帧，之后鼠标滑过就是零等待。"""
+        if self._last_args and self._last_args[0] in ("starisles", "neighbors", "settings", "miyoushe"):
+            return
         rows = list(self.last_list_rows)
         if not rows:
             return
@@ -528,7 +761,8 @@ class Renderer:
     # ------------------------------------------------------------ 展开态 ---
     def _expanded(self, page, view, hover, query, editing, items, explored, owned_map, selected_id, scroll,
                   cfilters, selected_cid, dropdown, ffilters, selected_fid, scanning=False, scan_toast=None,
-                  update_state=None, selected_nid=None, mys=None):
+                  update_state=None, selected_nid=None, mys=None, tab_scroll=0.0, selected_isle=None, isle_region="H83",
+                  memo=None, note_editing=False):
         s = self.S
         W, H = WIN_W * s, WIN_H * s
 
@@ -583,38 +817,129 @@ class Renderer:
         d.line([P(359.4, 39.4), P(368.6, 48.6)], fill=xc, width=RAD(1.8))
         d.line([P(368.6, 39.4), P(359.4, 48.6)], fill=xc, width=RAD(1.8))
 
-        # ---- 页签：菜谱 / 图鉴 / 鲜花 / 友邻 / 米游社 / 设置
-        for _key, _rect, _label in (("recipes", TAB_REC, "菜谱"), ("creatures", TAB_CRE, "图鉴"), ("flowers", TAB_FLW, "鲜花"), ("neighbors", TAB_NBR, "友邻"), ("miyoushe", TAB_MYS, "米游社"), ("settings", TAB_SET, "设置")):
-            _cx = (_rect[0] + _rect[2]) / 2
-            _cy = (_rect[1] + _rect[3]) / 2
+        # ---- 顶栏功能图标：米游社 / 设置（最小化按钮左边，像最小化/关闭一样的 30×30 图标按钮）
+        for _key, _rect in (("miyoushe", TOP_MYS_RECT), ("settings", TOP_SET_RECT)):
+            _active = (page == _key)
+            _hov = (hover == ("topicon", _key))
+            if _active:
+                _tb = B(_rect)
+                lay = _round_surface(_tb, RAD(11), (255, 149, 187), (255, 110, 158))
+                img.alpha_composite(lay, (_tb[0], _tb[1]))
+                d = ImageDraw.Draw(img)
+                _icol = (255, 255, 255, 255)
+            else:
+                if _hov:
+                    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                    ImageDraw.Draw(lay).rounded_rectangle(B(_rect), RAD(10), fill=(244, 234, 250, 255))
+                    img = Image.alpha_composite(img, lay)
+                    d = ImageDraw.Draw(img)
+                _icol = (120, 102, 140, 255) if _hov else (150, 134, 168, 255)
+            _ic = self._top_icon("mys" if _key == "miyoushe" else "settings", _icol, int(round(21 * s)))
+            _cx = (_rect[0] + _rect[2]) / 2.0
+            _cy = (_rect[1] + _rect[3]) / 2.0
+            _px, _py = P(_cx, _cy)
+            img.alpha_composite(_ic, (_px - _ic.width // 2, _py - _ic.height // 2))
+            d = ImageDraw.Draw(img)
+        # hover 提示气泡（图标下方、页签上方）
+        if hover and hover[0] == "topicon" and hover[1] in ("miyoushe", "settings"):
+            _key = hover[1]
+            _rect = TOP_MYS_RECT if _key == "miyoushe" else TOP_SET_RECT
+            _tip = "米游社" if _key == "miyoushe" else "设置"
+            _tf = self.font(9.0, True)
+            _tw = _tf.getlength(_tip) / s + 16
+            _tx = (_rect[0] + _rect[2]) / 2.0
+            d.rounded_rectangle(B((_tx - _tw / 2, 61, _tx + _tw / 2, 79)), RAD(8), fill=(70, 52, 98, 245))
+            d.text(P(_tx, 69.5), _tip, font=_tf, fill=(255, 255, 255, 255), anchor="mm")
+
+        # ---- 内容页签：菜谱 / 图鉴 / 鲜花 / 友邻（超出可横向滚动，为以后新增页面留位置）
+        self.tab_rects = {}
+        self.tab_arrow_rects = {}
+        _maxs = max_tab_scroll()
+        _ts = 0.0 if _maxs <= 0 else max(0.0, min(float(tab_scroll or 0.0), float(_maxs)))
+        self.tab_scroll_clamped = _ts
+        _tl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        _td = ImageDraw.Draw(_tl)
+        _tabfs = 12.5 if len(CONTENT_TABS) >= 6 else 13.5
+        for _key, _label, _rect in tab_rects(_ts):
+            if _rect[2] <= TAB_STRIP_RECT[0] or _rect[0] >= TAB_STRIP_RECT[2]:
+                continue
+            _cx = (_rect[0] + _rect[2]) / 2.0
+            _cy = (_rect[1] + _rect[3]) / 2.0
             if page == _key:
                 _tb = B(_rect)
                 lay = _round_surface(_tb, RAD(15), (255, 149, 187), (255, 110, 158))
-                img.alpha_composite(lay, (_tb[0], _tb[1]))
-                d = ImageDraw.Draw(img)
-                d.text(P(_cx, _cy), _label, font=self.font(12.5, True), fill=(255, 255, 255, 255), anchor="mm")
+                _tl.alpha_composite(lay, (_tb[0], _tb[1]))
+                _td = ImageDraw.Draw(_tl)
+                _td.text(P(_cx, _cy), _label, font=self.font(_tabfs, True), fill=(255, 255, 255, 255), anchor="mm")
             else:
                 _hov = hover == ("tab", _key)
-                d.rounded_rectangle(B(_rect), RAD(15), fill=(243, 234, 250, 255) if _hov else (248, 243, 253, 255),
-                                    outline=(233, 221, 247, 255), width=RAD(1.0))
-                d.text(P(_cx, _cy), _label, font=self.font(12.5), fill=(126, 110, 146, 255), anchor="mm")
+                _td.rounded_rectangle(B(_rect), RAD(15), fill=(243, 234, 250, 255) if _hov else (248, 243, 253, 255),
+                                      outline=(233, 221, 247, 255), width=RAD(1.0))
+                _td.text(P(_cx, _cy), _label, font=self.font(_tabfs), fill=(126, 110, 146, 255), anchor="mm")
+            _vx0 = max(_rect[0], float(TAB_STRIP_RECT[0]))
+            _vx1 = min(_rect[2], float(TAB_STRIP_RECT[2]))
+            if _vx1 - _vx0 > 6:
+                self.tab_rects[_key] = (_vx0, float(TAB_STRIP_RECT[1]), _vx1, float(TAB_STRIP_RECT[3]))
+        if _maxs > 0:
+            # 视口裁剪 + 左右渐隐（只在内容页签超过 4 个、需要滚动时出现）
+            _mx0, _my0, _mx1, _my1 = B(TAB_STRIP_RECT)
+            _mask = np.zeros((H, W), dtype=np.float32)
+            _mask[_my0:_my1, _mx0:_mx1] = 1.0
+            _fade = max(1, int(round(18 * s)))
+            _ramp = np.linspace(0.0, 1.0, _fade, dtype=np.float32)
+            _mask[_my0:_my1, _mx0:_mx0 + _fade] *= _ramp[None, :]
+            _mask[_my0:_my1, _mx1 - _fade:_mx1] *= _ramp[::-1][None, :]
+            _a = np.asarray(_tl.getchannel("A")).astype(np.float32) * _mask
+            _tl.putalpha(Image.fromarray(np.clip(_a, 0, 255).astype(np.uint8), "L"))
+        img.alpha_composite(_tl)
+        d = ImageDraw.Draw(img)
+        if _maxs > 0:
+            _cy = 95.0
+            if _ts > 0.5:
+                _cx = 46.0
+                lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                _ad = ImageDraw.Draw(lay)
+                _ad.ellipse(B((_cx - 13, _cy - 13, _cx + 13, _cy + 13)), fill=(255, 250, 253, 255),
+                            outline=(255, 160, 198, 255), width=RAD(1.4))
+                _ad.line([P(_cx + 2.4, _cy - 4.4), P(_cx - 2.0, _cy), P(_cx + 2.4, _cy + 4.4)],
+                         fill=(150, 112, 152, 255), width=RAD(1.9), joint="curve")
+                img.alpha_composite(lay)
+                d = ImageDraw.Draw(img)
+                self.tab_arrow_rects["left"] = (29.0, 80.0, 62.0, 110.0)
+            if _ts < _maxs - 0.5:
+                _cx = 366.0
+                lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                _ad = ImageDraw.Draw(lay)
+                _ad.ellipse(B((_cx - 13, _cy - 13, _cx + 13, _cy + 13)), fill=(255, 250, 253, 255),
+                            outline=(255, 160, 198, 255), width=RAD(1.4))
+                _ad.line([P(_cx - 2.4, _cy - 4.4), P(_cx + 2.0, _cy), P(_cx - 2.4, _cy + 4.4)],
+                         fill=(150, 112, 152, 255), width=RAD(1.9), joint="curve")
+                img.alpha_composite(lay)
+                d = ImageDraw.Draw(img)
+                self.tab_arrow_rects["right"] = (351.0, 80.0, 382.0, 110.0)
 
-        # 「设置」页签上的更新小红点（有可用更新时）
+        # 顶栏「设置」齿轮上的更新小红点（有可用更新时）
         if update_state and update_state.get("status") in ("available", "ready") and page != "settings":
-            _bx, _by = TAB_SET[2] - 12, TAB_SET[1] + 8
-            d.ellipse(B((_bx - 6, _by - 6, _bx + 6, _by + 6)), fill=(255, 255, 255, 255))
-            d.ellipse(B((_bx - 4.5, _by - 4.5, _bx + 4.5, _by + 4.5)), fill=(255, 74, 132, 255))
-        # 「米游社」页签上的今日未签到小红点
+            _bx, _by = TOP_SET_RECT[2] - 5.0, TOP_SET_RECT[1] + 5.0
+            d.ellipse(B((_bx - 6.2, _by - 6.2, _bx + 6.2, _by + 6.2)), fill=(255, 255, 255, 255))
+            d.ellipse(B((_bx - 4.7, _by - 4.7, _bx + 4.7, _by + 4.7)), fill=(255, 74, 132, 255))
+        # 顶栏「米游社」图标上的今日未签到小红点
         if mys and mys.get("dot") and page != "miyoushe":
-            _bx, _by = TAB_MYS[2] - 8, TAB_MYS[1] + 6
-            d.ellipse(B((_bx - 6, _by - 6, _bx + 6, _by + 6)), fill=(255, 255, 255, 255))
-            d.ellipse(B((_bx - 4.5, _by - 4.5, _bx + 4.5, _by + 4.5)), fill=(255, 74, 132, 255))
+            _bx, _by = TOP_MYS_RECT[2] - 5.0, TOP_MYS_RECT[1] + 5.0
+            d.ellipse(B((_bx - 6.2, _by - 6.2, _bx + 6.2, _by + 6.2)), fill=(255, 255, 255, 255))
+            d.ellipse(B((_bx - 4.7, _by - 4.7, _bx + 4.7, _by + 4.7)), fill=(255, 74, 132, 255))
         if page == "settings":
             return self._settings_page(img, d, s, W, H, B, P, RAD, hover, update_state or {})
         if page == "miyoushe":
             return self._mys_page(img, d, s, W, H, B, P, RAD, hover, mys or {})
         if page == "neighbors" and selected_nid is not None:
             return self._neighbor_detail(img, d, s, W, H, B, P, RAD, hover, selected_nid)
+        if page == "memo":
+            return self._memo_page(img, d, s, W, H, B, P, RAD, hover, memo or {}, note_editing)
+        if page == "starisles":
+            if selected_isle is not None:
+                return self._star_isle_detail(img, d, s, W, H, B, P, RAD, hover, selected_isle, query, scroll)
+            return self._star_isles_main(img, d, s, W, H, B, P, RAD, hover, isle_region, query, editing, items, scroll)
 
         # ---- 「搜索与筛选」面板（放大镜展开后）/ 主界面圆形放大镜按钮
         if view == "search":
@@ -748,10 +1073,28 @@ class Renderer:
         d = ImageDraw.Draw(img)
 
         r = sel_r
-        # 图标
+        if r.get("category") == "miracle":
+            # 奇迹盛宴：不另开页面，就在详情面板里多行放下全部对应菜名（只标菜名）
+            _names = r.get("feast_from") or []
+            img.alpha_composite(self._icon(r["id"], 30), (46 * s, 514 * s))
+            d = ImageDraw.Draw(img)
+            d.text(P(84, 525), self._ellipsize(self.font(15.5, True), r["name"], 250),
+                   font=self.font(15.5, True), fill=INK, anchor="lm")
+            d.text(P(84, 544), "奇迹盛宴 · 可由以下 %d 道菜变成" % len(_names),
+                   font=self.font(9.5), fill=INK_SOFT, anchor="lm")
+            _fn = self.font(9.5)
+            _lines = self._wrap_names(_fn, _names, 318, max_lines=8)
+            _ny = 560.0
+            for _ln in _lines:
+                d.text(P(46, _ny), _ln, font=_fn, fill=(88, 68, 108, 255), anchor="la")
+                _ny += 13.2
+            return img
+
+        # 普通菜详情：左边是原来信息；新关系字段放右边空位
+        _LM = 180
         img.alpha_composite(self._icon(r["id"], 40), (46 * s, 518 * s))
         d = ImageDraw.Draw(img)
-        d.text(P(96, 532), self._ellipsize(self.font(16, True), r["name"], 268), font=self.font(16, True), fill=INK, anchor="lm")
+        d.text(P(96, 532), self._ellipsize(self.font(16, True), r["name"], 140), font=self.font(16, True), fill=INK, anchor="lm")
         meta = [r.get("category_zh", "")]
         if r.get("cookware") and r["cookware"] != "—":
             meta.append(r["cookware"])
@@ -759,12 +1102,13 @@ class Renderer:
             meta.append(f"Lv.{r['level']}")
         if r.get("doubt"):
             meta.append("图鉴存疑")
-        d.text(P(96, 552), " · ".join([m for m in meta if m]), font=self.font(10.5), fill=INK_SOFT, anchor="lm")
+        _mf = self.font(10.5)
+        d.text(P(96, 552), self._ellipsize(_mf, " · ".join([m for m in meta if m]), 140), font=_mf, fill=INK_SOFT, anchor="lm")
 
-        # 配方
+        # 配方（左栏收窄到 180，给右边关系栏让位）
         recipe_text = r.get("recipe") or "—"
         fl = self.font(12.5, True)
-        lines = self._wrap_tokens(fl, recipe_text, 318, max_lines=2)
+        lines = self._wrap_tokens(fl, recipe_text, _LM, max_lines=2)
         yy = 572
         for ln in lines:
             d.text(P(46, yy), ln, font=fl, fill=(86, 66, 102, 255), anchor="la")
@@ -778,16 +1122,340 @@ class Renderer:
         if eff and eff != "—":
             bottom.append(eff)
         if bottom:
-            d.text(P(46, 616), " · ".join(bottom), font=self.font(10.5), fill=PINK_TEXT, anchor="la")
+            _fb = self.font(10.5)
+            d.text(P(46, 616), self._ellipsize(_fb, " · ".join(bottom), _LM), font=_fb, fill=PINK_TEXT, anchor="la")
 
-        # 获取方式
+        # 获取方式（最多 2 行）
         acq = r.get("acquire") or r.get("note") or ""
         _doubt = bool(r.get("doubt"))
         if _doubt:
             acq = "图鉴未见（存疑）：" + acq
         if acq:
             fa = self.font(10.5)
-            d.text(P(46, 633), self._ellipsize(fa, acq, 318), font=fa, fill=DOUBT_COL if _doubt else INK_SOFT, anchor="la")
+            _al = self._wrap_text(fa, acq, _LM, max_lines=2)
+            _ay = 633.0
+            for _ln in _al:
+                d.text(P(46, _ay), _ln, font=fa, fill=DOUBT_COL if _doubt else INK_SOFT, anchor="la")
+                _ay += 13.5
+
+        # 右侧关系栏：普通升级 / 升级来源（反向） / 可能变成的奇迹盛宴
+        d.line([P(230, 519), P(230, 659)], fill=(236, 224, 246, 255), width=RAD(1.0))
+        _rx, _rm = 240, 130
+        _lf = self.font(8.6, True)
+        _vf = self.font(10.0)
+        _ry = 518.0
+        _fields = [
+            ("普通升级", [r["upgrade_to"]] if r.get("upgrade_to") else []),
+            ("升级来源", r.get("upgrade_from") or []),
+            ("可能变成", [r["feast"]] if r.get("feast") else []),
+        ]
+        for _lab, _vals in _fields:
+            d.text(P(_rx, _ry), _lab, font=_lf, fill=(150, 134, 168, 255), anchor="la")
+            _ry += 12.5
+            if _vals:
+                _vl = self._wrap_names(_vf, _vals, _rm, max_lines=4)
+                for _ln in _vl:
+                    d.text(P(_rx, _ry), _ln, font=_vf, fill=(82, 62, 100, 255), anchor="la")
+                    _ry += 14.0
+            else:
+                d.text(P(_rx, _ry), "-", font=_vf, fill=(150, 134, 168, 255), anchor="la")
+                _ry += 14.0
+            _ry += 7.0
+        return img
+
+    # ============================================================ 星屿页 ====
+    _ISLE_SECTIONS = [
+        ("fish", "鱼类", (230, 241, 255), (68, 110, 176)),
+        ("insects", "昆虫", (231, 246, 236), (70, 134, 92)),
+        ("coastal", "海岸生物", (255, 240, 227), (182, 112, 66)),
+        ("plants", "植物 / 作物", (230, 246, 238), (54, 138, 108)),
+        ("minerals", "矿物", (241, 234, 252), (114, 88, 166)),
+        ("items", "其他物品", (255, 235, 244), (192, 82, 132)),
+    ]
+
+    def _star_card_bg(self, isle, hover=False):
+        """星屿主页卡片背景：岛屿图 cover 裁切 + 降饱和 + 深紫蓝渐变压暗，四角圆角。"""
+        s = self.S
+        key = (isle.get("id"), bool(hover), s)
+        if key in self._star_card_cache:
+            return self._star_card_cache[key]
+        w2 = int(round(ISLE_CARD_W * s))
+        h2 = int(round(ISLE_CARD_H * s))
+        im = None
+        try:
+            p = self.isles.image_path(isle.get("name"))
+            if p:
+                src = Image.open(p)
+                src.load()
+                im = src.convert("RGB")
+                sw, sh = im.size
+                target = w2 / float(h2)
+                if sw / float(sh) > target:       # 原图更宽 → 裁左右
+                    nw = int(round(sh * target))
+                    left = (sw - nw) // 2
+                    im = im.crop((left, 0, left + nw, sh))
+                else:                              # 原图更高 → 裁上下
+                    nh = int(round(sw / target))
+                    top = (sh - nh) // 2
+                    im = im.crop((0, top, sw, top + nh))
+                im = im.resize((w2, h2), Image.Resampling.LANCZOS)
+                im = ImageEnhance.Color(im).enhance(0.80 if hover else 0.62)
+                im = ImageEnhance.Brightness(im).enhance(0.95 if hover else 0.88)
+                im = im.convert("RGBA")
+        except Exception:
+            im = None
+        if im is None:
+            im = Image.new("RGBA", (w2, h2), (74, 54, 108, 255))
+        # 深紫蓝半透明渐变压暗（顶部轻一点让景物透出来，底部更深托住文字）
+        a_top, a_bot = (78, 168) if hover else (112, 200)
+        grad = np.linspace(a_top, a_bot, h2, dtype=np.float32)[:, None]
+        alpha = np.repeat(grad, w2, axis=1).astype(np.uint8)
+        ov = Image.new("RGBA", (w2, h2), (30, 22, 56, 255))
+        ov.putalpha(Image.fromarray(alpha, "L"))
+        im = Image.alpha_composite(im, ov)
+        mask = Image.new("L", (w2, h2), 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, w2 - 1, h2 - 1), radius=int(round(16 * s)), fill=255)
+        im.putalpha(mask)
+        self._star_card_cache[key] = im
+        return im
+
+    def _star_item_thumb(self, name, max_w, max_h):
+        """星屿详情图标：按比例缩放到 max_w×max_h（逻辑像素）内，不拉伸；找不到图返回 None。"""
+        s = self.S
+        key = (name, round(max_w, 1), round(max_h, 1), s)
+        if key in self._star_thumb_cache:
+            return self._star_thumb_cache[key]
+        im = None
+        try:
+            p = self.isles.image_path(name)
+            if p:
+                src = Image.open(p)
+                src.load()
+                im = src.convert("RGBA")
+                iw, ih = im.size
+                sc = min(max_w * s / float(iw), max_h * s / float(ih))
+                nw = max(1, int(round(iw * sc)))
+                nh = max(1, int(round(ih * sc)))
+                im = im.resize((nw, nh), Image.Resampling.LANCZOS)
+        except Exception:
+            im = None
+        self._star_thumb_cache[key] = im
+        return im
+
+    def _star_isles_main(self, img, d, s, W, H, B, P, RAD, hover, region, query, editing, items, scroll):
+        self.isle_card_rects = []
+        self.isle_region_rects = {}
+        self.last_list_rows = []
+        qtxt = (query or "").strip()
+        reg = self.isles.region_by_key.get(region) or (self.isles.regions[0] if self.isles.regions else {})
+        # 标题行
+        d.text(P(34, 136), "星屿", font=self.font(14.5, True), fill=INK, anchor="lm")
+        _sub = "%d 个地区 · %d 座可采集星屿" % (len(self.isles.regions), len(self.isles.isles))
+        d.text(P(34 + self.font(14.5, True).getlength("星屿") / s + 8, 137), _sub,
+               font=self.font(9.8), fill=INK_SOFT, anchor="lm")
+        # 三地区切换（三栏）
+        rr = ISLE_REGION_RECT
+        d.rounded_rectangle(B(rr), RAD(16), fill=(245, 237, 251, 255), outline=(233, 221, 247, 255), width=RAD(1.0))
+        regions = self.isles.regions[:3]
+        seg = (rr[2] - rr[0]) / max(1, len(regions))
+        for i, rg in enumerate(regions):
+            x0 = rr[0] + i * seg
+            r = (x0, float(rr[1]), x0 + seg, float(rr[3]))
+            self.isle_region_rects[rg["key"]] = r
+            active = (rg["key"] == region)
+            hov = (hover == ("isle_region", rg["key"]))
+            if active:
+                tb = B((r[0] + 3, r[1] + 3, r[2] - 3, r[3] - 3))
+                lay = _round_surface(tb, RAD(13), (255, 151, 190), (255, 112, 160))
+                img.alpha_composite(lay, (tb[0], tb[1]))
+                d = ImageDraw.Draw(img)
+                col = (255, 255, 255, 255)
+            else:
+                if hov:
+                    d.rounded_rectangle(B((r[0] + 3, r[1] + 3, r[2] - 3, r[3] - 3)), RAD(13), fill=(250, 243, 254, 255))
+                col = (118, 100, 138, 255) if hov else (142, 126, 160, 255)
+            d.text(P((r[0] + r[2]) / 2, 178.5), rg.get("tab", rg["key"]), font=self.font(11.5, active), fill=col, anchor="mm")
+        # 摘要行
+        if qtxt:
+            if items:
+                st = "%s · 找到 %d 座星屿 · 关键词「%s」" % (reg.get("name", region), len(items), qtxt)
+            else:
+                st = "%s · 本区没有匹配「%s」的星屿" % (reg.get("name", region), qtxt)
+        else:
+            st = "%s · %s · %d 座星屿 · 动物 %s 种 · 植物 %s 种" % (
+                reg.get("name", region), reg.get("status", ""), len(self.isles.by_region.get(region, [])),
+                reg.get("animals", ""), reg.get("plants", ""))
+        d.text(P(34, ISLE_SUMMARY_Y), self._ellipsize(self.font(9.4), st, 344), font=self.font(9.4), fill=INK_SOFT, anchor="lm")
+        # 搜索框（一直显示；点击后原生 EDIT 覆盖输入区）
+        sr = ISLE_SEARCH_RECT
+        shov = (hover == ("isle_search",)) or bool(editing)
+        d.rounded_rectangle(B(sr), RAD(18), fill=(246, 240, 250, 255),
+                            outline=(255, 170, 202, 255) if shov else (233, 221, 247, 255), width=RAD(1.1))
+        d.ellipse(B((45, 235, 54, 244)), outline=(150, 136, 168, 255), width=RAD(1.4))
+        d.line([P(53, 243), P(57.5, 247.5)], fill=(150, 136, 168, 255), width=RAD(1.4))
+        _sf = self.font(11.5)
+        if qtxt:
+            d.text(P(64, 244), self._ellipsize(_sf, qtxt, 266), font=_sf, fill=INK, anchor="lm")
+            chov = (hover == ("isle_clear",))
+            d.ellipse(B((350, 235, 368, 253)), fill=(255, 225, 239, 255) if chov else (241, 232, 249, 255))
+            _xc = (222, 92, 140, 255) if chov else (160, 132, 168, 255)
+            d.line([P(355.5, 240.5), P(362.5, 247.5)], fill=_xc, width=RAD(1.3))
+            d.line([P(362.5, 240.5), P(355.5, 247.5)], fill=_xc, width=RAD(1.3))
+        else:
+            d.text(P(64, 244), "搜索本区星屿名 / 物种 / 道具…", font=_sf, fill=(166, 152, 182, 255), anchor="lm")
+        # 卡片列表（2 列，可滚动）
+        top, bot = ISLE_LIST_TOP, ISLE_LIST_BOTTOM
+        if not items:
+            d.text(P(206, 420), "本区没有匹配的星屿" if qtxt else "暂无星屿数据", font=self.font(12),
+                   fill=(176, 162, 192, 255), anchor="mm")
+            if qtxt:
+                d.text(P(206, 444), "换个关键词，或切换上方其他地区", font=self.font(9.8), fill=(176, 162, 192, 255), anchor="mm")
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ld = ImageDraw.Draw(layer)
+        qlow = qtxt.lower()
+        for isle, (x0, y0, x1, y1) in zip(items, isle_grid_rects(len(items))):
+            yy0 = y0 - scroll
+            yy1 = y1 - scroll
+            if yy1 <= top or yy0 >= bot:
+                continue
+            hov = (hover == ("isle_card", isle["id"]))
+            # 岛屿实景图做卡片背景（已降饱和 + 压暗 + 圆角）
+            layer.alpha_composite(self._star_card_bg(isle, hov), (int(round(x0 * s)), int(round(yy0 * s))))
+            ld = ImageDraw.Draw(layer)
+            ld.rounded_rectangle(B((x0, yy0, x1, yy1)), RAD(16),
+                                 outline=(255, 176, 210, 255) if hov else (255, 255, 255, 92),
+                                 width=RAD(1.8) if hov else RAD(1.0))
+            _tsh = (24, 16, 42, 200)
+            ld.text(P(x0 + 12, yy0 + 23), isle["name"], font=self.font(13.5, True), fill=(255, 255, 255, 255),
+                    anchor="lm", stroke_width=RAD(0.9), stroke_fill=_tsh)
+            ld.text(P(x1 - 12, yy0 + 21), "›", font=self.font(15, True), fill=(255, 240, 248, 255),
+                    anchor="rm", stroke_width=RAD(0.6), stroke_fill=_tsh)
+            bio, pl, mi, ot = self.isles.island_total(isle)
+            parts = []
+            if bio:
+                parts.append("生物 %d" % bio)
+            if pl:
+                parts.append("植物 %d" % pl)
+            if mi:
+                parts.append("矿物 %d" % mi)
+            if ot:
+                parts.append("其他 %d" % ot)
+            _ssh = (22, 14, 40, 175)
+            ld.text(P(x0 + 12, yy0 + 46), self._ellipsize(self.font(9.2), " · ".join(parts), 142),
+                    font=self.font(9.2), fill=(252, 244, 255, 246), anchor="lm",
+                    stroke_width=RAD(0.55), stroke_fill=_ssh)
+            if qlow:
+                _m = [nm for nm in self.isles.names_of(isle) if qlow in nm.lower()]
+                _prev = ("命中：" + "、".join(_m)) if _m else "星屿名匹配"
+                _pcol = (255, 200, 228, 255)
+            else:
+                _sp = (isle.get("plants") or []) + (isle.get("minerals") or []) + (isle.get("items") or [])
+                if not _sp:
+                    _sp = (isle.get("fish") or []) + (isle.get("insects") or []) + (isle.get("coastal") or [])
+                _prev = "特产：" + "、".join(_sp)
+                _pcol = (242, 232, 250, 242)
+            ld.text(P(x0 + 12, yy0 + 67), self._ellipsize(self.font(9.0), _prev, x1 - x0 - 24),
+                    font=self.font(9.0), fill=_pcol, anchor="lm",
+                    stroke_width=RAD(0.55), stroke_fill=_ssh)
+            self.isle_card_rects.append((isle["id"], (x0, max(yy0, float(top)), x1, min(yy1, float(bot)))))
+        img.alpha_composite(layer.crop((0, int(top * s), W, int(bot * s))), (0, int(top * s)))
+        d = ImageDraw.Draw(img)
+        # 细滚动条
+        rows = (len(items) + ISLE_COLS - 1) // ISLE_COLS
+        content_h = rows * ISLE_CARD_H + max(0, rows - 1) * ISLE_CARD_GY
+        view_h = bot - top
+        if content_h > view_h:
+            track_top, track_bot = top + 4, bot - 4
+            th = track_bot - track_top
+            d.rounded_rectangle(B((384, track_top, 388, track_bot)), RAD(2), fill=(240, 232, 248, 255))
+            thumb_h = max(26, int(th * view_h / content_h))
+            mx = max(1, content_h - view_h)
+            ty = track_top + int((th - thumb_h) * max(0, min(scroll, mx)) / mx)
+            d.rounded_rectangle(B((384, ty, 388, ty + thumb_h)), RAD(2), fill=(255, 170, 203, 255))
+        self._draw_easter_line(d, s, P, RAD, getattr(self, "_cur_egg", ""))
+        return img
+
+    def _star_isle_detail(self, img, d, s, W, H, B, P, RAD, hover, isle_id, query="", scroll=0):
+        self.isle_card_rects = []
+        self.isle_region_rects = {}
+        self.last_list_rows = []
+        isle = self.isles.by_id.get(isle_id)
+        if isle is None:
+            return img
+        reg = self.isles.region_by_key.get(isle.get("region"), {})
+        # 返回按钮（与友邻详情同款）
+        rb = ISLE_BACK_RECT
+        hov = (hover == ("isle_back",))
+        d.rounded_rectangle(B(rb), RAD(14), fill=(255, 233, 243, 255) if hov else (248, 243, 253, 255),
+                            outline=(255, 168, 200, 255) if hov else (233, 221, 247, 255), width=RAD(1.0))
+        d.line([P(47, 125), P(40, 132), P(47, 139)], fill=PINK_TEXT, width=RAD(1.8), joint="curve")
+        d.text(P(55, 132), "返回", font=self.font(11, True), fill=PINK_TEXT, anchor="lm")
+        d.text(P(112, 132), self._ellipsize(self.font(16, True), isle["name"], 170), font=self.font(16, True), fill=INK, anchor="lm")
+        _rcol = (216, 86, 140, 255) if reg.get("season") else INK_SOFT
+        d.text(P(374, 133), "%s · %s" % (reg.get("tab", isle.get("region", "")), reg.get("status", "")),
+               font=self.font(9.4), fill=_rcol, anchor="rm")
+        bio, pl, mi, ot = self.isles.island_total(isle)
+        _bits = ["可获得 %d 项" % (bio + pl + mi + ot), "生物 %d" % bio, "植物 %d" % pl]
+        if mi:
+            _bits.append("矿物 %d" % mi)
+        if ot:
+            _bits.append("其他 %d" % ot)
+        d.text(P(34, 158), " · ".join(_bits), font=self.font(9.6), fill=INK_SOFT, anchor="lm")
+        # 分类明细：3 列图标墙（只列有内容的类别；内容区 y174..650 可滚动，顶部返回/标题固定）
+        top, bot = ISLE_DETAIL_TOP, ISLE_DETAIL_BOTTOM
+        qlow = (query or "").strip().lower()
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ld = ImageDraw.Draw(layer)
+        f_pill = self.font(9.6, True)
+        f_name = self.font(9.2)
+        f_name_hit = self.font(9.2, True)
+        y = 0.0
+        for key, label, bg, fg in self._ISLE_SECTIONS:
+            names = isle.get(key) or []
+            if not names:
+                continue
+            txt = "%s · %d" % (label, len(names))
+            pw = f_pill.getlength(txt) / s + 20
+            py = top + y - scroll
+            ld.rounded_rectangle(B((ISLE_TILE_X0, py, ISLE_TILE_X0 + pw, py + 22)), RAD(11), fill=bg)
+            ld.text(P(ISLE_TILE_X0 + pw / 2, py + 10.5), txt, font=f_pill, fill=fg, anchor="mm")
+            y += _ISLE_SECTION_HEAD_H
+            for i, nm in enumerate(names):
+                row, col = divmod(i, ISLE_TILE_COLS)
+                tx = ISLE_TILE_X0 + col * (ISLE_TILE_W + ISLE_TILE_GX)
+                ty = top + y + row * (ISLE_TILE_H + ISLE_TILE_GY) - scroll
+                if ty + ISLE_TILE_H < top - 1 or ty > bot + 1:
+                    continue
+                _hit = bool(qlow and qlow in nm.lower())
+                if _hit:
+                    ld.rounded_rectangle(B((tx, ty, tx + ISLE_TILE_W, ty + ISLE_TILE_H)), RAD(14),
+                                         fill=(255, 240, 248, 255), outline=(255, 154, 196, 255), width=RAD(1.6))
+                else:
+                    ld.rounded_rectangle(B((tx, ty, tx + ISLE_TILE_W, ty + ISLE_TILE_H)), RAD(14),
+                                         fill=(252, 249, 255, 255), outline=(237, 227, 247, 255), width=RAD(1.0))
+                th = self._star_item_thumb(nm, ISLE_TILE_W - 14, ISLE_TILE_IMG_H)
+                if th is not None:
+                    px = int(round((tx + ISLE_TILE_W / 2) * s - th.width / 2))
+                    py2 = int(round((ty + 6 + ISLE_TILE_IMG_H / 2) * s - th.height / 2))
+                    layer.alpha_composite(th, (px, py2))
+                    ld = ImageDraw.Draw(layer)
+                fnt = f_name_hit if _hit else f_name
+                ld.text(P(tx + ISLE_TILE_W / 2, ty + 61), self._ellipsize(fnt, nm, ISLE_TILE_W - 8),
+                        font=fnt, fill=PINK_TEXT if _hit else (86, 66, 106, 255), anchor="mm")
+            rows = (len(names) + ISLE_TILE_COLS - 1) // ISLE_TILE_COLS
+            y += rows * ISLE_TILE_H + max(0, rows - 1) * ISLE_TILE_GY + _ISLE_SECTION_GAP_BOTTOM
+        img.alpha_composite(layer.crop((0, int(top * s), W, int(bot * s))), (0, int(top * s)))
+        d = ImageDraw.Draw(img)
+        content_h = isle_detail_content_height(isle)
+        view_h = bot - top
+        if content_h > view_h:
+            track_top, track_bot = top + 4, bot - 4
+            th = track_bot - track_top
+            d.rounded_rectangle(B((384, track_top, 388, track_bot)), RAD(2), fill=(240, 232, 248, 255))
+            thumb_h = max(26, int(th * view_h / content_h))
+            mx = max(1, content_h - view_h)
+            ty = track_top + int((th - thumb_h) * max(0, min(scroll, mx)) / mx)
+            d.rounded_rectangle(B((384, ty, 388, ty + thumb_h)), RAD(2), fill=(255, 170, 203, 255))
         return img
 
     # ============================================================ 友邻页 ====
@@ -1253,6 +1921,275 @@ class Renderer:
                fill=(172, 156, 190, 255), anchor="mm")
         return img
 
+    # ============================================================ 备忘录页 ====
+    def _line_icon(self, name, col, size):
+        """备忘录页 / 气泡用的线条图标：timer（秒表）、note（便签）、pencil（铅笔）。带缓存。"""
+        key = (name, col, int(size))
+        if key in self._line_icon_cache:
+            return self._line_icon_cache[key]
+        ss = 4
+        S = max(16, int(size) * ss)
+        c = S / 2.0
+        im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        dr = ImageDraw.Draw(im)
+        w = max(2, int(round(S * 0.075)))
+        if name == "timer":
+            cx, cy, r = c, c + S * 0.055, S * 0.265
+            dr.ellipse((cx - r, cy - r, cx + r, cy + r), outline=col, width=w)
+            dr.line((c, c - S * 0.40, c, c - S * 0.24), fill=col, width=w)
+            dr.line((c - S * 0.10, c - S * 0.40, c + S * 0.10, c - S * 0.40), fill=col, width=w)
+            dr.line((cx + r * 0.72, cy - r * 0.72, cx + r * 1.02, cy - r * 1.02), fill=col, width=w)
+            dr.line((cx, cy, cx, cy - r * 0.55), fill=col, width=w)
+            dr.line((cx, cy, cx + r * 0.43, cy + r * 0.20), fill=col, width=w)
+            dr.ellipse((cx - w * 0.5, cy - w * 0.5, cx + w * 0.5, cy + w * 0.5), fill=col)
+        elif name == "note":
+            x0, y0, x1, y1 = S * 0.20, S * 0.15, S * 0.80, S * 0.85
+            dr.rounded_rectangle((x0, y0, x1, y1), radius=S * 0.08, outline=col, width=w)
+            fold = S * 0.18
+            dr.line([(x1 - fold, y0), (x1, y0 + fold), (x1 - fold, y0 + fold), (x1 - fold, y0)],
+                    fill=col, width=w, joint="curve")
+            for i, frac in enumerate((0.43, 0.56, 0.69)):
+                ly = S * frac
+                dr.line((S * 0.32, ly, S * (0.68 if i < 2 else 0.55), ly), fill=col, width=w)
+        elif name == "pencil":
+            x0, y0, x1, y1 = S * 0.24, S * 0.76, S * 0.72, S * 0.28
+            dr.line((x0, y0, x1, y1), fill=col, width=int(w * 1.15))
+            dr.line((x0, y0, x0 + S * 0.02, y0 - S * 0.13), fill=col, width=w)
+            dr.line((x0, y0, x0 + S * 0.13, y0 - S * 0.02), fill=col, width=w)
+            dr.line((x0 + S * 0.36, y0 - S * 0.36, x0 + S * 0.52, y0 - S * 0.52), fill=col, width=w)
+        out = im.resize((int(size), int(size)), Image.Resampling.LANCZOS)
+        self._line_icon_cache[key] = out
+        return out
+
+    def _wrap_note(self, font, text, max_w, max_lines=8):
+        s = self.S
+        out = []
+        for para in str(text or "").split("\n"):
+            if para == "":
+                out.append("")
+                continue
+            cur = ""
+            for ch in para:
+                if font.getlength(cur + ch) / s <= max_w or not cur:
+                    cur += ch
+                else:
+                    out.append(cur)
+                    cur = ch
+            if cur:
+                out.append(cur)
+        if not out:
+            return []
+        if len(out) > max_lines:
+            out = out[:max_lines]
+            out[-1] = self._ellipsize(font, out[-1] + "…", max_w)
+        return out
+
+    def _memo_page(self, img, d, s, W, H, B, P, RAD, hover, memo, note_editing=False):
+        from memo import fmt_hms
+        m = memo or {}
+        st = str(m.get("state", "idle"))
+        dur = int(m.get("duration", 0) or 0)
+        rem = int(m.get("remaining", 0) or 0)
+        prog = max(0.0, min(1.0, float(m.get("progress", 0.0) or 0.0)))
+        hint = str(m.get("hint", "") or "")
+        note = str(m.get("note", "") or "")
+        time_editing = bool(m.get("time_editing", False))
+        # 页面标题
+        d.text(P(34, 136), "备忘录", font=self.font(14.5, True), fill=INK, anchor="lm")
+        _hw = self.font(14.5, True).getlength("备忘录") / s
+        d.text(P(34 + _hw + 8, 137), "肥料筒计时 · 便签", font=self.font(9.8), fill=INK_SOFT, anchor="lm")
+        # ---------------- 肥料筒计时卡 ----------------
+        _tb = B(MEMO_TIMER_CARD)
+        card = _round_surface(_tb, RAD(20), (255, 253, 255), (250, 244, 255),
+                              outline=(240, 226, 249, 255), ow=RAD(1.0))
+        img.alpha_composite(card, (_tb[0], _tb[1]))
+        d = ImageDraw.Draw(img)
+        ic = self._line_icon("timer", (206, 92, 140, 255), int(24 * s))
+        img.alpha_composite(ic, P(48, 168))
+        d = ImageDraw.Draw(img)
+        d.text(P(80, 180), "肥料筒计时", font=self.font(15, True), fill=INK, anchor="lm")
+        stat_lbl = {"idle": "待开始", "running": "计时中", "done": "已完成"}.get(st, "待开始")
+        sf = self.font(9.2, True)
+        sw = sf.getlength(stat_lbl) / s + 22
+        d.rounded_rectangle(B((366 - sw, 168, 366, 191)), RAD(11),
+                            fill=(255, 231, 242, 255) if st != "idle" else (244, 237, 252, 255))
+        d.text(P(366 - sw / 2, 179.0), stat_lbl, font=sf,
+               fill=PINK_TEXT if st != "idle" else (136, 118, 158, 255), anchor="mm")
+        # 大号时间 / 到点提示
+        if st == "done":
+            d.text(P(206, 222), "可以收肥料了", font=self.font(25, True), fill=(224, 78, 138, 255), anchor="mm")
+        else:
+            big = fmt_hms(rem if st == "running" else dur)
+            d.text(P(206, 223), big, font=self.font(33, True),
+                   fill=(75, 58, 87, 255) if st == "idle" else (198, 76, 132, 255), anchor="mm")
+        # 精确时间胶囊 / 状态信息胶囊
+        tr = MEMO_TIME_RECT
+        if st == "idle":
+            thov = hover == ("memo_time",)
+            tediting = bool(m.get("time_editing", False))
+            d.rounded_rectangle(B(tr), RAD(14), fill=(246, 240, 250, 255),
+                                outline=(255, 160, 198, 255) if (thov or tediting) else (229, 216, 244, 255),
+                                width=RAD(1.4) if (thov or tediting) else RAD(1.0))
+            pic = self._line_icon("pencil", (176, 142, 190, 255), int(13 * s))
+            img.alpha_composite(pic, P(139, 257))
+            d = ImageDraw.Draw(img)
+            if not time_editing:
+                d.text(P(208, 263.5), fmt_hms(dur), font=self.font(10.8, True), fill=(96, 76, 116, 255), anchor="mm")
+        elif st == "running":
+            d.rounded_rectangle(B(tr), RAD(14), fill=(255, 241, 248, 255), outline=(255, 198, 222, 255), width=RAD(1.0))
+            _end = time.strftime("%H:%M", time.localtime(float(m.get("end_at") or 0)))
+            d.text(P(206, 263.5), "结束时间 %s" % _end, font=self.font(10.0, True), fill=(186, 86, 132, 255), anchor="mm")
+        else:
+            d.rounded_rectangle(B(tr), RAD(14), fill=(255, 243, 249, 255), outline=(255, 205, 226, 255), width=RAD(1.0))
+            d.text(P(206, 263.5), "本次时长 " + fmt_hms(dur), font=self.font(9.8, True), fill=(186, 86, 132, 255), anchor="mm")
+        # 提示行
+        if hint:
+            _ht, _hc = hint, (206, 92, 138, 255)
+        elif st == "idle":
+            _ht, _hc = "拖动滑块调时 · 点时间可精确输入（最长 24:00:00）", INK_SOFT
+        elif st == "running":
+            _ht, _hc = "到点会提醒你 · 只可取消本次计时", INK_SOFT
+        else:
+            _ht, _hc = "点「取消」清除提醒，或点「开始计时」再来一轮", INK_SOFT
+        d.text(P(206, 292), self._ellipsize(self.font(8.8), _ht, 328), font=self.font(8.8), fill=_hc, anchor="mm")
+        # 滑块 / 进度条
+        x0, x1, y = MEMO_SLIDER_X0, MEMO_SLIDER_X1, MEMO_SLIDER_Y
+        d.rounded_rectangle(B((x0, y - 3, x1, y + 3)), RAD(3), fill=(232, 223, 244, 255))
+        thx = x0 + (x1 - x0) * prog
+        if thx > x0 + 1:
+            d.rounded_rectangle(B((x0, y - 3, thx, y + 3)), RAD(3), fill=(255, 150, 190, 255))
+        active_slider = (st == "idle") and (hover == ("memo_slider",))
+        _tr = 9 if active_slider else 8
+        d.ellipse(B((thx - _tr, y - _tr, thx + _tr, y + _tr)), fill=(255, 255, 255, 255),
+                  outline=(255, 138, 180, 255), width=RAD(2.2))
+        d.ellipse(B((thx - 2.2, y - 2.2, thx + 2.2, y + 2.2)), fill=(255, 138, 180, 255))
+        _lf = self.font(8.2)
+        for frac, lab in ((0.0, "0h"), (0.25, "6h"), (0.5, "12h"), (0.75, "18h"), (1.0, "24h")):
+            d.text(P(x0 + (x1 - x0) * frac, 324), lab, font=_lf, fill=(160, 144, 178, 255), anchor="mm")
+        # 按钮：取消 / 开始计时（只有一个筒，不做暂停/多个）
+        start_enabled = (st != "running") and dur > 0
+        cancel_enabled = st in ("running", "done")
+        cr = MEMO_CANCEL_RECT
+        chov = cancel_enabled and hover == ("memo_cancel",)
+        d.rounded_rectangle(B(cr), RAD(15), fill=(255, 236, 245, 255) if chov else (250, 246, 255, 255),
+                            outline=(255, 160, 198, 255) if chov else (229, 216, 244, 255), width=RAD(1.2))
+        d.text(P((cr[0] + cr[2]) / 2, (cr[1] + cr[3]) / 2 - 0.5), "取消", font=self.font(12, True),
+               fill=(206, 80, 134, 255) if cancel_enabled else (196, 184, 210, 255), anchor="mm")
+        sr = MEMO_START_RECT
+        shov = start_enabled and hover == ("memo_start",)
+        if start_enabled:
+            _sb = B(sr)
+            bt = _round_surface(_sb, RAD(15), (255, 166, 198) if shov else (255, 149, 187),
+                                (255, 124, 170) if shov else (255, 110, 158))
+            img.alpha_composite(bt, (_sb[0], _sb[1]))
+            d = ImageDraw.Draw(img)
+            _tc = (255, 255, 255, 255)
+        else:
+            d.rounded_rectangle(B(sr), RAD(15), fill=(240, 232, 248, 255))
+            _tc = (178, 162, 194, 255)
+        d.text(P((sr[0] + sr[2]) / 2, (sr[1] + sr[3]) / 2 - 0.5), "开始计时", font=self.font(12, True), fill=_tc, anchor="mm")
+        # ---------------- 便签卡 ----------------
+        _nb = B(MEMO_NOTE_CARD)
+        ncard = _round_surface(_nb, RAD(20), (255, 252, 244), (255, 247, 235),
+                               outline=(248, 224, 205, 255), ow=RAD(1.0))
+        img.alpha_composite(ncard, (_nb[0], _nb[1]))
+        d = ImageDraw.Draw(img)
+        # 顶部小胶带装饰
+        _tw, _th = int(72 * s), int(18 * s)
+        tape = Image.new("RGBA", (_tw, _th), (0, 0, 0, 0))
+        _td = ImageDraw.Draw(tape)
+        _td.rounded_rectangle((0, 0, _tw - 1, _th - 1), radius=int(4 * s), fill=(255, 178, 208, 160))
+        _td.line([(int(_tw * 0.22), 0), (int(_tw * 0.10), _th)], fill=(255, 255, 255, 110), width=int(3 * s))
+        _td.line([(int(_tw * 0.72), 0), (int(_tw * 0.60), _th)], fill=(255, 255, 255, 110), width=int(3 * s))
+        tape = tape.rotate(-3, resample=Image.Resampling.BICUBIC, expand=True)
+        img.alpha_composite(tape, (int(206 * s - tape.width / 2), int(406 * s - tape.height / 2)))
+        d = ImageDraw.Draw(img)
+        _ni = self._line_icon("note", (150, 112, 170, 255), int(23 * s))
+        img.alpha_composite(_ni, P(48, 420))
+        d = ImageDraw.Draw(img)
+        d.text(P(80, 432), "便签", font=self.font(14.5, True), fill=INK, anchor="lm")
+        if note_editing:
+            d.text(P(366, 432), "编辑中…", font=self.font(9.2, True), fill=PINK_TEXT, anchor="rm")
+        else:
+            _pi = self._line_icon("pencil", (176, 142, 190, 255), int(13 * s))
+            img.alpha_composite(_pi, P(324, 425))
+            d = ImageDraw.Draw(img)
+            d.text(P(366, 432), "点此编辑", font=self.font(9.0), fill=(166, 148, 184, 255), anchor="rm")
+        # 横线纸 + 便签内容
+        _body_y = 454.0
+        for i in range(8):
+            ly = _body_y + i * 22 + 18
+            d.line([P(50, ly), P(362, ly)], fill=(244, 231, 217, 255), width=RAD(1.0))
+        if not note_editing:
+            _nf = self.font(10.8)
+            if not note.strip():
+                d.text(P(50, _body_y + 1), "点这里记点什么……", font=_nf, fill=(186, 170, 180, 255), anchor="la")
+            else:
+                _nl = self._wrap_note(_nf, note, 310, max_lines=8)
+                for i, ln in enumerate(_nl):
+                    d.text(P(50, _body_y + i * 22 - 1), ln, font=_nf, fill=(82, 64, 98, 255), anchor="la")
+        return img
+
+    def render_memo_bubble(self, tail="left"):
+        """最小化时到点气泡：带小尖尖的真实气泡形状，只保留居中主文字（左尖/右尖两版）。"""
+        key = ("bubble", tail, self.S)
+        if key in self._bubble_cache:
+            return self._bubble_cache[key]
+        s = 2
+        Wb, Hb = MEMO_BUBBLE_SIZE
+        Wp, Hp = Wb * s, Hb * s
+
+        def B(b):
+            return [int(round(v * s)) for v in b]
+
+        def P(x, y):
+            return (int(round(x * s)), int(round(y * s)))
+
+        def RAD(v):
+            return max(1, int(round(v * s)))
+
+        # 1) 气泡形状蒙版：圆角主体 + 顶部小尖尖（指向图标）
+        mask = Image.new("L", (Wp, Hp), 0)
+        md = ImageDraw.Draw(mask)
+        md.rounded_rectangle(B((4, 16, Wb - 4, Hb - 5)), RAD(17), fill=255)
+        if tail == "right":
+            poly = [(158, 3), (126, 20), (152, 20)]
+        else:
+            poly = [(18, 3), (50, 20), (24, 20)]
+        md.polygon([P(x, y) for x, y in poly], fill=255)
+        # 2) 柔和阴影
+        sh_mask = Image.new("L", (Wp, Hp), 0)
+        sh_mask.paste(mask, (int(round(1.5 * s)), int(round(2.5 * s))))
+        sh_blur = sh_mask.filter(ImageFilter.GaussianBlur(RAD(3.0)))
+        img = Image.new("RGBA", (Wp, Hp), (0, 0, 0, 0))
+        shadow = Image.new("RGBA", (Wp, Hp), (110, 64, 104, 255))
+        shadow.putalpha(sh_blur.point(lambda v: int(v * 0.34)))
+        img.alpha_composite(shadow)
+        # 3) 粉色描边（形状膨胀 - 原形状）
+        k = max(3, int(round(1.6 * s)) * 2 + 1)
+        dil = mask.filter(ImageFilter.MaxFilter(k))
+        oa = np.clip(np.asarray(dil).astype(np.int16) - np.asarray(mask).astype(np.int16), 0, 255).astype(np.uint8)
+        outline = Image.new("RGBA", (Wp, Hp), (255, 164, 202, 255))
+        outline.putalpha(Image.fromarray(oa, "L"))
+        img.alpha_composite(outline)
+        # 4) 白粉渐变填充
+        arr = np.zeros((Hp, Wp, 4), dtype=np.uint8)
+        top = np.array([255.0, 253.0, 255.0])
+        bot = np.array([255.0, 242.0, 250.0])
+        tt = np.linspace(0.0, 1.0, Hp, dtype=np.float32)[:, None, None]
+        arr[:, :, :3] = (top[None, None, :] * (1.0 - tt) + bot[None, None, :] * tt).astype(np.uint8)
+        arr[:, :, 3] = 255
+        fill = Image.fromarray(arr, "RGBA")
+        fill.putalpha(mask)
+        img.alpha_composite(fill)
+        # 5) 只保留主文字，水平垂直居中
+        d = ImageDraw.Draw(img)
+        d.text(P(Wb / 2.0, (16 + Hb - 5) / 2.0), "可以收肥料了", font=self.font(14.0, True),
+               fill=(88, 58, 104, 255), anchor="mm")
+        out = self._down(img)
+        self._bubble_cache[key] = out
+        return out
+
     def _settings_page(self, img, d, s, W, H, B, P, RAD, hover, st):
         d.text(P(34, 133), "设置", font=self.font(16, True), fill=INK, anchor="lm")
         self.settings_toggle_rects = {}
@@ -1355,9 +2292,35 @@ class Renderer:
         if tip:
             d.text(P(364, 270.5), self._ellipsize(self.font(9.5), tip, 190), font=self.font(9.5), fill=tcol2, anchor="rm")
 
+        # ---------- 到点气泡（肥料筒计时）：一直显示 / 只显示 10 秒 ----------
+        _bb = B(MEMO_SET_CARD)
+        bpanel = _round_surface(_bb, RAD(17), (250, 246, 255), (255, 246, 250),
+                                outline=(238, 226, 250, 255), ow=RAD(1.0))
+        img.alpha_composite(bpanel, (_bb[0], _bb[1]))
+        d = ImageDraw.Draw(img)
+        d.text(P(48, 402), "到点气泡", font=self.font(12.5, True), fill=INK, anchor="lm")
+        d.text(P(366, 403), "肥料筒计时到点 · 小助手收起时", font=self.font(8.8), fill=INK_SOFT, anchor="rm")
+        cur_bubble = int(st.get("memo_bubble", 0) or 0)
+        for _key, _rect in MEMO_BUBBLE_RECTS.items():
+            _label = "一直显示" if _key == "always" else "只显示 10 秒"
+            _sel = (cur_bubble == 0 and _key == "always") or (cur_bubble == 10 and _key == "10")
+            _hov = hover == ("set_bubble", _key)
+            if _sel:
+                _pb2 = B(_rect)
+                lay = _round_surface(_pb2, RAD(13), (255, 149, 187), (255, 110, 158))
+                img.alpha_composite(lay, (_pb2[0], _pb2[1]))
+                d = ImageDraw.Draw(img)
+                _tc2 = (255, 255, 255, 255)
+            else:
+                d.rounded_rectangle(B(_rect), RAD(13), fill=(255, 243, 249, 255) if _hov else (248, 243, 253, 255),
+                                    outline=(255, 168, 200, 255) if _hov else (231, 219, 246, 255), width=RAD(1.0))
+                _tc2 = (150, 112, 168, 255) if _hov else (132, 114, 152, 255)
+            d.text(P((_rect[0] + _rect[2]) / 2, (_rect[1] + _rect[3]) / 2 - 0.5), _label,
+                   font=self.font(11.0, _sel), fill=_tc2, anchor="mm")
+
         # ---------- 可折叠：作者说明 / 版本更新内容 ----------
         opened = str(st.get("set_open", "") or "")
-        acc_y = 382
+        acc_y = 460
         ax0, ax1 = 32, 380
 
         def section(key, title, items):

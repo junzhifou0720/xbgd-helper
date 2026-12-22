@@ -26,9 +26,9 @@ DIST = os.path.join(HERE, "dist")
 TOP = "星布谷地小助手"
 
 FILES = ["app.py", "ui.py", "store.py", "creatures.py", "flowers.py", "neighbors.py", "scan.py", "winocr.ps1",
-         "updater.py", "miyoushe.py", "version.py", "update_config.json", "README.md"]
-DATA_FILES = ["recipes.json", "creatures.json", "flowers.json", "neighbors.json", "app_icon_store.png",
-              "color_confirm.json"]
+         "updater.py", "miyoushe.py", "starisles.py", "memo.py", "version.py", "update_config.json", "README.md"]
+DATA_FILES = ["recipes.json", "creatures.json", "flowers.json", "neighbors.json", "star_isles.json",
+              "app_icon_store.png", "color_confirm.json"]
 DATA_DIRS = ["icons", "creature_icons", "flower_icons", "neighbor_avatars", "neighbor_standees", "neighbor_items"]
 
 
@@ -80,6 +80,14 @@ def main():
         for fn in sorted(os.listdir(dd)):
             if fn.lower().endswith(".png"):
                 rel_files.append("data/%s/%s" % (d, fn))
+    # 星屿图片包：36 岛屿图 + 121 动物 + 40 植物 + 4 矿物 + 1 贝壳（webp，202 张）
+    _img_root = os.path.join(HERE, "data", "star_images")
+    if os.path.isdir(_img_root):
+        for _root, _dirs, _files in os.walk(_img_root):
+            _dirs[:] = sorted(d for d in _dirs if d != "__pycache__")
+            for _fn in sorted(_files):
+                if _fn.lower().endswith((".webp", ".png", ".jpg", ".jpeg")):
+                    rel_files.append(os.path.relpath(os.path.join(_root, _fn), HERE).replace("\\", "/"))
 
     manifest_files = []
     with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as z:

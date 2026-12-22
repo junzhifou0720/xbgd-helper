@@ -1,19 +1,19 @@
 {
- "version": "0.20.1",
- "tag": "v0.20.1",
- "date": "2026-12-21",
- "notes": "v0.20.1 启动方式改为 EXE：双击「星布谷地小助手.exe」即可，无需安装 Python，不再使用 start.bat\n1. 增加部分页面红点提示，检查更新等\n2. 增加米游社登录界面，登录后可查看绑定角色信息及星布谷地签到\n3. 优化界面显示内容，筛选机制搜索机制等\n4. 优化界面特效\n提示：请完整解压后再运行，不要删除 _runtime 文件夹；旧版用户需下载本次完整压缩包一次。",
+ "version": "0.21.0",
+ "tag": "v0.21.0",
+ "date": "2026-12-22",
+ "notes": "1. 更新奇迹菜获取渠道及有概率升级的菜的目标菜，现在点击一道菜你就可以知道它有概率做出什么更高级的菜或者奇迹盛宴\n2. 增加星屿查看界面可以看到各个星屿及星屿内可获取的物品\n3. 增加备忘录功能及肥料筒计时功能，可以写一些自己要记的东西，以及肥料筒到时间的提醒\n4. 优化整体界面，设置和米游社迁移至右上角，整体界面优化",
  "launcher": "星布谷地小助手.exe",
  "files": [
   {
    "path": "app.py",
-   "sha256": "443f3b87b0d6faada98da28d0896931b3e166b86b05fe45e1d8cdf05ad18eef4",
-   "size": 82070
+   "sha256": "6509896a61a880ee11722563d362519f419803fba6fe9fbf1e8988f4fcf3d143",
+   "size": 102435
   },
   {
    "path": "ui.py",
-   "sha256": "ac78d0a1b2e5d9ff8fb0698bd00298180a5541e7b7c545ca0294d1ec35880041",
-   "size": 105006
+   "sha256": "eb0a9aa8259a4b570df4be9c266f4a74245fc164f39d80f28731fb6e2974f758",
+   "size": 156963
   },
   {
    "path": "store.py",
@@ -56,8 +56,18 @@
    "size": 27952
   },
   {
+   "path": "starisles.py",
+   "sha256": "23d53d71e55922b9c05b4d0cc8a77b307d459a3037b60c7584340184ca75e5ef",
+   "size": 3288
+  },
+  {
+   "path": "memo.py",
+   "sha256": "5a30467a11ba5ff5a7088d6aad33484110a518fb61b5a5a57e3194206639cfef",
+   "size": 6505
+  },
+  {
    "path": "version.py",
-   "sha256": "5fb59ef0b541d26b0dbd6d42d3281cd11a366f1a389c4e3298b963ddf89ddd4a",
+   "sha256": "001a993c2cffc62cccb88c60c16d4594ec4526a0f78771ef1466946c749c6018",
    "size": 132
   },
   {
@@ -67,13 +77,13 @@
   },
   {
    "path": "README.md",
-   "sha256": "ba8f1418c3c951bd718f791dd25ed3d244520d23229f9706fe5ed8f1d95f3432",
-   "size": 39244
+   "sha256": "d8b8aa32a4d0989c995cf83defdcb151abeecf884dee8f408978fda4e6f35cb9",
+   "size": 61033
   },
   {
    "path": "data/recipes.json",
-   "sha256": "4b6076c3384cee3468501cbd36a45c26a49d689785334153bcccd518a044e7da",
-   "size": 123664
+   "sha256": "14dbba4c894e55e346352da389c7c55f4779ab9128dd0fc8f2eedcc7aae43764",
+   "size": 130678
   },
   {
    "path": "data/creatures.json",
@@ -89,6 +99,11 @@
    "path": "data/neighbors.json",
    "sha256": "ad1ad86110bcc0f65dcde3dfdb1fcdaf4ec54f18a89ed3f653365c5ecb17b3a0",
    "size": 17383
+  },
+  {
+   "path": "data/star_isles.json",
+   "sha256": "03b8641af1726d8d27fe8690340bba1a36f4c7f43780c98726414f8408aa7793",
+   "size": 22212
   },
   {
    "path": "data/app_icon_store.png",
@@ -3389,6 +3404,1016 @@
    "path": "data/neighbor_items/yellowbloom-potted-cactus.png",
    "sha256": "d2628752aa6e2bbdd182f1278b3b771bfdfc4b72a5f0e78633a4dce4c34c4ce5",
    "size": 24640
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/塔法T31区/033_栅栏屿.webp",
+   "sha256": "c00dc21803d16a67ea5baa7b663293db7a6436f0d7ae1f9b5e99585bc6983eb6",
+   "size": 70676
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/塔法T31区/035_高瀑屿.webp",
+   "sha256": "4eef5a4aae09060716451064900423f5399e7573c1a540f9f6d227c9c2abd947",
+   "size": 68926
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/塔法T31区/038_夜虫屿.webp",
+   "sha256": "6c145125d362e4133858ef4b3b67f5bccd1c19a4b84306296b587a4b58feceb8",
+   "size": 60052
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/塔法T31区/041_夜市屿.webp",
+   "sha256": "fa8914d0d3d4afa9b84034cad7f9ddde2c13dfa8ce550fa88f7d0b4364e306ce",
+   "size": 58580
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/塔法T31区/042_小罐屿.webp",
+   "sha256": "96f79477a9cc98529418b5dbf77dd8048683c680bb30b5b00a9691f23728edea",
+   "size": 61594
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/塔法T31区/047_夜岸屿.webp",
+   "sha256": "1e5d27a051b822116744ccd1704ef4b6959370b5286ae8cb46972518b4b0cc26",
+   "size": 63458
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/塔法T31区/051_蓝洞屿.webp",
+   "sha256": "8c621db66e7b744cb57f15d0fd8fc0d2e13e4336188d7afaab0c966c391a069e",
+   "size": 54862
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/塔法T31区/075_陶罐之屿.webp",
+   "sha256": "03e3295c1e0c658efee914ef22dce1a44a282eb6a4148e0ce0b5133b4b800683",
+   "size": 65244
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/塔法T31区/089_矿谷屿.webp",
+   "sha256": "6a2a92a02632eb37cde705e3ac8a9b24e15444e53cf759d40dc2a442e5203a25",
+   "size": 68112
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/塔法T31区/094_果园屿.webp",
+   "sha256": "937c61dc62524b8f7b757fdb63cf921ff0c26f898e1eb504dd2e88d717df1b9f",
+   "size": 63618
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/塔法T31区/121_港岸屿.webp",
+   "sha256": "1b7a993ea90ea4ec5ef8e656412945df4f7768f144e336c30b26cc1fe29fff7d",
+   "size": 56664
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/塔法T31区/129_掌刺屿.webp",
+   "sha256": "480f55b2711b6abf8cdf14c636a5b419635bd991376196e032fc7e550dd4e334",
+   "size": 71478
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/沐雪季·禾夏H84区/003_小湖屿.webp",
+   "sha256": "3775e69491687b8b54845e014ba7ad64d4421d598555184fc2237f3bdb24e957",
+   "size": 67194
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/沐雪季·禾夏H84区/023_雪涛屿.webp",
+   "sha256": "ac9760b49dc220699ef1bc5a165f57ad3a2082bb5a9079250d71591927701c15",
+   "size": 55410
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/沐雪季·禾夏H84区/026_雪泉屿.webp",
+   "sha256": "6665f536b87c86a86c17db8266331398de489df8c555e59c38677028bcf1fc33",
+   "size": 66690
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/沐雪季·禾夏H84区/029_松泉屿.webp",
+   "sha256": "ca144f470ea1bc8dbca78820ad11721c156683af621aa474fa01c60f33f2d731",
+   "size": 69328
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/沐雪季·禾夏H84区/030_路之屿.webp",
+   "sha256": "954a640f9460f151f69a34e0474d23f0428fed2533c2051f49e63c6186553106",
+   "size": 60754
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/沐雪季·禾夏H84区/037_田园屿.webp",
+   "sha256": "05e63141b4921ad6299d27f37444f930f87120c5e2b0a121205d3e3e1a14c232",
+   "size": 68698
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/沐雪季·禾夏H84区/065_雪原屿.webp",
+   "sha256": "93d9cf3b4b23a68ee532010cd82e133a832adc8730c764745883724e1ac4e45c",
+   "size": 69280
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/沐雪季·禾夏H84区/086_海滩屿.webp",
+   "sha256": "ec5828656e2a0ba4791943c2d8861dc31a39d16021ff1e1abf8bc3d883b2cb8c",
+   "size": 67836
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/沐雪季·禾夏H84区/088_雪矿屿.webp",
+   "sha256": "6f99b2ff420621452d8e95b0d5cb5196790ea1c5f749280a6c8ef66b3ff11e1d",
+   "size": 62106
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/沐雪季·禾夏H84区/104_雪栈之屿.webp",
+   "sha256": "e102252d83d3585b5c8ce880d05a1089c02f194bec0dd5bc1e0e84a84ddeef10",
+   "size": 68564
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/沐雪季·禾夏H84区/116_雪莓屿.webp",
+   "sha256": "db50dbd8a070da395e02e9f166e5b1b60a6d085c466544ff2c8dda8c173d9449",
+   "size": 67956
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/沐雪季·禾夏H84区/124_龙虾屿.webp",
+   "sha256": "db4d2f5fce6fed65b156f5e345601cc06bdcbf82a68583ef16e004e42b6e5fba",
+   "size": 59164
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/禾夏H83区/009_双滩屿.webp",
+   "sha256": "a026914f8f83714e499f8efeb4bf4e117f25572c2d01861844222e034ce10a1e",
+   "size": 54494
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/禾夏H83区/010_水车屿.webp",
+   "sha256": "9f76578644f707198ec9f5eb5eb10b709cc7ff96bb441744cef11d3f28d5a22a",
+   "size": 66728
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/禾夏H83区/016_小屋屿.webp",
+   "sha256": "cb73e5b45bea8a5a32730c4f06927b02009ea3d6e87868ff21fe55cc3325bbd7",
+   "size": 61916
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/禾夏H83区/021_秋风屿.webp",
+   "sha256": "4bf8c31e162dddacf90c475401a7c9390835dd7aa1d40df7458ad525c5fea9d3",
+   "size": 72364
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/禾夏H83区/024_篝夜屿.webp",
+   "sha256": "eceb804d88c9771196afdc90805d98db60e5b74a19a13bf8abad3c6446402717",
+   "size": 57828
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/禾夏H83区/028_灰矿屿.webp",
+   "sha256": "b37dde5f3a4d0f848e7a6a3da7c2f52b0020a9ada23e596729816d2a24e3579a",
+   "size": 65374
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/禾夏H83区/031_礁石屿.webp",
+   "sha256": "e7e61b3c154051409c22bbcdd9691a77acd935dce022e93e1e82dc3d80db67af",
+   "size": 53814
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/禾夏H83区/067_海滨屿.webp",
+   "sha256": "17b5e71b9b731c4c8add0c123fc70c244c5b5e07a10bb9576a3e1c5ecb96cd69",
+   "size": 64128
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/禾夏H83区/087_竹夜屿.webp",
+   "sha256": "056e878ac59ab3bbc6f1f48b2b3d2b5483c2dfbda5db44ba78e34af8053f2abf",
+   "size": 61780
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/禾夏H83区/097_湖心屿.webp",
+   "sha256": "bc70ac4163bbad758708d38fc61bf11e5eb20db7a9a737dd046ed9402dc63f63",
+   "size": 67716
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/禾夏H83区/117_花园之屿.webp",
+   "sha256": "1070ef239aa8891480fc35716e5b7b83d55aa0dfa6c6a433daa65462ae0be724",
+   "size": 68538
+  },
+  {
+   "path": "data/star_images/01_岛屿地图/禾夏H83区/125_蒜园屿.webp",
+   "sha256": "35646cb1dcb91f24680b8fd8f62610ead3b25e5d0315dd5ea4bcfed185b36e2e",
+   "size": 70804
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44052_独角仙.webp",
+   "sha256": "8d7fd70051b8ff4a95d9a5d02ac7cfbf0107f7db73ca20cfc761e99b84af4452",
+   "size": 5902
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44057_晓褐蜻.webp",
+   "sha256": "4177cbed40dee39a82a4564a950a9928f9e90e499107c4c2fa02d7129ef6089d",
+   "size": 6204
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44066_琉璃小灰蝶.webp",
+   "sha256": "4651ede47ba35c473657e1ea9a76b2029d571d943c541e4125be56971377dedd",
+   "size": 9370
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44069_青带凤蝶.webp",
+   "sha256": "76d6108a19009e1b1055aa67a9a1b47f0c5afad50865464455b0d021954fedb8",
+   "size": 7386
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44073_疆星步甲.webp",
+   "sha256": "5c75661c8a8d6c6742bc1e9e7644e90315559d2e30a75f53549991bbb5bdbe69",
+   "size": 8836
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44081_绿缘扁角叶甲.webp",
+   "sha256": "9f2f53461cd226bdae20b34c48d2f3bf3966303ec47264a83c98c7d4d5bfba4b",
+   "size": 6708
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44082_黑紫蛱蝶.webp",
+   "sha256": "dbd0754a0751caafe61a743f566d03ce5534ea8cf3a1010f9620004832b1f580",
+   "size": 7560
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44088_帝王彩吉丁.webp",
+   "sha256": "1c2bdec85339cc4bf849802f822c4f2a41f594a29426ee9547f7d8fc6aa77cdf",
+   "size": 9464
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44090_红裙伪珍蛱蝶.webp",
+   "sha256": "657d75a4bd997f6842c76e491dab58de06e7e0e097e2f3e6dd742813d022522f",
+   "size": 11358
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44091_大王花金龟.webp",
+   "sha256": "9d04e4a77492cbfbe801472a97105dfa0f2e6489dd9f7c818d54580422d59124",
+   "size": 9078
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44092_猫头鹰环蝶.webp",
+   "sha256": "ac524c49e18698ec2bf140b4e5749f936b73a4386c0b4b2ea4fca93a3d4336dc",
+   "size": 10668
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44096_甘薯龟花金虫.webp",
+   "sha256": "e8f8c4ca4c63df2a0dd52303f41a4ce882116226f706364e6d964a8459b21e7c",
+   "size": 8468
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44108_气步甲.webp",
+   "sha256": "4e871aaebb207247c8717b0addf2d8c708bea2ab17f77ebc10e7329e5baa6839",
+   "size": 9488
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44109_霸王叶春蜓.webp",
+   "sha256": "29d7b87aaedf89cc4def4e48866a1e7867269c7e56ad373152c7c610892be7c3",
+   "size": 8834
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44110_两点赤锯锹.webp",
+   "sha256": "66170ab20fca73b18f73a229edb0409a77f4d48b80d582d380fced01f925c135",
+   "size": 8884
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44111_网丝蛱蝶.webp",
+   "sha256": "d31e53e5d39b4b1c4d9f808672a0e85d5367d87fecf7abccdbc7d92494139521",
+   "size": 13508
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44116_蓝大角花金龟.webp",
+   "sha256": "dc9a079c08c96ba7cd8aaf4605b8188c298ffb56f840dbfd01c97c3366235d59",
+   "size": 7638
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44117_幽灵蛾.webp",
+   "sha256": "5459caa450f5ed33c58997e87d787925f3eae9dad326331c7cecc5dddb4c7d49",
+   "size": 10686
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44124_血红环瓢虫.webp",
+   "sha256": "9692e062fc730d0208c735d6dfe97cca21146db69f6423e5f40bc37269f4afea",
+   "size": 8300
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44134_青山蜗牛.webp",
+   "sha256": "c542756ca808a9714cc70d15a5fca3034efbc2a5ddce59e186afb1b4580d84b4",
+   "size": 8988
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44155_白金龟.webp",
+   "sha256": "2c4eeadf4c9622ebecd18dfc7d129b05ae56579e3e58b10f4b74887f5e68caae",
+   "size": 7866
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44156_虎头蜂.webp",
+   "sha256": "0d8b215cc1df8586ab2d002dd7e96942a8b0d856d2c58104ddc15420a2107a94",
+   "size": 8756
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44157_酢漿灰蝶.webp",
+   "sha256": "cde9e9adf6338aafc4f7366ff1bfec62b8e0e16032766713856a4cf18e9bf0ae",
+   "size": 10994
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44158_白玉蜗牛.webp",
+   "sha256": "05734eac10c5d0c77c0c32ba184f9b675a7e4ad5f753a0dbd1dabd1885fd8e72",
+   "size": 9072
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44159_蓝额疏脉蜻.webp",
+   "sha256": "c29477d1b77ce8b49257d9e23d375f576125ef9032f3f97a9dbf36258318b9b4",
+   "size": 7922
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44160_金斑黑花金龟.webp",
+   "sha256": "9bbec8302ded03410a3ab2830fde7629ae6d0b08ab85b31e31506aaf7d875d2e",
+   "size": 7742
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44161_行军蚁.webp",
+   "sha256": "dab66b1cfe7691155583fd4071f4bd7f7ecda5e0634f98fe67f16d4101c90712",
+   "size": 7584
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44162_藤豹大蚕蛾.webp",
+   "sha256": "fd21d93d746e0172e6f1fe7d1222ab70ec3a1c89e1750ed1005f8de02ab8e267",
+   "size": 11188
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44163_宝绿灰蝶.webp",
+   "sha256": "0f8e7ffdbbab66c417a9c8107d2c1fb636f7e1f328f781ebb50ec0426f58d68e",
+   "size": 12520
+  },
+  {
+   "path": "data/star_images/02_动物/昆虫/44164_暴风雪豹纹守宫.webp",
+   "sha256": "e22a6fb7d5d8ff460210c61ab3dfed4a89a36db42082219fbba29ad3bddfe72e",
+   "size": 5992
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43004_螯龙虾.webp",
+   "sha256": "b20da55e9dd9c56178e637725d012aeb6421ffdeb599e9467c887592dccacdfa",
+   "size": 7114
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43018_心鸟蛤.webp",
+   "sha256": "189b7f0eeb1f2b879e77439bc96b835201d5a66cdaddba5e3c20ae58501cabf0",
+   "size": 5890
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43020_裸掌盾牌蟹.webp",
+   "sha256": "134e4dd57341396bddf213f70a3cd299ebf971cf8f47a81a307d1eac5ccca7f7",
+   "size": 12986
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43023_蓝礼服海胆.webp",
+   "sha256": "c79dac88fc08d477a37b9d4f60b87e0466db93b3b8a965a40ad5558b34d7ba98",
+   "size": 9640
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43032_火焰海胆.webp",
+   "sha256": "ea9d45f2e7bbf647b3ed24b15494dd627f0ae9a6a7df7e96b4104c60b3fd4fde",
+   "size": 10392
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43037_红纹寄居蟹.webp",
+   "sha256": "9f062834b491c86c307f8334ebcacd0506f62cf23920d765b07dd90379fbe5e5",
+   "size": 8434
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43038_六腕辐射海星.webp",
+   "sha256": "25e5805ebf83af5a9ee93bf0367c5b225290fb5e71ddd7634701b1872372ded5",
+   "size": 5914
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43039_糖果条纹虾.webp",
+   "sha256": "8e5ae804629197c8fd09fd5c833c288bf3a434da274ca38f087ed26b546cd1c5",
+   "size": 6658
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43040_彩虹螳螂虾.webp",
+   "sha256": "8f29ad9d87466ef1c54fa42ba69082637b9bec9740bb03601cf1a777a1049a4b",
+   "size": 12172
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43043_美人虾.webp",
+   "sha256": "70a852e687aafb48c4960a0282e6bc1983b2f0a09356ba1f3e7085ec9dbe7248",
+   "size": 6428
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43054_紫海扇蛤.webp",
+   "sha256": "aa736b4895d43a8b8454287b0e00a1c0f821ab00a41cc636e7154d066fbdd96d",
+   "size": 12094
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43055_天使红虾.webp",
+   "sha256": "db81460213afbb3fa75a4157b3744289db6394cf2a9e33ae52a7fbb4dd1ffcf4",
+   "size": 7458
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43057_机械虾.webp",
+   "sha256": "13546cf2084c894e4d7d352879b3088cf9fd527f73857ab649c7de55f450bac2",
+   "size": 7610
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43059_斑马螳螂虾.webp",
+   "sha256": "eee99dca091b5517ee4889afac7df8b0b374dc22d4c87938483cd44241f501d8",
+   "size": 13342
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43060_扁趾寄居蟹.webp",
+   "sha256": "f68fef8d3b9612779e1cfbc87bdb33bf0b15bf66012a4764c0d5bab708a26e6a",
+   "size": 9814
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43061_太阳海星.webp",
+   "sha256": "6e993fa0e31f01785cda9a561a654e606c702a5531d0dbea7caaf761c2d06264",
+   "size": 8564
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43063_密毛龙虾.webp",
+   "sha256": "fa3510c7d031a4694bb04164a4107e5309ef35529b2ca5b49aa08856a1819a26",
+   "size": 12006
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43066_雀尾螳螂虾.webp",
+   "sha256": "f06934a576fb983ddc73178a2c4dfd9961251bcb1fd974808cffb193b86cf5de",
+   "size": 12622
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43069_水晶蟹.webp",
+   "sha256": "dfa7290bf092e47c5005e2015c333960c517b690d4a729521cd9e4d7fb49ce73",
+   "size": 13218
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43072_秀丽硬壳寄居蟹.webp",
+   "sha256": "d3cda57a5e6ada111810ea8345afb082a10d0e9926f4822f40b6ad9b83ca0756",
+   "size": 10816
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43112_白对虾.webp",
+   "sha256": "9b008ad4a08552f33502dc4426dafb6d710a364fb5924e747cb5a378b38ba1be",
+   "size": 6564
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43113_丑招潮蟹.webp",
+   "sha256": "0a8259f5bd6c998d55f2ec9cdbde512b3ffba21fc3defa88a9f8a6162fef87b0",
+   "size": 12988
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43114_斑蘑海胆.webp",
+   "sha256": "9a26c8f0d5adb908ff4aa38c019f141c3ef062cb2a2501739cd52c31f18818d4",
+   "size": 13028
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43115_皇金鲍.webp",
+   "sha256": "57868acc25b8824f6093c7c71de222b0b4cd461618649cb254f48aa40efb281f",
+   "size": 9706
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43116_拥剑梭子蟹.webp",
+   "sha256": "d2ba016370e0ed32b5b1750f41787b8bfdcd5ce0fc6b73fde5bef2ef76e77a0e",
+   "size": 15150
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43117_花斑箱蟹.webp",
+   "sha256": "4eae0a04633fcb03142743c46e3f329d08007ac550406a84f0592539c43fb3dd",
+   "size": 14280
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43118_拟海螯虾.webp",
+   "sha256": "bda8e08527b5fe2c34ae27c20114f97501591503ff1d05f36cc9fde611dcba85",
+   "size": 12426
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43119_猩猩海菊蛤.webp",
+   "sha256": "750ffb1b9924d28acb71a8334fbe8eba8cf183df7105983905d7d4a5513842e5",
+   "size": 14202
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43120_大王具足虫.webp",
+   "sha256": "3b98eff9b8a9ad0c95fd4dbc89cde01d034f61e64c1d7dabd106a18943176e5e",
+   "size": 9108
+  },
+  {
+   "path": "data/star_images/02_动物/海岸生物/43121_肥胖秃头蟹.webp",
+   "sha256": "790ada00a38f5d4eb2009f7a171a5501a32b0339c7c14d1118977eefb21ce20b",
+   "size": 11096
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41001_三色锦鲤.webp",
+   "sha256": "6cbe1ed7bb84f550a686982094d146ab776d232bb699bc7a8ba6c57ff8c964f0",
+   "size": 6866
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41011_太阳鱼.webp",
+   "sha256": "79a6a9c4dda5af33ae22b8dd609b692c7437ad918a8a781f267dca5b8e439b25",
+   "size": 11794
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41013_青鳉.webp",
+   "sha256": "583d15336ca44e7afcdb051ee97d93706f02db7d8189d8b4d4aaac0e49f703ba",
+   "size": 6840
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41014_阴影钝鲈.webp",
+   "sha256": "785140bf507581c99b637aaa8c039016be4b4ebf87c48601ae388050cf6d7183",
+   "size": 10530
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41018_红鲑.webp",
+   "sha256": "5241f0007dcde27e97f675f8021eb0ab01d699fe89db52c35aefa255f1e062c2",
+   "size": 6616
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41021_黄金鳉.webp",
+   "sha256": "ef292e6bc6351bdb416bddf1f03e2f3030f2b5f3147737e6e017ff2680b8b636",
+   "size": 7388
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41022_青竹鱼.webp",
+   "sha256": "caed42648ef2215bed03d1d6df4ddf020053d777c14ea02c89fce1bc2896f796",
+   "size": 7172
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41023_小盾鳢.webp",
+   "sha256": "6fb247d4093627def90293cb7b7cddf015af73107cbb04d7fe0ba1b466b83502",
+   "size": 8054
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41052_黑珍珠鱂.webp",
+   "sha256": "08d9f445452b64f0160f1876720d5abc89ffd87a761806f12106492f6c6c6573",
+   "size": 9108
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41053_帝王三间鱼.webp",
+   "sha256": "282a8079f6f3165d39f0bccfe9d2aaad0ec620d2a138853ce0aea3ce7ac749fe",
+   "size": 10142
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41054_草绳恐龙鱼.webp",
+   "sha256": "10136d4e1a36a3a7f829c1cbd3b51ae57dee4da8a97de909b0ab38b6e7220525",
+   "size": 6422
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41055_蓝翼蓝珍珠.webp",
+   "sha256": "0f5a262410e4f22fba12914534dee787325ec3825d149361fcb5656f7fbd4ed4",
+   "size": 9782
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41056_暴君银板.webp",
+   "sha256": "d77a0770b407e9c3b37df42a6b9490881e6f4e55ab8c92f79cfc4efea3c33133",
+   "size": 9644
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41064_费氏舌鳎.webp",
+   "sha256": "849824449e9c89af71172764f789f2bd9a98719a3172a8437e3086a2761649bb",
+   "size": 9126
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41066_彩虹雷龙.webp",
+   "sha256": "06c5821a554a7849976108b113754b32f6c53e115937b5e4206437dd8c502c84",
+   "size": 8680
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41069_红纹鳜.webp",
+   "sha256": "1b7871a4c96225a480230782af74c6d0ee79a1f8d74badc05f68ab4ed01b260e",
+   "size": 10924
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41070_花鳅.webp",
+   "sha256": "fa9ee875f4e60cb596c3eec463566443ed5df8e8ecc03b6cf9fa09847169660f",
+   "size": 7400
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41072_七彩水晶旗.webp",
+   "sha256": "ef392f5dec416f1058660c5d496b84206fdcb1d2621b6ee89cf772295363b626",
+   "size": 7742
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41073_电光毒药灯.webp",
+   "sha256": "b3bd2f1f8be7df3d0a636ec43a566f7566236c2cb7a4e1975bdbf0acb1c4046f",
+   "size": 8406
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41082_银鱼.webp",
+   "sha256": "ef4c37b75d938c41d3ec7b505073279baf1a52901b0f545fdab2e0883b0b955e",
+   "size": 6516
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41097_淡红墨头鱼.webp",
+   "sha256": "46acab310a675b578116f725df8e773d825b24368baab519b24de16099dc2ebc",
+   "size": 8146
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41098_薄荷炫彩灯鱼.webp",
+   "sha256": "7d8429a454d1d3f901d046c6cc36d2cfd9dcf39707e55dede4daa82f00d43794",
+   "size": 7532
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41099_伯氏妊丽鱼.webp",
+   "sha256": "77e486f0f4d1d35f3bd1cc53e99de604ead3b6840f7f21e8e26adccaea7737fe",
+   "size": 9480
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41100_雪丽旗鳉.webp",
+   "sha256": "675c8924dea367b04b5a27d5dd8cd15770259b9326edf42ed3cab82f537b0b15",
+   "size": 7900
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41101_带纹狗鱼.webp",
+   "sha256": "ace5d5295a1b9afa7d35d1a01d14c7aa000b4f970c5327c37b0f7fdae5be31bc",
+   "size": 7258
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41102_写鲤.webp",
+   "sha256": "d73ce47ea3885488209e94f542d71d4b2420478a532e5fb3e0af7484f113cfb9",
+   "size": 7656
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41103_黑鱼.webp",
+   "sha256": "6b220a08a84e1ad4aa994003fce990f98f032334931112cb505c31511a38fe00",
+   "size": 7984
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41104_银龙鱼.webp",
+   "sha256": "959df548fa4bd3c810c74f69be8d750f31a90b674ee0ae2844d8f280dfdee8e1",
+   "size": 6680
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41105_多鳞沙粒魟.webp",
+   "sha256": "bbfaf25426a3055bcb264c3ec516b66c042d111f7ff06320f20a334aae57735d",
+   "size": 4956
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41106_白斑狗鱼.webp",
+   "sha256": "5278ad6b21ba7b000ef5c3b4a93ca59a65cdde3bdc310d99a13e24711a6d9b1c",
+   "size": 7522
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41107_黑斑狗鱼.webp",
+   "sha256": "f2be827fe70fb9fe71c2d6f228c20f469c8da49dd026ca3e4bf5f50333c7e077",
+   "size": 6862
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41255_花尾燕魟.webp",
+   "sha256": "e7d488cc5deb853e4056e16ed5ec52fe1c6913d475da8717c216eb5b0c4b0afd",
+   "size": 5450
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41256_蓝唐王鱼.webp",
+   "sha256": "9b12477a408f20869a4ea02afc1c3b48765d4356ace1aa554bb0af15293d2d5b",
+   "size": 7666
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41258_黑带软棘鱼.webp",
+   "sha256": "fe30a7857ffb131f6257ff8d446fdeaa3690a10a864f0bd442edae27edb89782",
+   "size": 6284
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41262_大黄鱼.webp",
+   "sha256": "54057ed881e303006bc1d542ae16470f0bb793235f03a15090118840573d2b97",
+   "size": 6358
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41272_青点鹦嘴鱼.webp",
+   "sha256": "93ea7637df59fd52b6ef2301b93913c7b5f469c19675f17d25efcba1be8945d6",
+   "size": 8890
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41273_横带唇鱼.webp",
+   "sha256": "2bacb9bd8a19de0564f6b349e1d335d9c5412a8a142a74d02e3adfd5903c8250",
+   "size": 9932
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41274_甲尻鱼.webp",
+   "sha256": "4b833ba899330f385e603a8ad43a0a9219976b8b53afd4e2253845bc970764df",
+   "size": 12142
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41275_豹纹魟.webp",
+   "sha256": "d8d26814dd7e14da700ea16652895261a4b526a4b79b4d89b3b97867238921f6",
+   "size": 8356
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41276_蓝刺尾鱼.webp",
+   "sha256": "b25241576a2d0c7fcaa6f2908e01e1f8cb4b7b1b607767455ca5350420d64746",
+   "size": 8714
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41281_四线拉隆鱼.webp",
+   "sha256": "e6e8d9520be866b018141a6536e0fec27cbef14fc269c51d7ebdfe1b22c8e5bb",
+   "size": 9540
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41282_黄鳍金枪鱼.webp",
+   "sha256": "f97722dbb87d28f32b38ebf861fd809fe26818dcc167eccdf5b9da0ffac8d61d",
+   "size": 8626
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41283_虹彩鹦嘴鱼.webp",
+   "sha256": "ce962d15792ed8295fef3a523a48b52a63976c30c4a74bbe62540c1e86ba7e5c",
+   "size": 9404
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41284_鞭尾魟.webp",
+   "sha256": "61595673c5b109501184be04107e55fe1cd3be26007ac46291d71aa1054adc10",
+   "size": 6272
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41287_小丑鱼.webp",
+   "sha256": "6b219aac5ebbd14ff4ccdfb8468c6fa2a05db53c31ffdf5911131e8509839e25",
+   "size": 10666
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41288_双带狐狸鱼.webp",
+   "sha256": "48bed3ab07370c65535d9678464d4764a7fa723fa06f941e6a9edf510e9836c3",
+   "size": 10592
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41289_蓝鳍金枪鱼.webp",
+   "sha256": "cf8bf28b6f302acb29b9f7c3da4b566dd229b5fc24afc5a2e18637df340e51f6",
+   "size": 8412
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41290_香拟花鮨.webp",
+   "sha256": "c3bacece7381a222f5ad64ce3d2fe92a0a9a8c00554de5839e59bd158a471023",
+   "size": 10590
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41297_角鳎.webp",
+   "sha256": "46a1642e9d77f08752824d8d2a0d70b9dd9faeead9f5d9cf4f6aac61216262b5",
+   "size": 8868
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41318_角扳机鲀.webp",
+   "sha256": "d409155dfa58707bff2c36e504c1b5bf083033cf0dbb8d75d7438bbefa9c0919",
+   "size": 9068
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41319_老虎斑.webp",
+   "sha256": "7cf4c3b33881b02226401ee15e435c1c1f89afeaff4ec1d9c1c11e5bddf511c6",
+   "size": 10508
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41320_帝王鲑.webp",
+   "sha256": "2679264b6c6631ab098db67a9ea8c22c7b6a92513aca9b372f7a8d99e322240d",
+   "size": 6746
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41321_真多棘鳞鲀.webp",
+   "sha256": "80e52017ed8eddbccce3e744b26e6a80345cd0ee106c20ed80ff66239e843a91",
+   "size": 8714
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41322_半光密光鳃鱼.webp",
+   "sha256": "16443a173b38bb71a26328295a4b91c84800e4d03b3d2752e7189fc981c13bce",
+   "size": 8364
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41323_狮鲆.webp",
+   "sha256": "1e548feff10cb32a55502e557db9c9316f81378c0d077d678786d71543dae14d",
+   "size": 9768
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41324_豹鳎.webp",
+   "sha256": "af0f16b9cb682e5a2f11529a93199ae90e118442fdb83ec3652782b6a6dbaf12",
+   "size": 8122
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41325_蓝斑条尾魟.webp",
+   "sha256": "fb91e7acc215adff0af0fbe37c40f1710e46ea6ca8b7bca6b379275377ed2cdc",
+   "size": 6922
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41326_黑斑条尾魟.webp",
+   "sha256": "779d8c1660bc5c50c64f12b645ed6eb0093d46f990b3cca1a597d09ce39695b8",
+   "size": 5888
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41327_孔雀鲆.webp",
+   "sha256": "897b44cd42dbcf346f2235724f9f84f9921b2e2956e0e902ebae05756a027bd6",
+   "size": 10932
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41328_黑鲔.webp",
+   "sha256": "88356b4b0535c1a4c2643089e20b40cd959d7dd28e6722543347f450f51d731f",
+   "size": 8174
+  },
+  {
+   "path": "data/star_images/02_动物/鱼类/41329_金黄突额隆头鱼.webp",
+   "sha256": "e00ad914937fe37427f95a40d12852d35e2fabc8aaf494ce1660077e250db7a4",
+   "size": 8154
+  },
+  {
+   "path": "data/star_images/03_植物/作物/120166_大蒜.webp",
+   "sha256": "ca18691c2dabceeab00fdedb0a349679e7223ab58cfe69fa4e5f850a54687fc8",
+   "size": 5234
+  },
+  {
+   "path": "data/star_images/03_植物/作物/120167_奇异大蒜.webp",
+   "sha256": "5c5d4f6275bd10981eb4d4cc944ac3e11a388a3397deb8e5ea4289f2742c53a9",
+   "size": 5208
+  },
+  {
+   "path": "data/star_images/03_植物/作物/120168_丰硕大蒜.webp",
+   "sha256": "28bd0b14e534739afaa6475932c9d547b9f587dd23ca53c2ac8033bd4a02f02e",
+   "size": 5668
+  },
+  {
+   "path": "data/star_images/03_植物/作物/120180_火龙果.webp",
+   "sha256": "fd11fd0f1d6377663f3c2ee909760f37dd64fbd24eccd035d71f08ccf3d03067",
+   "size": 6748
+  },
+  {
+   "path": "data/star_images/03_植物/作物/120181_奇异火龙果.webp",
+   "sha256": "0042d65c12bcc9f574400f40f07fd836b5e9b256c0e2fa1938e0c2bc78f29955",
+   "size": 7014
+  },
+  {
+   "path": "data/star_images/03_植物/作物/120182_丰硕火龙果.webp",
+   "sha256": "7422a6244c71fc98708b63e92c6d01529fe4b2dc89040e91f3c9566a36fe53e1",
+   "size": 8762
+  },
+  {
+   "path": "data/star_images/03_植物/作物/120208_蓝莓.webp",
+   "sha256": "680342f0ad932384f08fc171e4fb1890842bb8a5c20c596706c0d426d6630078",
+   "size": 8244
+  },
+  {
+   "path": "data/star_images/03_植物/作物/120209_奇异蓝莓.webp",
+   "sha256": "b0bf12e5898a04da2fe91e87d5b1391d014fe9f38e711a31e1d43d319b2253e9",
+   "size": 7856
+  },
+  {
+   "path": "data/star_images/03_植物/作物/120210_丰硕蓝莓.webp",
+   "sha256": "5eb7c555932f2349fa41c4782e9d5929e19d50e1fbc2bab9767bf7c4b919adeb",
+   "size": 8854
+  },
+  {
+   "path": "data/star_images/03_植物/树木/50134_银杏树.webp",
+   "sha256": "b0949b26e600bd65ce42281c9a73de465927548818ba41909a0f93992cbc2910",
+   "size": 12858
+  },
+  {
+   "path": "data/star_images/03_植物/树木/50270_竹子.webp",
+   "sha256": "1c4137904e7bd34fbefb682ce89723ef41d2e27e638c869051cf5497f82c799b",
+   "size": 11380
+  },
+  {
+   "path": "data/star_images/03_植物/树木/50345_龙血树.webp",
+   "sha256": "02e62802a31b060e067b53296784d31ce991a1f5f6ed463d5b4ef97b7894a66b",
+   "size": 10496
+  },
+  {
+   "path": "data/star_images/03_植物/树木/50362_仙人掌.webp",
+   "sha256": "b4c44ee85f259b67b385957e95d8c27e8572f105d207a2e2b34347ea4c6944e5",
+   "size": 10666
+  },
+  {
+   "path": "data/star_images/03_植物/树木/50366_迎客松.webp",
+   "sha256": "40851062aafd194e1b699ce471869d0b33c1013593fb06c2e2dcd4d919a48c7e",
+   "size": 10994
+  },
+  {
+   "path": "data/star_images/03_植物/花丛 _ 灌木/50235_栀子花丛.webp",
+   "sha256": "16ffa30feb63afbcb87d584ef2e709bff2343f2f8745d5133297bbd9f37ea48d",
+   "size": 6968
+  },
+  {
+   "path": "data/star_images/03_植物/花丛 _ 灌木/50274_杜鹃花丛.webp",
+   "sha256": "48ffd4df379df3011a3bf10f26880609675b74ec26d2857d81fa21c03dd0bd2b",
+   "size": 10000
+  },
+  {
+   "path": "data/star_images/03_植物/花丛 _ 灌木/51006_沙漠玫瑰丛.webp",
+   "sha256": "7eec9e3419662ab61df12a2202d6037b61d96896d426603d08bd6297ead1a30c",
+   "size": 10154
+  },
+  {
+   "path": "data/star_images/03_植物/花丛 _ 灌木/51011_鹤望兰丛.webp",
+   "sha256": "1fda1e61bec8b23814da258eec73425cdb4996935b7114c2459ae8eb71b5ba10",
+   "size": 9486
+  },
+  {
+   "path": "data/star_images/03_植物/花丛 _ 灌木/51016_南天竹丛.webp",
+   "sha256": "b70bae8cb75b39ac932a73b11ece0484df245dd4ba2c422457a1d343fd1b5c6a",
+   "size": 12396
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/50207_黄小丽花.webp",
+   "sha256": "1ec29ade5ebfd59df37b340b0d2c0193f56369defa690f3fb1efef3c80351024",
+   "size": 7672
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/50209_橙小丽花.webp",
+   "sha256": "6d6752387b3a20cccfebae8c86ef63a283677ebb2c41706026241834547fb5e2",
+   "size": 7338
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/50211_紫罗兰.webp",
+   "sha256": "b7730f4efeddbe2b80f1ec9637086a7c79cb9edd29a9653687a8cb4ed06d9ad0",
+   "size": 6244
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/50213_粉紫罗兰.webp",
+   "sha256": "c79908b60c0f43bdf4c1a253f5ee73a49ae6e4354b8fda7bef2386cf4d0d315b",
+   "size": 6094
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/50215_白风铃草.webp",
+   "sha256": "ad638d9bdaa3bafe4d2a7943923a0144e17e6601d9178aaf9b23e373a3b493cb",
+   "size": 4606
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/50217_青风铃草.webp",
+   "sha256": "d2721a719013413d7a5953dcba316bcf4fb74d11186e7dd1bc65f28aa74ff74f",
+   "size": 4612
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/52028_橙美人蕉.webp",
+   "sha256": "8e9eeb81cd73b94ee75164f26f10ca362b1dfde2ce4ed0da8e4a7c176f16b46f",
+   "size": 6692
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/52031_黄美人蕉.webp",
+   "sha256": "f810b4eb07ad1b129bfcd2cc88cd36c95d21ded7c23928f852a3e66b160290da",
+   "size": 6884
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/52034_红美人蕉.webp",
+   "sha256": "ef54885857609739afcc939f9ff6ed332b2246884f12319346e8b8d855d7b441",
+   "size": 6214
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/52037_白大花马齿苋.webp",
+   "sha256": "9b145a5cc59e6d75ea409f0d769e2ff06487063e0d42989d5134d373e510d479",
+   "size": 7208
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/52040_紫大花马齿苋.webp",
+   "sha256": "8b034a329f2e681f51efb1e669f85eb0d46a25411435f1c04191f660de6ad775",
+   "size": 6550
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/52043_黄大花马齿苋.webp",
+   "sha256": "64fd933d5e0a5f23dfcb5377d6b8d3f65fbbaf91225f9e48ee5de312454b494e",
+   "size": 7760
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/52046_蓝百子莲.webp",
+   "sha256": "16131fb0b2e0c8ba8474a70774f82ed392254a140b2db55caea1896a9f411fa9",
+   "size": 13412
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/52049_紫百子莲.webp",
+   "sha256": "81cd51421bb1f555973ba21a49dab63a8895ba61d553e9b847e1ddc03e32e632",
+   "size": 13298
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/52052_白百子莲.webp",
+   "sha256": "f23ba7b1685c266d02f357885e21adc4490850997b67df8f87cf50ed8de5161f",
+   "size": 13512
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/52055_青小丽花.webp",
+   "sha256": "5d6b429d7a201116ec907836e3197065a5c174cd588108f99ae13e08f5e08269",
+   "size": 9246
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/52058_青紫罗兰.webp",
+   "sha256": "b08d93c21251be0852ed5c4bce5d6c5375293aeddad2f0d47ebac3fc3f9d1388",
+   "size": 7068
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/52061_黄风铃草.webp",
+   "sha256": "0ed4465127267c1c1af91d19c1db948064d6c80ff632d2903c6e2ecb5988120f",
+   "size": 5296
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/52064_橙冰凌花.webp",
+   "sha256": "40d8c846730e142366e2267a066ace555b647768aae5b7ebf657c5434d40837f",
+   "size": 7612
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/52067_红冰凌花.webp",
+   "sha256": "0699972e9f8f95212f3055497d66557b3c595706d816c2378978480765f12f5f",
+   "size": 6968
+  },
+  {
+   "path": "data/star_images/03_植物/花卉/52070_白冰凌花.webp",
+   "sha256": "b22f2d746f06d656e1a356f853cc47d188fcf4b1bcfbb45547c9870bb0c84352",
+   "size": 7172
+  },
+  {
+   "path": "data/star_images/04_矿石/30128_碎石.webp",
+   "sha256": "23f1667be332d828a58c5990801195abd0e860fd5b16670979be478f45d4925a",
+   "size": 3550
+  },
+  {
+   "path": "data/star_images/04_矿石/30129_石英.webp",
+   "sha256": "30d82a4c144303ace72dd63a059d3bd808ad453a7ddc0911013ee4fb9bbef5aa",
+   "size": 4840
+  },
+  {
+   "path": "data/star_images/04_矿石/30130_铁矿石.webp",
+   "sha256": "9b8a502d8f7eb52b785510d7c560a92a9145f86e5dd45847f16efe52d96c5bf6",
+   "size": 4498
+  },
+  {
+   "path": "data/star_images/04_矿石/30131_流金石.webp",
+   "sha256": "4d5b26e75c40c5be12adbda233a8f65007edc7b8d384169245d65778c211e101",
+   "size": 8562
+  },
+  {
+   "path": "data/star_images/05_其他/42016_贝壳.webp",
+   "sha256": "fe21ba2e756b0a46ea9b5db8db1356651844a57f6e57df284df264bf7f71ff04",
+   "size": 6530
   }
  ]
 }
