@@ -82,8 +82,13 @@
   },
   {
    "path": "README.md",
-   "sha256": "f24d5095181ed04066f925b83c295aa824c12bd6f0f82757aa14bd661f1e7def",
-   "size": 107759
+   "sha256": "3d51394ea976bb8489b6d458e594bfc04b93f2ef761e0d5d7b911b4a6a23ce8c",
+   "size": 108017
+  },
+  {
+   "path": "LICENSE",
+   "sha256": "8222cea33b2a75c69a67f867abb252f3236c9027554aa69dbbbb4b987ec1990c",
+   "size": 1087
   },
   {
    "path": "data/recipes.json",
