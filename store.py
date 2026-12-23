@@ -52,9 +52,10 @@ REQ_MEMBERS = {
     "蔬菜": set(_VEG) | set(_MUSH),
     "菌菇": set(_MUSH),
     "蘑菇": set(_MUSH),
-    "绿色蔬菜": {"卷心菜", "黄瓜", "竹笋"},
-    "红色蔬菜": {"辣椒", "番茄"},
-    "黄色蔬菜": {"胡萝卜", "大蒜", "土豆"},
+    # 蔬菜颜色只采用用户已确认的归类（2026-12-22）：未确认的 胡萝卜/大蒜/卷心菜 暂不计入颜色类别
+    "绿色蔬菜": {"竹笋"},
+    "红色蔬菜": {"番茄", "辣椒"},
+    "黄色蔬菜": {"土豆", "黄瓜"},
     "鱼": {"淡水鱼", "海鱼"},
     "海鲜": set(_SEAFOOD),
     "淡水鱼": {"淡水鱼"},
@@ -192,13 +193,23 @@ class RecipeStore:
         return bool(mem) and owned_name in mem
 
     def _satisfied(self, ing, owned):
-        """一格配方是否被满足：名称可对应（含类别）且 已有品质 >= 配方要求。
-        owned: {name: quality}。quality "普通"=无门槛。"""
+        """一格配方是否被满足：名称可对应（含类别）且品质匹配。
+
+        owned: {name: quality}。品质规则（v44）：
+          - 配方未写品质（无/普通）：**只接受普通品质**的所选配料；
+            紫、金作物不能顶“无要求”的格子（例如紫稻米不命中“谷物”）。
+          - 配方要求“紫”：紫或金品质都能满足。
+          - 配方要求“金”：只有金品质能满足。
+        """
         req_q = ing.get("quality") or "无"
         need = QUALITY_RANK.get(req_q, 0)
         req = ing.get("name", "")
         for name, q in owned.items():
-            if QUALITY_RANK.get(q, 0) < need:
+            have = QUALITY_RANK.get(q, 0)
+            if need == 0:
+                if have != 0:
+                    continue
+            elif have < need:
                 continue
             if self._name_ok(req, name):
                 return True
@@ -215,7 +226,10 @@ class RecipeStore:
         """返回 [(recipe, covered, total), ...]。
 
         - text 只作搜索过滤，已探索的菜谱同样搜得到。
-        - 选了配料：显示每一格都被满足（可做）的菜谱（已探索的也可做、也会出现）。
+        - 选了配料：只要配方里至少有一格能被所选配料满足，就会显示；
+          单个配料也能筛出用到它的菜谱，部分命中时 covered < total。
+          全部格都满足（covered == total）表示材料齐、可做。
+          （已探索的菜谱也会显示。）
         - 排序与图鉴一致：未探索的排前面，已探索的排后面（同组按编号）。
         """
         owned = owned if isinstance(owned, dict) else {n: "普通" for n in (owned or [])}
@@ -224,7 +238,8 @@ class RecipeStore:
         for r in self.recipes:
             if owned:
                 c, t = self.match_counts(r, owned)
-                if not (t > 0 and c >= t):
+                # 不再要求全部配料都凑齐：至少命中一格就显示（材料齐与否由 covered/total 标示）
+                if not (t > 0 and c > 0):
                     continue
             else:
                 c = t = 0

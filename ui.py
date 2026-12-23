@@ -28,18 +28,18 @@ TOP_SET_RECT = (278, 30, 308, 58)       # 顶栏：设置
 # 内容页签（只在顶部这一行放内容页；以后加新页继续往右排，超出可横向滚动）
 TAB_STRIP_RECT = (32, 80, 380, 110)     # 页签可视区域（宽 348）
 TAB_W = 84                              # 页签最大宽（4 个刚好 4*84+3*4=348；5 个均分 66，6 个均分 54）
-TAB_SCROLL_W = 54                       # 超过 6 个后每个固定 54，改为横向滚动
+TAB_SCROLL_W = 46                       # 超过 7 个后每个固定 46，改为横向滚动
 TAB_GAP = 4
 CONTENT_TABS = [("recipes", "菜谱"), ("creatures", "图鉴"), ("flowers", "鲜花"), ("neighbors", "友邻"),
-                ("starisles", "星屿"), ("memo", "备忘")]
+                ("starisles", "星屿"), ("memo", "备忘"), ("wanxiang", "万象")]
 
 
 def tab_width(n=None):
-    """当前页签宽度：≤6 个时均分整条（4 个=84，5 个=66，6 个=54），超过 6 个固定 54 并横向滚动。"""
+    """当前页签宽度：≤7 个时均分整条（4 个=84，5 个=66，6 个=54，7 个=46），超过 7 个固定 46 并横向滚动。"""
     n = len(CONTENT_TABS) if n is None else n
     if n <= 0:
         return TAB_W
-    if n <= 6:
+    if n <= 7:
         return int(((TAB_STRIP_RECT[2] - TAB_STRIP_RECT[0]) - (n - 1) * TAB_GAP) // n)
     return TAB_SCROLL_W
 
@@ -174,10 +174,122 @@ MEMO_BUBBLE_RECTS = {"always": (48, 414, 202, 444), "10": (210, 414, 364, 444)}
 MEMO_BUBBLE_SIZE = (176, 66)                # 到点气泡（带小尖尖，主文字居中）
 MEMO_BUBBLE_TIPS = {"left": (18.0, 3.0), "right": (158.0, 3.0)}  # 气泡尖尖位置（左尖/右尖）
 
+# ---------------------------------------------------------------- 万象页几何 --
+WX_KIND_Y0, WX_KIND_Y1 = 158, 190           # 大类 chips 行（菜谱/植物/生物/杂物/服饰/家具）
+WX_KIND_X0, WX_KIND_GAP = 32, 6
+WX_SUB_Y0 = 198                              # 子分类 chips 起始 y（自动折行）
+WX_SUB_H, WX_SUB_GAP_X, WX_SUB_GAP_Y = 30, 6, 6
+WX_SEARCH_RECT = (32, 274, 380, 308)         # 万象页搜索框（始终可见）
+WX_SEARCH_EDIT_RECT = (66, 276, 340, 306)    # 原生 EDIT 覆盖区域
+WX_CLEAR_RECT = (346, 280, 372, 304)         # 搜索框清除按钮
+WX_LIST_TOP, WX_LIST_BOTTOM = 204, 650       # 双列卡片列表可视区（搜索/筛选收进放大镜后上移）
+WX_CARD_X0, WX_CARD_Y0 = 33, 204
+WX_CARD_W, WX_CARD_H = 166, 88
+WX_CARD_GX, WX_CARD_GY = 14, 8
+WX_COLS = 2
+WX_BACK_RECT = (28, 118, 104, 146)           # 万象详情「返回」按钮
+WX_SUB_STYLE = {                             # 菜谱子类强调色（文字/小标签）
+    "简单菜": (74, 146, 122, 255),
+    "招牌菜": (124, 100, 188, 255),
+    "宴客菜": (204, 86, 136, 255),
+    "秘制菜": (190, 130, 42, 255),
+    "奇迹盛宴": (178, 78, 174, 255),
+    "神秘菜肴": (102, 114, 148, 255),
+}
+WX_PLANT_SUB_STYLE = {                       # 植物子类强调色
+    "作物": (74, 146, 122, 255),
+    "花": (204, 86, 136, 255),
+    "环境植物": (66, 136, 146, 255),
+    "采摘材料": (184, 128, 46, 255),
+}
+WX_PLANT_QUALITY_COLORS = {                  # 植物品质（普通/稀有/优良/闪耀/灰色）
+    "普通": (120, 104, 138, 255),
+    "稀有": (72, 128, 192, 255),
+    "优良": (64, 146, 110, 255),
+    "闪耀": (196, 132, 36, 255),
+    "灰色": (146, 138, 158, 255),
+}
+WX_CREATURE_SUB_STYLE = {                    # 生物子类强调色
+    "鱼类": (64, 126, 190, 255),
+    "昆虫": (86, 146, 86, 255),
+    "海岸生物": (196, 112, 58, 255),
+}
+WX_MISC_SUB_STYLE = {                        # 杂物子类强调色
+    "木材": (166, 120, 72, 255),
+    "矿石": (104, 124, 150, 255),
+    "海滩拾取物": (70, 146, 150, 255),
+    "材料": (150, 112, 170, 255),
+}
+WX_MISC_QUALITY_COLORS = {                   # 杂物品质（与植物一致的中文品质）
+    "普通": (120, 104, 138, 255),
+    "优良": (64, 146, 110, 255),
+    "稀有": (72, 128, 192, 255),
+    "闪耀": (196, 132, 36, 255),
+}
+WX_OUTFIT_SUB_STYLE = {                      # 服饰大类强调色
+    "服装": (204, 92, 140, 255),
+    "鞋袜": (178, 124, 72, 255),
+    "头饰帽饰": (138, 104, 192, 255),
+    "饰品手持": (66, 146, 146, 255),
+    "妆容发型": (206, 102, 112, 255),
+    "工具皮肤": (96, 126, 166, 255),
+}
+WX_OUTFIT_RARITY_COLORS = {                  # 服饰稀有度
+    "普通": (120, 110, 140, 255),
+    "优质品质": (72, 128, 192, 255),
+    "珍稀品质": (176, 104, 196, 255),
+    "特等品质": (204, 132, 36, 255),
+}
+WX_FURNITURE_SUB_STYLE = {                   # 家具大类强调色
+    "装饰物": (204, 92, 140, 255),
+    "起居": (178, 124, 72, 255),
+    "功能家具": (66, 136, 150, 255),
+    "硬装": (128, 108, 176, 255),
+    "户外布设": (84, 142, 96, 255),
+    "绿植": (74, 150, 114, 255),
+    "道路": (104, 124, 150, 255),
+    "其他": (146, 138, 158, 255),
+}
+WX_FURNITURE_QUALITY_COLORS = {              # 家具品质（蓝/紫/白/金/幻彩/未标注）
+    "蓝色": (72, 128, 192, 255),
+    "紫色": (140, 104, 180, 255),
+    "白色": (150, 144, 164, 255),
+    "金色": (196, 132, 36, 255),
+    "幻彩": (204, 96, 176, 255),
+    "未标注": (146, 138, 158, 255),
+}
+
+
+def wanxiang_grid_pos(n):
+    """n 条物品的 2 列卡片位置（未减滚动偏移）：[(x, y, w, h), ...]。"""
+    out = []
+    for i in range(n):
+        c, r = i % WX_COLS, i // WX_COLS
+        out.append((WX_CARD_X0 + c * (WX_CARD_W + WX_CARD_GX), WX_CARD_Y0 + r * (WX_CARD_H + WX_CARD_GY),
+                    WX_CARD_W, WX_CARD_H))
+    return out
+
+
+def wanxiang_max_scroll(n):
+    rows = (max(0, int(n)) + WX_COLS - 1) // WX_COLS
+    content = rows * WX_CARD_H + max(0, rows - 1) * WX_CARD_GY
+    return max(0, int(content - (WX_LIST_BOTTOM - WX_LIST_TOP)))
+
+
 CLIST_HEADER_Y = 136
 CLIST_TOP, CLIST_BOTTOM = 154, 500
 SCAN_RECT = (100, 123, 156, 149)        # 图鉴页「扫描」按钮（新表头行）
 RSCAN_RECT = (100, 123, 156, 149)       # 菜谱页「扫描」按钮（新表头行）
+SCAN_HELP_RECT = (160, 125, 180, 147)   # 扫描按钮旁的小问号「?」
+SCAN_HELP_TEXT = ("扫描功能需要在游戏内手动点开万象收藏对应页面，功能通过识别文字和图片颜色判定有没有解锁，"
+                  "所以需要一页页的扫，本身不接触游戏内部资源，纯截图识别匹配")
+SCAN_HELP_LINES = (
+    "扫描功能需要在游戏内手动点开万象收藏",
+    "对应页面，功能通过识别文字和图片颜色",
+    "判定有没有解锁，所以需要一页页的扫，",
+    "本身不接触游戏内部资源，纯截图识别匹配",
+)
+SCAN_HELP_IMAGE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "scan_help_example.jpg")
 SCAN_HINT = "万象收藏对应图鉴内点击扫描自动记录"
 SCAN_HINT_X = 152
 NBR_BACK_RECT = (28, 118, 104, 146)    # 友邻详情页「返回」按钮
@@ -197,10 +309,10 @@ _MYS_THEME = {
     "brown": (104, 64, 38, 255), "brown_soft": (166, 126, 88, 255),
 }
 CHANGELOG_ITEMS = [
-    "更新奇迹菜获取渠道及有概率升级的菜的目标菜，现在点击一道菜你就可以知道它有概率做出什么更高级的菜或者奇迹盛宴",
-    "增加星屿查看界面可以看到各个星屿及星屿内可获取的物品",
-    "增加备忘录功能及肥料筒计时功能，可以写一些自己要记的东西，以及肥料筒到时间的提醒",
-    "优化整体界面，设置和米游社迁移至右上角，整体界面优化",
+    "新增「万象」页：收录菜谱、植物、生物、杂物、服饰、家具共 2455 件，支持分类筛选、搜索与服饰家具大图详情",
+    "修正菜谱配料与品质筛选：单个配料也能命中菜谱，品质门槛按普通/紫/金严格匹配，并更新已确认的蔬菜颜色归类",
+    "菜谱与图鉴扫描旁新增问号说明，悬停可查看功能说明和例图",
+    "新增 Gitee 备用更新源，GitHub 无法连接时自动切换",
 ]
 ABOUT_ITEMS = [
     "数据真实性不做保证，来源于各大网站攻略对比，取可能性较大的数据",
@@ -357,12 +469,13 @@ def _sparkle_points(cx, cy, r):
 class Renderer:
     S = 2
 
-    def __init__(self, store, cs=None, fs=None, ns=None, isles=None):
+    def __init__(self, store, cs=None, fs=None, ns=None, isles=None, wx=None):
         self.store = store
         self.cs = cs
         self.fs = fs
         self.ns = ns
         self.isles = isles if isles is not None else StarStore()
+        self.wx = wx                 # 万象统一库（WanxiangStore；不传则万象页暂无数据）
         self._fonts = {}
         self._icons = {}
         self.last_list_rows = []   # [(rid, top, bottom)]
@@ -378,6 +491,12 @@ class Renderer:
         self._star_thumb_cache = {}   # 星屿详情图标缩略图缓存
         self._line_icon_cache = {}    # 备忘录页/气泡的线条图标缓存
         self._bubble_cache = {}       # 到点气泡（左尖/右尖）
+        self._wx_icons = {}           # 万象物品图标缓存
+        self.wx_fpanel_max_scroll = 0  # 万象筛选面板最大滚动偏移
+        self._scan_help_img_cache = {}
+        self.wx_kind_rects = {}       # 万象页大类 chip 热区 {kind: rect}
+        self.wx_sub_rects = {}        # 万象页子类 chip 热区 {sub: rect}
+        self.wx_card_rects = []       # 万象页可见卡片热区 [(uid, rect)]
         self.isle_card_rects = []     # [(isle_id, (x0,y0,x1,y1))] 星屿卡片可点区域
         self.isle_region_rects = {}   # {region_key: rect} 星屿页三地区切换可点区域
         self._shadow_exp = None
@@ -662,6 +781,8 @@ class Renderer:
         for it in items:
             if isinstance(it, tuple):
                 sig.append((it[0]["id"], it[1], it[2]))
+            elif "uid" in it:
+                sig.append(it["uid"])
             else:
                 sig.append(it["id"])
         return tuple(sig)
@@ -669,11 +790,20 @@ class Renderer:
     def _render_full(self, page, view, hover, query, editing, items, explored, owned_map, selected_id, scroll,
                      cfilters, selected_cid, dropdown, ffilters, selected_fid, scanning=False, scan_toast=None,
                      update_state=None, selected_nid=None, mys=None, tab_scroll=0.0, selected_isle=None, isle_region="H83",
-                     memo=None, note_editing=False):
-        return self._down(self._expanded(page, view, hover, query, editing, items, explored, owned_map, selected_id,
-                                         scroll, cfilters, selected_cid, dropdown, ffilters, selected_fid,
-                                         scanning, scan_toast, update_state or {}, selected_nid, mys, tab_scroll,
-                                         selected_isle, isle_region, memo, note_editing))
+                     memo=None, note_editing=False, wx_kind="recipe", wx_sub="all", wx_selected=None, wxfilters=None,
+                     wx_fpanel_scroll=0):
+        img = self._expanded(page, view, hover, query, editing, items, explored, owned_map, selected_id,
+                             scroll, cfilters, selected_cid, dropdown, ffilters, selected_fid,
+                             scanning, scan_toast, update_state or {}, selected_nid, mys, tab_scroll,
+                             selected_isle, isle_region, memo, note_editing, wx_kind, wx_sub, wx_selected,
+                             wxfilters, wx_fpanel_scroll)
+        if page in ("recipes", "creatures") and view == "main" and hover == ("scan_help",):
+            s = self.S
+            B = lambda b: [int(round(v * s)) for v in b]
+            P = lambda x, y: (int(round(x * s)), int(round(y * s)))
+            RAD = lambda v: max(1, int(round(v * s)))
+            self._draw_scan_help_tooltip(img, s, B, P, RAD)
+        return self._down(img)
 
     @staticmethod
     def _mys_sig(mys):
@@ -687,7 +817,8 @@ class Renderer:
                creature_filters=None, selected_cid=None, dropdown=None,
                flower_filters=None, selected_fid=None, scanning=False, scan_toast=None, update_state=None,
                selected_nid=None, mys=None, tab_scroll=0.0, selected_isle=None, isle_region="H83",
-               memo=None, note_editing=False):
+               memo=None, note_editing=False, wx_kind="recipe", wx_sub="all", wx_selected=None, wxfilters=None,
+               wx_fpanel_scroll=0):
         items = items or []
         owned_map = dict(owned or {})
         cf = creature_filters or {}
@@ -699,7 +830,9 @@ class Renderer:
                bool(scanning), scan_toast,
                tuple(sorted((k, str(v)) for k, v in (update_state or {}).items())), selected_nid,
                self._mys_sig(mys), round(float(tab_scroll or 0.0), 2), selected_isle, isle_region,
-               tuple(sorted((k, str(v)) for k, v in (memo or {}).items())), bool(note_editing))
+               tuple(sorted((k, str(v)) for k, v in (memo or {}).items())), bool(note_editing),
+               wx_kind, wx_sub, wx_selected,
+               tuple(sorted((k, tuple(sorted(v))) for k, v in (wxfilters or {}).items())), int(wx_fpanel_scroll or 0))
         if page == "creatures" and self.cs is not None:
             key += (tuple(sorted(self.cs.obtained)),)
         if self._base_frame is None or key != self._base_key:
@@ -709,10 +842,12 @@ class Renderer:
             self._base_frame = self._render_full(page, view, None, query, editing, items, explored, owned_map,
                                                  selected_id, scroll, cf, selected_cid, dropdown, ff, selected_fid,
                                                  scanning, scan_toast, update_state, selected_nid, mys, tab_scroll,
-                                                 selected_isle, isle_region, memo, note_editing)
+                                                 selected_isle, isle_region, memo, note_editing,
+                                                 wx_kind, wx_sub, wx_selected, wxfilters, wx_fpanel_scroll)
             self._last_args = (page, view, query, editing, items, explored, owned_map, selected_id, scroll,
                                cf, selected_cid, dropdown, ff, selected_fid, scanning, scan_toast, update_state,
-                               selected_nid, mys, tab_scroll, selected_isle, isle_region, memo, note_editing)
+                               selected_nid, mys, tab_scroll, selected_isle, isle_region, memo, note_editing,
+                               wx_kind, wx_sub, wx_selected, wxfilters, wx_fpanel_scroll)
             self._start_prefetch()
         if hover is None:
             return self._base_frame
@@ -722,13 +857,14 @@ class Renderer:
             fr = self._render_full(page, view, hover, query, editing, items, explored, owned_map,
                                    selected_id, scroll, cf, selected_cid, dropdown, ff, selected_fid,
                                    scanning, scan_toast, update_state, selected_nid, mys, tab_scroll,
-                                   selected_isle, isle_region, memo, note_editing)
+                                   selected_isle, isle_region, memo, note_editing, wx_kind, wx_sub, wx_selected,
+                                   wxfilters, wx_fpanel_scroll)
             self._frame_cache[fk] = fr
         return fr
 
     def _start_prefetch(self):
         """后台预渲染可见行的 hover 帧，之后鼠标滑过就是零等待。"""
-        if self._last_args and self._last_args[0] in ("starisles", "neighbors", "settings", "miyoushe"):
+        if self._last_args and self._last_args[0] in ("starisles", "neighbors", "settings", "miyoushe", "wanxiang"):
             return
         rows = list(self.last_list_rows)
         if not rows:
@@ -762,7 +898,8 @@ class Renderer:
     def _expanded(self, page, view, hover, query, editing, items, explored, owned_map, selected_id, scroll,
                   cfilters, selected_cid, dropdown, ffilters, selected_fid, scanning=False, scan_toast=None,
                   update_state=None, selected_nid=None, mys=None, tab_scroll=0.0, selected_isle=None, isle_region="H83",
-                  memo=None, note_editing=False):
+                  memo=None, note_editing=False, wx_kind="recipe", wx_sub="all", wx_selected=None, wxfilters=None,
+                  wx_fpanel_scroll=0):
         s = self.S
         W, H = WIN_W * s, WIN_H * s
 
@@ -940,6 +1077,17 @@ class Renderer:
             if selected_isle is not None:
                 return self._star_isle_detail(img, d, s, W, H, B, P, RAD, hover, selected_isle, query, scroll)
             return self._star_isles_main(img, d, s, W, H, B, P, RAD, hover, isle_region, query, editing, items, scroll)
+        if page == "wanxiang":
+            _wx_it = self.wx.get(wx_selected) if (self.wx is not None and wx_selected is not None) else None
+            if _wx_it is not None and _wx_it.get("kind") == wx_kind:
+                return self._wanxiang_detail(img, d, s, W, H, B, P, RAD, hover, _wx_it)
+            if view == "search":
+                return self._wanxiang_filter_panel(img, d, s, W, H, B, P, RAD, hover, query, editing, items,
+                                                   wx_kind, wxfilters, wx_fpanel_scroll)
+            _badge = (1 if query else 0) + sum(len(v) for v in (wxfilters or {}).values())
+            self._draw_search_button(img, d, s, B, P, RAD, hover, _badge)
+            return self._wanxiang_page(img, d, s, W, H, B, P, RAD, hover, query, editing, items, scroll,
+                                        wx_kind, wx_sub, wx_selected)
 
         # ---- 「搜索与筛选」面板（放大镜展开后）/ 主界面圆形放大镜按钮
         if view == "search":
@@ -1014,12 +1162,13 @@ class Renderer:
         d.text(P(34, LIST_HEADER_Y), "菜品", font=ft, fill=INK, anchor="lm")
         d.text(P(34 + ft.getlength("菜品") / s + 8, LIST_HEADER_Y + 1), str(len(items)), font=self.font(11), fill=INK_SOFT, anchor="lm")
         self._draw_scan_button(d, B, P, RAD, hover, scanning, RSCAN_RECT, LIST_HEADER_Y)
+        self._draw_scan_help_button(d, B, P, RAD, hover)
         if scan_toast:
             d.text(P(344, LIST_HEADER_Y), self._ellipsize(self.font(10.2, True), scan_toast, 180),
                    font=self.font(10.2, True), fill=PINK_TEXT, anchor="rm")
         else:
             if owned_map:
-                rt = "可做 · 未探索优先"
+                rt = "配料命中 · 未探索优先"
                 rcol = PINK_TEXT
             elif query:
                 rt = f"找到 {len(items)}"
@@ -1044,7 +1193,7 @@ class Renderer:
         img.alpha_composite(layer.crop((0, view_top * s, W, view_bottom * s)), (0, view_top * s))
         d = ImageDraw.Draw(img)
         if not items:
-            msg = "没有可做的未探索菜谱" if owned_map else ("没有找到相关菜品" if query else "暂无菜谱")
+            msg = "没有用到所选配料的菜谱" if owned_map else ("没有找到相关菜品" if query else "暂无菜谱")
             d.text(P(206, 360), msg, font=self.font(12), fill=(176, 162, 192, 255), anchor="mm")
 
         # 细滚动条指示
@@ -2190,6 +2339,908 @@ class Renderer:
         self._bubble_cache[key] = out
         return out
 
+    # ============================================================ 万象页 ====
+    def _wx_icon(self, item, size):
+        """万象统一库物品图标（按 uid+size 缓存）。"""
+        key = (item.get("uid"), size)
+        if key in self._wx_icons:
+            return self._wx_icons[key]
+        ic = None
+        p = self.wx.icon_path(item) if self.wx is not None else ""
+        if p and os.path.exists(p):
+            try:
+                im = Image.open(p).convert("RGBA")
+                ic = im.resize((size * self.S, size * self.S), Image.Resampling.LANCZOS)
+            except Exception:
+                ic = None
+        self._wx_icons[key] = ic
+        return ic
+
+    def _wanxiang_plant_detail(self, img, d, s, W, H, B, P, RAD, hover, it):
+        """万象·植物详情（作物/花/环境植物/采摘材料）。"""
+        self.wx_kind_rects = {}
+        self.wx_sub_rects = {}
+        self.wx_card_rects = []
+        self.last_list_rows = []
+        rr = WX_BACK_RECT
+        d.rounded_rectangle(B(rr), RAD(14), fill=(252, 247, 255, 255), outline=(233, 221, 247, 255), width=RAD(1.0))
+        d.text(P(46, 132), "‹", font=self.font(15, True), fill=(186, 84, 136, 255), anchor="lm")
+        d.text(P(64, 132), "返回", font=self.font(11.2, True), fill=PINK_TEXT, anchor="lm")
+        ic = self._wx_icon(it, 62)
+        if ic is not None:
+            img.alpha_composite(ic, P(44, 160))
+            d = ImageDraw.Draw(img)
+        d.text(P(118, 177), it.get("name", ""), font=self.font(17, True), fill=INK, anchor="lm")
+        sub = str(it.get("subcategory", "") or "")
+        acc = WX_PLANT_SUB_STYLE.get(sub, (120, 110, 150, 255))
+        pf = self.font(9.2, True)
+        pw = pf.getlength(sub) / s + 18
+        px1, px0 = 372.0, 372.0 - pw
+        d.rounded_rectangle(B((px0, 165, px1, 189)), RAD(12), fill=(250, 244, 255, 255),
+                            outline=(acc[0], acc[1], acc[2], 150), width=RAD(1.0))
+        d.text(P((px0 + px1) / 2, 177), sub, font=pf, fill=acc, anchor="mm")
+        enf = self.font(9.0)
+        for i, ln in enumerate(self._wrap_chars(enf, it.get("name_en", ""), 244)[:2]):
+            d.text(P(118, 200 + i * 12.5), self._ellipsize(enf, ln, 244), font=enf, fill=INK_SOFT, anchor="lm")
+
+        f = it.get("fields") or {}
+        sy0 = 244.0
+        d.rounded_rectangle(B((32, sy0, 380, sy0 + 66)), RAD(16), fill=(250, 247, 255, 255),
+                            outline=(238, 228, 248, 255), width=RAD(1.0))
+        vals = [("分类", sub or "—"), ("子类", f.get("subtype") or "—"),
+                ("品质", f.get("quality") or "—"), ("类型", f.get("type") or "—")]
+        col_x = [(48.0, 196.0), (214.0, 362.0)]
+        for idx, (lab, val) in enumerate(vals):
+            cx0, cx1 = col_x[idx % 2]
+            cy = sy0 + 18 + (idx // 2) * 28
+            d.text(P(cx0, cy), lab, font=self.font(9.0), fill=INK_SOFT, anchor="lm")
+            vf = self.font(10.5, True)
+            d.text(P(cx1, cy), self._ellipsize(vf, str(val), 92), font=vf, fill=INK, anchor="rm")
+
+        def field_card(y, title, value, empty="—"):
+            txt = str(value or "").strip() or empty
+            vf = self.font(10.0)
+            ls = self._wrap_chars(vf, txt, 310)
+            if len(ls) > 4:
+                ls = ls[:4]
+                ls[-1] = self._ellipsize(vf, ls[-1] + "…", 310)
+            h = 48 + (len(ls) - 1) * 15
+            d.rounded_rectangle(B((32, y, 380, y + h)), RAD(16), fill=(255, 252, 250, 255),
+                                outline=(247, 232, 238, 255), width=RAD(1.0))
+            d.text(P(48, y + 17), title, font=self.font(9.2, True), fill=(176, 110, 150, 255), anchor="lm")
+            for i, ln in enumerate(ls):
+                d.text(P(48, y + 36 + i * 15), ln, font=vf, fill=INK, anchor="lm")
+            return y + h + 9
+
+        cy = 320.0
+        cy = field_card(cy, "原产 / 地区 / 来源", f.get("origin", ""))
+        cy = field_card(cy, "获取方式", f.get("acquire", ""))
+        cy = field_card(cy, "成熟 / 周期", f.get("maturity", ""))
+        cy = field_card(cy, "详情 / 备注", f.get("note", ""))
+        d.text(P(40, 638), "资料：万象收藏 · 植物202", font=self.font(8.8), fill=(184, 168, 196, 255), anchor="lm")
+        d.text(P(372, 638), "编号 %s" % (it.get("source_id", "") or "—"), font=self.font(8.8),
+               fill=(184, 168, 196, 255), anchor="rm")
+        return img
+
+    def _wanxiang_creature_detail(self, img, d, s, W, H, B, P, RAD, hover, it):
+        """万象·生物详情（鱼类/昆虫/海岸生物）。"""
+        self.wx_kind_rects = {}
+        self.wx_sub_rects = {}
+        self.wx_card_rects = []
+        self.last_list_rows = []
+        rr = WX_BACK_RECT
+        d.rounded_rectangle(B(rr), RAD(14), fill=(252, 247, 255, 255), outline=(233, 221, 247, 255), width=RAD(1.0))
+        d.text(P(46, 132), "‹", font=self.font(15, True), fill=(186, 84, 136, 255), anchor="lm")
+        d.text(P(64, 132), "返回", font=self.font(11.2, True), fill=PINK_TEXT, anchor="lm")
+        ic = self._wx_icon(it, 62)
+        if ic is not None:
+            img.alpha_composite(ic, P(44, 160))
+            d = ImageDraw.Draw(img)
+        d.text(P(118, 177), it.get("name", ""), font=self.font(17, True), fill=INK, anchor="lm")
+        sub = str(it.get("subcategory", "") or "")
+        acc = WX_CREATURE_SUB_STYLE.get(sub, (120, 110, 150, 255))
+        pf = self.font(9.2, True)
+        pw = pf.getlength(sub) / s + 18
+        px1, px0 = 372.0, 372.0 - pw
+        d.rounded_rectangle(B((px0, 165, px1, 189)), RAD(12), fill=(250, 244, 255, 255),
+                            outline=(acc[0], acc[1], acc[2], 150), width=RAD(1.0))
+        d.text(P((px0 + px1) / 2, 177), sub, font=pf, fill=acc, anchor="mm")
+        enf = self.font(9.0)
+        for i, ln in enumerate(self._wrap_chars(enf, it.get("name_en", ""), 244)[:2]):
+            d.text(P(118, 200 + i * 12.5), self._ellipsize(enf, ln, 244), font=enf, fill=INK_SOFT, anchor="lm")
+
+        f = it.get("fields") or {}
+        sy0 = 244.0
+        d.rounded_rectangle(B((32, sy0, 380, sy0 + 66)), RAD(16), fill=(250, 247, 255, 255),
+                            outline=(238, 228, 248, 255), width=RAD(1.0))
+        tmw = " · ".join(v for v in (str(f.get("time", "") or ""), str(f.get("weather", "") or "")) if v) or "—"
+        vals = [("类型", sub or "—"), ("栖息 / 位置", f.get("habitat") or "—"),
+                ("季节", f.get("season") or "—"), ("时间 / 天气", tmw)]
+        col_x = [(48.0, 196.0), (214.0, 362.0)]
+        for idx, (lab, val) in enumerate(vals):
+            cx0, cx1 = col_x[idx % 2]
+            cy = sy0 + 18 + (idx // 2) * 28
+            d.text(P(cx0, cy), lab, font=self.font(9.0), fill=INK_SOFT, anchor="lm")
+            vf = self.font(10.5, True)
+            d.text(P(cx1, cy), self._ellipsize(vf, str(val), 92), font=vf, fill=INK, anchor="rm")
+
+        def field_card(y, title, value, empty="—"):
+            txt = str(value or "").strip() or empty
+            vf = self.font(10.0)
+            ls = self._wrap_chars(vf, txt, 310)
+            if len(ls) > 3:
+                ls = ls[:3]
+                ls[-1] = self._ellipsize(vf, ls[-1] + "…", 310)
+            h = 48 + (len(ls) - 1) * 15
+            d.rounded_rectangle(B((32, y, 380, y + h)), RAD(16), fill=(255, 252, 250, 255),
+                                outline=(247, 232, 238, 255), width=RAD(1.0))
+            d.text(P(48, y + 17), title, font=self.font(9.2, True), fill=(176, 110, 150, 255), anchor="lm")
+            for i, ln in enumerate(ls):
+                d.text(P(48, y + 36 + i * 15), ln, font=vf, fill=INK, anchor="lm")
+            return y + h + 9
+
+        cy = 320.0
+        cy = field_card(cy, "采集工具", f.get("tool", ""))
+        cy = field_card(cy, "原产 / 地区", f.get("origin", ""))
+        if str(f.get("note", "") or "").strip():
+            cy = field_card(cy, "核验状态 / 备注", f.get("note", ""))
+        if str(f.get("wiki", "") or "").strip():
+            cy = field_card(cy, "Wiki 编号", f.get("wiki", ""))
+        d.text(P(40, 638), "资料：万象收藏 · 生物317", font=self.font(8.8), fill=(184, 168, 196, 255), anchor="lm")
+        d.text(P(372, 638), "序号 %s" % (it.get("source_id", "") or "—"), font=self.font(8.8),
+               fill=(184, 168, 196, 255), anchor="rm")
+        return img
+
+    def _wanxiang_misc_detail(self, img, d, s, W, H, B, P, RAD, hover, it):
+        """万象·杂物详情（木材/矿石/海滩拾取物/材料（黏合剂））。"""
+        self.wx_kind_rects = {}
+        self.wx_sub_rects = {}
+        self.wx_card_rects = []
+        self.last_list_rows = []
+        rr = WX_BACK_RECT
+        d.rounded_rectangle(B(rr), RAD(14), fill=(252, 247, 255, 255), outline=(233, 221, 247, 255), width=RAD(1.0))
+        d.text(P(46, 132), "‹", font=self.font(15, True), fill=(186, 84, 136, 255), anchor="lm")
+        d.text(P(64, 132), "返回", font=self.font(11.2, True), fill=PINK_TEXT, anchor="lm")
+        ic = self._wx_icon(it, 62)
+        if ic is not None:
+            img.alpha_composite(ic, P(44, 160))
+            d = ImageDraw.Draw(img)
+        d.text(P(118, 177), it.get("name", ""), font=self.font(17, True), fill=INK, anchor="lm")
+        sub = str(it.get("subcategory", "") or "")
+        acc = WX_MISC_SUB_STYLE.get(sub, (120, 110, 150, 255))
+        pf = self.font(9.2, True)
+        pw = pf.getlength(sub) / s + 18
+        px1, px0 = 372.0, 372.0 - pw
+        d.rounded_rectangle(B((px0, 165, px1, 189)), RAD(12), fill=(250, 244, 255, 255),
+                            outline=(acc[0], acc[1], acc[2], 150), width=RAD(1.0))
+        d.text(P((px0 + px1) / 2, 177), sub, font=pf, fill=acc, anchor="mm")
+        enf = self.font(9.0)
+        for i, ln in enumerate(self._wrap_chars(enf, it.get("name_en", ""), 244)[:2]):
+            d.text(P(118, 200 + i * 12.5), self._ellipsize(enf, ln, 244), font=enf, fill=INK_SOFT, anchor="lm")
+
+        f = it.get("fields") or {}
+        sy0 = 244.0
+        d.rounded_rectangle(B((32, sy0, 380, sy0 + 42)), RAD(16), fill=(250, 247, 255, 255),
+                            outline=(238, 228, 248, 255), width=RAD(1.0))
+        vals = [("类型", sub or "—"), ("品质", f.get("quality") or "—")]
+        col_x = [(48.0, 196.0), (214.0, 362.0)]
+        for idx, (lab, val) in enumerate(vals):
+            cx0, cx1 = col_x[idx % 2]
+            cy = sy0 + 21
+            d.text(P(cx0, cy), lab, font=self.font(9.0), fill=INK_SOFT, anchor="lm")
+            vf = self.font(10.5, True)
+            d.text(P(cx1, cy), self._ellipsize(vf, str(val), 92), font=vf, fill=INK, anchor="rm")
+
+        vf = self.font(10.0)
+
+        def wrap_en(txt):
+            lines, cur = [], ""
+            for w in txt.split():
+                cand = w if not cur else cur + " " + w
+                if not cur or vf.getlength(cand) / s <= 310:
+                    cur = cand
+                else:
+                    lines.append(cur)
+                    cur = w
+                    while len(cur) > 1 and vf.getlength(cur) / s > 310:
+                        k = len(cur)
+                        while k > 1 and vf.getlength(cur[:k]) / s > 310:
+                            k -= 1
+                        lines.append(cur[:k])
+                        cur = cur[k:]
+            if cur:
+                lines.append(cur)
+            return lines or [""]
+
+        def field_card(y, title, value, empty="—"):
+            txt = str(value or "").strip() or empty
+            ls = wrap_en(txt) if title.startswith("Wiki 英文") else self._wrap_chars(vf, txt, 310)
+            if len(ls) > 5:
+                ls = ls[:5]
+                ls[-1] = self._ellipsize(vf, ls[-1] + "…", 310)
+            h = 48 + (len(ls) - 1) * 15
+            d.rounded_rectangle(B((32, y, 380, y + h)), RAD(16), fill=(255, 252, 250, 255),
+                                outline=(247, 232, 238, 255), width=RAD(1.0))
+            d.text(P(48, y + 17), title, font=self.font(9.2, True), fill=(176, 110, 150, 255), anchor="lm")
+            for i, ln in enumerate(ls):
+                d.text(P(48, y + 36 + i * 15), ln, font=vf, fill=INK, anchor="lm")
+            return y + h + 9
+
+        cy = 296.0
+        cy = field_card(cy, "获取方式", f.get("acquire", ""))
+        cy = field_card(cy, "中文说明", f.get("description", ""))
+        cy = field_card(cy, "Wiki 英文描述", f.get("description_en", ""))
+        if str(f.get("wiki_id", "") or "").strip():
+            cy = field_card(cy, "Wiki 编号", f.get("wiki_id", ""))
+        if str(f.get("evidence", "") or "").strip():
+            cy = field_card(cy, "证据来源", f.get("evidence", ""))
+        d.text(P(40, 638), "资料：万象收藏 · 杂物16", font=self.font(8.8), fill=(184, 168, 196, 255), anchor="lm")
+        d.text(P(372, 638), "编号 %s" % (it.get("source_id", "") or "—"), font=self.font(8.8),
+               fill=(184, 168, 196, 255), anchor="rm")
+        return img
+
+    def _wanxiang_outfit_detail(self, img, d, s, W, H, B, P, RAD, hover, it):
+        """万象·服饰详情：大图展示区（184px）+ 名称/英文名 + 完整属性卡。"""
+        self.wx_kind_rects = {}
+        self.wx_sub_rects = {}
+        self.wx_card_rects = []
+        self.last_list_rows = []
+        rr = WX_BACK_RECT
+        d.rounded_rectangle(B(rr), RAD(14), fill=(252, 247, 255, 255), outline=(233, 221, 247, 255), width=RAD(1.0))
+        d.text(P(46, 132), "‹", font=self.font(15, True), fill=(186, 84, 136, 255), anchor="lm")
+        d.text(P(64, 132), "返回", font=self.font(11.2, True), fill=PINK_TEXT, anchor="lm")
+
+        sub = str(it.get("subcategory", "") or "")
+        acc = WX_OUTFIT_SUB_STYLE.get(sub, (120, 110, 150, 255))
+        f = it.get("fields") or {}
+        rarity = str(f.get("rarity", "") or "")
+        rc = WX_OUTFIT_RARITY_COLORS.get(rarity, (120, 110, 140, 255))
+
+        # 大图展示区（服饰主要看外观）
+        _bb = (32, 154, 380, 358)
+        card = _round_surface(B(_bb), RAD(20), (255, 248, 253), (243, 235, 252),
+                              outline=(240, 226, 244, 255), ow=RAD(1.0))
+        img.alpha_composite(card, P(32, 154))
+        d = ImageDraw.Draw(img)
+        d.ellipse(B((124, 178, 288, 342)), fill=(247, 240, 253, 255))
+        ic = self._wx_icon(it, 184)
+        if ic is not None:
+            img.alpha_composite(ic, P(114, 164))
+            d = ImageDraw.Draw(img)
+        pf = self.font(8.8, True)
+        pw = pf.getlength(sub) / s + 16
+        d.rounded_rectangle(B((46, 166, 46 + pw, 188)), RAD(11), fill=(255, 255, 255, 238),
+                            outline=(acc[0], acc[1], acc[2], 130), width=RAD(1.0))
+        d.text(P(46 + pw / 2, 177.5), sub, font=pf, fill=acc, anchor="mm")
+        if rarity:
+            rw = pf.getlength(rarity) / s + 16
+            rx1 = 366.0
+            rx0 = rx1 - rw
+            d.rounded_rectangle(B((rx0, 166, rx1, 188)), RAD(11), fill=(255, 255, 255, 238),
+                                outline=(rc[0], rc[1], rc[2], 130), width=RAD(1.0))
+            d.text(P((rx0 + rx1) / 2, 177.5), rarity, font=pf, fill=rc, anchor="mm")
+
+        # 名称 + 英文名
+        d.text(P(40, 380), it.get("name", ""), font=self.font(17, True), fill=INK, anchor="lm")
+        enf = self.font(9.0)
+        for i, ln in enumerate(self._wrap_chars(enf, it.get("name_en", ""), 330)[:2]):
+            d.text(P(40, 402 + i * 12.5), self._ellipsize(enf, ln, 330), font=enf, fill=INK_SOFT, anchor="lm")
+
+        # 属性卡：2 行整行 + 3 行双列，覆盖全部字段
+        iy0, iy1 = 422.0, 572.0
+        d.rounded_rectangle(B((32, iy0, 380, iy1)), RAD(16), fill=(250, 247, 255, 255),
+                            outline=(238, 228, 248, 255), width=RAD(1.0))
+        labf = self.font(9.0)
+        valf = self.font(10.0, True)
+
+        def full_row(cy, label, val):
+            d.text(P(48, cy), label, font=labf, fill=INK_SOFT, anchor="lm")
+            d.text(P(364, cy), self._ellipsize(valf, str(val or "—"), 250), font=valf, fill=INK, anchor="rm")
+
+        def half_row(cy, l1, v1, l2, v2):
+            d.text(P(48, cy), l1, font=labf, fill=INK_SOFT, anchor="lm")
+            d.text(P(196, cy), self._ellipsize(valf, str(v1 or "—"), 92), font=valf, fill=INK, anchor="rm")
+            d.text(P(214, cy), l2, font=labf, fill=INK_SOFT, anchor="lm")
+            d.text(P(362, cy), self._ellipsize(valf, str(v2 or "—"), 92), font=valf, fill=INK, anchor="rm")
+
+        full_row(440, "子类 / 类型", f.get("subtype", ""))
+        full_row(468, "获取方式", f.get("acquire", ""))
+        half_row(496, "套装", f.get("set", ""), "外观类型", f.get("appearance", ""))
+        half_row(524, "风格", f.get("style", ""), "颜色", f.get("color", ""))
+        half_row(552, "买入价", f.get("price", ""), "编号", it.get("source_id", ""))
+
+        d.text(P(40, 638), "资料：万象收藏 · 服饰773", font=self.font(8.8), fill=(184, 168, 196, 255), anchor="lm")
+        return img
+
+    def _wanxiang_furniture_detail(self, img, d, s, W, H, B, P, RAD, hover, it):
+        """万象·家具详情：与服饰同款的大图展示区（184px）+ 全部家具字段。"""
+        self.wx_kind_rects = {}
+        self.wx_sub_rects = {}
+        self.wx_card_rects = []
+        self.last_list_rows = []
+        rr = WX_BACK_RECT
+        d.rounded_rectangle(B(rr), RAD(14), fill=(252, 247, 255, 255), outline=(233, 221, 247, 255), width=RAD(1.0))
+        d.text(P(46, 132), "‹", font=self.font(15, True), fill=(186, 84, 136, 255), anchor="lm")
+        d.text(P(64, 132), "返回", font=self.font(11.2, True), fill=PINK_TEXT, anchor="lm")
+
+        sub = str(it.get("subcategory", "") or "")
+        acc = WX_FURNITURE_SUB_STYLE.get(sub, (120, 110, 150, 255))
+        f = it.get("fields") or {}
+        quality = str(f.get("quality", "") or "")
+        qc = WX_FURNITURE_QUALITY_COLORS.get(quality, (120, 110, 140, 255))
+
+        # 大图展示区（与服饰详情同尺寸同布局）
+        _bb = (32, 154, 380, 358)
+        card = _round_surface(B(_bb), RAD(20), (255, 248, 253), (243, 235, 252),
+                              outline=(240, 226, 244, 255), ow=RAD(1.0))
+        img.alpha_composite(card, P(32, 154))
+        d = ImageDraw.Draw(img)
+        d.ellipse(B((124, 178, 288, 342)), fill=(247, 240, 253, 255))
+        ic = self._wx_icon(it, 184)
+        if ic is not None:
+            img.alpha_composite(ic, P(114, 164))
+            d = ImageDraw.Draw(img)
+        pf = self.font(8.6, True)
+        pw = pf.getlength(sub) / s + 16
+        d.rounded_rectangle(B((46, 166, 46 + pw, 188)), RAD(11), fill=(255, 255, 255, 238),
+                            outline=(acc[0], acc[1], acc[2], 130), width=RAD(1.0))
+        d.text(P(46 + pw / 2, 177.5), sub, font=pf, fill=acc, anchor="mm")
+        if quality:
+            qt = "品质 " + quality
+            qw = pf.getlength(qt) / s + 16
+            rx1 = 366.0
+            rx0 = rx1 - qw
+            d.rounded_rectangle(B((rx0, 166, rx1, 188)), RAD(11), fill=(255, 255, 255, 238),
+                                outline=(qc[0], qc[1], qc[2], 130), width=RAD(1.0))
+            d.text(P((rx0 + rx1) / 2, 177.5), qt, font=pf, fill=qc, anchor="mm")
+
+        # 名称（家具表无英文名列）
+        d.text(P(40, 379), it.get("name", ""), font=self.font(17, True), fill=INK, anchor="lm")
+
+        # 先排版长字段，再按实际高度绘制整张属性卡
+        vf = self.font(9.8)
+        acq_txt = str(f.get("acquire", "") or "").strip() or "—"
+        desc_txt = str(f.get("description", "") or "").strip() or "—"
+        acq_lines = self._wrap_chars(vf, acq_txt, 310)
+        if len(acq_lines) > 3:
+            acq_lines = acq_lines[:3]
+            acq_lines[-1] = self._ellipsize(vf, acq_lines[-1] + "…", 310)
+        desc_lines = self._wrap_chars(vf, desc_txt, 310)
+        if len(desc_lines) > 5:
+            desc_lines = desc_lines[:5]
+            desc_lines[-1] = self._ellipsize(vf, desc_lines[-1] + "…", 310)
+        iy0 = 398.0
+        acq_label_y = iy0 + 91.0
+        acq_y0 = acq_label_y + 19.0
+        desc_label_y = acq_y0 + len(acq_lines) * 14.5 + 4.0
+        desc_y0 = desc_label_y + 19.0
+        card_bottom = desc_y0 + (len(desc_lines) - 1) * 14.5 + 12.0
+        d.rounded_rectangle(B((32, iy0, 380, card_bottom)), RAD(16), fill=(250, 247, 255, 255),
+                            outline=(238, 228, 248, 255), width=RAD(1.0))
+        labf = self.font(9.0)
+        valf = self.font(10.0, True)
+        def yn(v):
+            v = str(v or "").strip()
+            return "支持" if v == "✓" else (v or "—")
+        short_rows = [
+            ("子类", f.get("subtype", "") or "—", "系列", f.get("series", "") or "—"),
+            ("颜色", f.get("color", "") or "—", "材质", f.get("material", "") or "—"),
+            ("可心愿", yn(f.get("wishlist")), "可陈列", yn(f.get("display"))),
+        ]
+        col_x = [(48.0, 196.0), (214.0, 362.0)]
+        for i, (l1, v1, l2, v2) in enumerate(short_rows):
+            cy = iy0 + 18 + i * 25
+            d.text(P(col_x[0][0], cy), l1, font=labf, fill=INK_SOFT, anchor="lm")
+            d.text(P(col_x[0][1], cy), self._ellipsize(valf, str(v1), 92), font=valf, fill=INK, anchor="rm")
+            d.text(P(col_x[1][0], cy), l2, font=labf, fill=INK_SOFT, anchor="lm")
+            d.text(P(col_x[1][1], cy), self._ellipsize(valf, str(v2), 92), font=valf, fill=INK, anchor="rm")
+        d.text(P(48, acq_label_y), "获取方式", font=labf, fill=INK_SOFT, anchor="lm")
+        for i, ln in enumerate(acq_lines):
+            d.text(P(48, acq_y0 + i * 14.5), ln, font=vf, fill=INK, anchor="lm")
+        d.text(P(48, desc_label_y), "描述", font=labf, fill=INK_SOFT, anchor="lm")
+        for i, ln in enumerate(desc_lines):
+            d.text(P(48, desc_y0 + i * 14.5), ln, font=vf, fill=INK, anchor="lm")
+
+        d.text(P(40, 640), "资料：万象收藏 · 家具983", font=self.font(8.8), fill=(184, 168, 196, 255), anchor="lm")
+        d.text(P(372, 640), "编号 %s · 游戏ID %s" % (it.get("source_id", "") or "—", f.get("game_id", "") or "—"),
+               font=self.font(8.6), fill=(184, 168, 196, 255), anchor="rm")
+        return img
+
+    def _wanxiang_detail(self, img, d, s, W, H, B, P, RAD, hover, it):
+        """万象条目详情（当前菜谱：标题/英文名/属性卡/配方/解锁/备注）。"""
+        if it.get("kind") == "plant":
+            return self._wanxiang_plant_detail(img, d, s, W, H, B, P, RAD, hover, it)
+        if it.get("kind") == "creature":
+            return self._wanxiang_creature_detail(img, d, s, W, H, B, P, RAD, hover, it)
+        if it.get("kind") == "misc":
+            return self._wanxiang_misc_detail(img, d, s, W, H, B, P, RAD, hover, it)
+        if it.get("kind") == "outfit":
+            return self._wanxiang_outfit_detail(img, d, s, W, H, B, P, RAD, hover, it)
+        if it.get("kind") == "furniture":
+            return self._wanxiang_furniture_detail(img, d, s, W, H, B, P, RAD, hover, it)
+        self.wx_kind_rects = {}
+        self.wx_sub_rects = {}
+        self.wx_card_rects = []
+        self.last_list_rows = []
+        rr = WX_BACK_RECT
+        d.rounded_rectangle(B(rr), RAD(14), fill=(252, 247, 255, 255), outline=(233, 221, 247, 255), width=RAD(1.0))
+        d.text(P(46, 132), "‹", font=self.font(15, True), fill=(186, 84, 136, 255), anchor="lm")
+        d.text(P(64, 132), "返回", font=self.font(11.2, True), fill=PINK_TEXT, anchor="lm")
+        ic = self._wx_icon(it, 62)
+        if ic is not None:
+            img.alpha_composite(ic, P(44, 160))
+            d = ImageDraw.Draw(img)
+        d.text(P(118, 177), it.get("name", ""), font=self.font(17, True), fill=INK, anchor="lm")
+        sub = str(it.get("subcategory", "") or "")
+        acc = WX_SUB_STYLE.get(sub, (150, 112, 170, 255))
+        pf = self.font(9.2, True)
+        pw = pf.getlength(sub) / s + 18
+        px1, px0 = 372.0, 372.0 - pw
+        d.rounded_rectangle(B((px0, 165, px1, 189)), RAD(12), fill=(250, 244, 255, 255),
+                            outline=(acc[0], acc[1], acc[2], 150), width=RAD(1.0))
+        d.text(P((px0 + px1) / 2, 177), sub, font=pf, fill=acc, anchor="mm")
+        enf = self.font(9.0)
+        en_lines = self._wrap_chars(enf, it.get("name_en", ""), 244)[:2]
+        for i, ln in enumerate(en_lines):
+            d.text(P(118, 200 + i * 12.5), self._ellipsize(enf, ln, 244), font=enf, fill=INK_SOFT, anchor="lm")
+
+        f = it.get("fields") or {}
+        sy0 = 244.0
+        d.rounded_rectangle(B((32, sy0, 380, sy0 + 96)), RAD(16), fill=(250, 247, 255, 255),
+                            outline=(238, 228, 248, 255), width=RAD(1.0))
+        strength = str(f.get("strength", "") or "")
+        st_txt = ("+" + strength) if strength.isdigit() else (strength or "—")
+        lv = str(f.get("cook_level", "") or "")
+        vals = [("厨具", f.get("cookware") or "—"), ("品质门槛", f.get("quality") or "无"),
+                ("力气", st_txt), ("效果", f.get("effect") or "—"),
+                ("烹饪等级", ("Lv." + lv) if lv else "—"), ("类别", sub or "—")]
+        col_x = [(48.0, 196.0), (214.0, 362.0)]
+        for idx, (lab, val) in enumerate(vals):
+            cx0, cx1 = col_x[idx % 2]
+            cy = sy0 + 18 + (idx // 2) * 28
+            d.text(P(cx0, cy), lab, font=self.font(9.0), fill=INK_SOFT, anchor="lm")
+            vf = self.font(10.5, True)
+            d.text(P(cx1, cy), self._ellipsize(vf, str(val), 92), font=vf, fill=INK, anchor="rm")
+
+        def field_card(y, title, value, empty="—"):
+            txt = str(value or "").strip() or empty
+            vf = self.font(10.2)
+            ls = self._wrap_chars(vf, txt, 310)
+            if len(ls) > 3:
+                ls = ls[:3]
+                ls[-1] = self._ellipsize(vf, ls[-1] + "…", 310)
+            h = 48 + (len(ls) - 1) * 15
+            d.rounded_rectangle(B((32, y, 380, y + h)), RAD(16), fill=(255, 252, 250, 255),
+                                outline=(247, 232, 238, 255), width=RAD(1.0))
+            d.text(P(48, y + 17), title, font=self.font(9.2, True), fill=(176, 110, 150, 255), anchor="lm")
+            for i, ln in enumerate(ls):
+                d.text(P(48, y + 36 + i * 15), ln, font=vf, fill=INK, anchor="lm")
+            return y + h + 9
+
+        cy = 350.0
+        cy = field_card(cy, "配方（食材）", f.get("ingredients", ""), empty="—（无独立配方）")
+        cy = field_card(cy, "解锁方式", f.get("unlock", ""))
+        note_txt = str(f.get("note", "") or "").strip()
+        if note_txt:
+            cy = field_card(cy, "备注", note_txt)
+        d.text(P(40, 638), "资料：万象收藏 · 菜谱164", font=self.font(8.8), fill=(184, 168, 196, 255), anchor="lm")
+        d.text(P(372, 638), "序号 %s" % (it.get("source_id", "") or "—"), font=self.font(8.8),
+               fill=(184, 168, 196, 255), anchor="rm")
+        return img
+
+    def _wanxiang_filter_panel(self, img, d, s, W, H, B, P, RAD, hover, query, editing, items,
+                               wx_kind="recipe", wxfilters=None, fscroll=0):
+        """万象页放大镜「搜索与筛选」面板：搜索框 + 当前大类的筛选组（可上下滚动）。"""
+        self.sp_chip_rects = {}
+        self.wx_sub_rects = {}
+        self.last_list_rows = []
+        wxfilters = wxfilters or {}
+        _pr = B(SEARCH_PANEL_RECT)
+        _pan = _round_surface(_pr, RAD(20), (255, 252, 250), (255, 244, 250),
+                              outline=(246, 220, 235, 255), ow=RAD(1.2))
+        img.alpha_composite(_pan, (_pr[0], _pr[1]))
+        d = ImageDraw.Draw(img)
+
+        # 搜索框
+        _fb = B(SP_SEARCH_RECT)
+        field = _round_surface(_fb, RAD(20), (249, 244, 254), (244, 238, 250),
+                               outline=(235, 226, 247, 255), ow=RAD(1.0))
+        img.alpha_composite(field, (_fb[0], _fb[1]))
+        d = ImageDraw.Draw(img)
+        icol = (150, 134, 168, 255)
+        d.ellipse(B((52.5, 138.5, 63.5, 149.5)), outline=icol, width=RAD(1.7))
+        d.line([P(62, 148), P(66, 152)], fill=icol, width=RAD(1.9))
+        if not editing:
+            if query:
+                d.text(P(78, 146), self._ellipsize(self.font(12.5), query, 230),
+                       font=self.font(12.5), fill=INK, anchor="lm")
+            else:
+                d.text(P(78, 146), "搜索万象物品…", font=self.font(12.5), fill=(167, 155, 184, 255), anchor="lm")
+        if query and not editing:
+            hovq = hover == ("sp_clearq",)
+            cx, cy = 326, 146
+            d.ellipse(B((cx - 10, cy - 10, cx + 10, cy + 10)),
+                      fill=(228, 217, 240, 255) if hovq else (238, 228, 247, 255))
+            c2 = (96, 80, 118, 255) if hovq else (128, 112, 150, 255)
+            d.line([P(cx - 3.2, cy - 3.2), P(cx + 3.2, cy + 3.2)], fill=c2, width=RAD(1.6))
+            d.line([P(cx + 3.2, cy - 3.2), P(cx - 3.2, cy + 3.2)], fill=c2, width=RAD(1.6))
+
+        # 圆形关闭按钮（与主界面放大镜同位置）
+        hovx = hover == ("sp_close",)
+        cx, cy, r = 369, 137, 19
+        d.ellipse(B((cx - r, cy - r, cx + r, cy + r)),
+                  fill=(255, 237, 246, 255) if hovx else (250, 243, 255, 255),
+                  outline=(255, 160, 198, 255) if hovx else (234, 221, 247, 255), width=RAD(1.4))
+        xcol = (214, 76, 131, 255) if hovx else (122, 105, 152, 255)
+        d.line([P(cx - 5, cy - 5), P(cx + 5, cy + 5)], fill=xcol, width=RAD(1.9))
+        d.line([P(cx + 5, cy - 5), P(cx - 5, cy + 5)], fill=xcol, width=RAD(1.9))
+
+        # 预排筛选内容（布局坐标不随滚动变化）
+        fc = self.font(10.5)
+        fcb = self.font(10.5, True)
+        F_TOP, F_BOTTOM = 178.0, 618.0
+        groups = self.wx.filter_groups(wx_kind) if self.wx is not None else []
+        layout = []
+        layout_y = 180.0
+        for grp in groups:
+            gkey, glabel, opts = grp["key"], grp["label"], grp["options"]
+            sel = set(wxfilters.get(gkey) or [])
+            layout.append(("head", glabel, len(sel), layout_y))
+            layout_y += 18.0
+            x = 44.0
+            for opt in opts:
+                w = fc.getlength(opt) / s + 16.0
+                if x + w > 368 and x > 44.0:
+                    x = 44.0
+                    layout_y += 27.0
+                layout.append(("chip", gkey, opt, (x, layout_y, x + w, layout_y + 23.0)))
+                x += w + 5.0
+            layout_y += 23.0 + 4.0 + 8.0
+        content_end = layout_y
+        view_h = F_BOTTOM - F_TOP
+        content_h = max(1.0, content_end - 180.0 + 10.0)
+        self.wx_fpanel_max_scroll = max(0, int(math.ceil(content_h - view_h)))
+        fscroll = max(0, min(int(fscroll or 0), self.wx_fpanel_max_scroll))
+
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ld = ImageDraw.Draw(layer)
+        for ent in layout:
+            if ent[0] == "head":
+                _, glabel, nsel, ly = ent
+                sy = ly - fscroll
+                if sy + 16 < F_TOP or sy > F_BOTTOM:
+                    continue
+                ld.text(P(44, sy + 8), glabel, font=fcb, fill=PINK_TEXT, anchor="lm")
+                if nsel:
+                    lw = fcb.getlength(glabel) / s
+                    ld.text(P(44 + lw + 8, sy + 8.6), "已选 %d" % nsel,
+                            font=self.font(9.3), fill=INK_SOFT, anchor="lm")
+            else:
+                _, gkey, opt, rr0 = ent
+                x, ly0, x1, ly1 = rr0
+                sy0, sy1 = ly0 - fscroll, ly1 - fscroll
+                if sy1 < F_TOP or sy0 > F_BOTTOM:
+                    continue
+                rect = (x, sy0, x1, sy1)
+                hovc = hover == ("sp_chip", gkey, opt)
+                on = opt in set(wxfilters.get(gkey) or [])
+                if on:
+                    ld.rounded_rectangle(B(rect), RAD(12), fill=(255, 118, 164, 255) if hovc else (255, 138, 180, 255))
+                    ld.text(P(x + (x1 - x) / 2, sy0 + 11.5 - 0.5), opt, font=fcb,
+                            fill=(255, 255, 255, 255), anchor="mm")
+                else:
+                    ld.rounded_rectangle(B(rect), RAD(12), fill=(255, 236, 244, 255) if hovc else (248, 243, 253, 255),
+                                         outline=(255, 156, 196, 255) if hovc else (233, 221, 247, 255), width=RAD(1.0))
+                    ld.text(P(x + (x1 - x) / 2, sy0 + 11.5 - 0.5), opt, font=fc, fill=(110, 94, 128, 255), anchor="mm")
+                if sy0 >= F_TOP and sy1 <= F_BOTTOM:
+                    self.sp_chip_rects[("sp_chip", gkey, opt)] = rect
+        img.alpha_composite(layer.crop((0, int(F_TOP * s), W, int(F_BOTTOM * s))), (0, int(F_TOP * s)))
+        d = ImageDraw.Draw(img)
+
+        if not groups:
+            d.text(P(206, 400), "当前分类暂无筛选条件", font=self.font(11), fill=(160, 144, 178, 255), anchor="mm")
+        # 右侧细滚动条（筛选组超出可视区时才显示）
+        if self.wx_fpanel_max_scroll > 0:
+            track_top, track_bot = F_TOP + 4, F_BOTTOM - 4
+            th = track_bot - track_top
+            d.rounded_rectangle(B((377, track_top, 381, track_bot)), RAD(2), fill=(240, 232, 248, 255))
+            thumb_h = max(24.0, th * view_h / content_h)
+            ty = track_top + (th - thumb_h) * (fscroll / float(max(1, self.wx_fpanel_max_scroll)))
+            d.rounded_rectangle(B((377, ty, 381, ty + thumb_h)), RAD(2), fill=(255, 163, 200, 240))
+
+        # 底部按钮
+        db = SP_DONE_RECT
+        hovd = hover == ("sp_done",)
+        top = (255, 160, 195) if hovd else (255, 149, 187)
+        bot = (255, 116, 164) if hovd else (255, 110, 158)
+        btn = _round_surface(B(db), RAD(16), top, bot)
+        img.alpha_composite(btn, (B(db)[0], B(db)[1]))
+        d = ImageDraw.Draw(img)
+        d.text(P((db[0] + db[2]) / 2, (db[1] + db[3]) / 2 - 0.5), "完成 · 找到 %d 条" % len(items),
+               font=self.font(12, True), fill=(255, 255, 255, 255), anchor="mm")
+        cb = SP_CLEAR_RECT
+        hovc = hover == ("sp_clear",)
+        d.rounded_rectangle(B(cb), RAD(16), fill=(255, 236, 244, 255) if hovc else (250, 244, 255, 255),
+                            outline=(255, 164, 198, 255) if hovc else (233, 221, 247, 255), width=RAD(1.1))
+        d.text(P((cb[0] + cb[2]) / 2, (cb[1] + cb[3]) / 2 - 0.5), "清空", font=self.font(12, hovc),
+               fill=PINK_TEXT if hovc else (126, 110, 146, 255), anchor="mm")
+        return img
+
+    def _wanxiang_page(self, img, d, s, W, H, B, P, RAD, hover, query, editing, items, scroll,
+                       wx_kind="recipe", wx_sub="all", wx_selected=None):
+        """万象收藏统一库页：标题 + 大类 chips + 双列卡片（搜索与筛选收进右上角放大镜）。"""
+        self.wx_kind_rects = {}
+        self.wx_sub_rects = {}
+        self.wx_card_rects = []
+        self.last_list_rows = []
+        qtxt = (query or "").strip()
+        kinds = self.wx.kinds_view() if self.wx is not None else []
+        cur = next((k for k in kinds if k["key"] == wx_kind), None)
+        if cur is None:
+            cur = kinds[0] if kinds else {"key": "recipe", "name": "菜谱", "planned": 0, "imported": 0, "subcategories": []}
+        wx_kind = cur["key"]
+        total_imp = self.wx.total_imported() if self.wx is not None else 0
+        total_plan = self.wx.total_planned() if self.wx is not None else 0
+
+        # 标题行
+        d.text(P(34, 136), "万象", font=self.font(15, True), fill=INK, anchor="lm")
+        _tw = self.font(15, True).getlength("万象") / s
+        _sub_txt = "共 %d 件" % total_imp
+        if len(items) != total_imp:
+            _sub_txt += " · 当前 %d 件" % len(items)
+        d.text(P(34 + _tw + 8, 137), _sub_txt, font=self.font(9.6), fill=INK_SOFT, anchor="lm")
+
+        # 大类 chips：菜谱 / 植物 / 生物 / 杂物 / 服饰 / 家具
+        _kl = []
+        for k in kinds:
+            _on = (k["key"] == wx_kind)
+            _imported = int(k["imported"]) > 0
+            _label = k["name"] + ((" %d" % k["imported"]) if _imported else "")
+            _kf = self.font(10.3, _on)
+            _kl.append((k, _on, _label, _kf, _kf.getlength(_label) / s))
+        _pad, _kgap = 20.0, float(WX_KIND_GAP)
+        def _ktot(pad, gap):
+            return sum(x[4] + pad for x in _kl) + gap * max(0, len(_kl) - 1)
+        if _ktot(_pad, _kgap) > 348:
+            _pad, _kgap = 15.0, 4.0
+            if _ktot(_pad, _kgap) > 348:
+                _pad, _kgap = 13.0, 3.0
+        kx = float(WX_KIND_X0)
+        ky = float(WX_KIND_Y0)
+        kh = float(WX_KIND_Y1 - WX_KIND_Y0)
+        for k, on, label, kf, _tw_ in _kl:
+            imported = int(k["imported"]) > 0
+            kw = _tw_ + _pad
+            rect = (kx, ky, kx + kw, ky + kh)
+            hov = hover == ("wx_kind", k["key"])
+            if on:
+                _kb = B(rect)
+                lay = _round_surface(_kb, RAD(16), (255, 149, 187), (255, 110, 158))
+                img.alpha_composite(lay, (_kb[0], _kb[1]))
+                d = ImageDraw.Draw(img)
+                _tc = (255, 255, 255, 255)
+            else:
+                if hov:
+                    _bg, _ol, _tc = (255, 240, 247, 255), (255, 166, 200, 255), (160, 100, 140, 255)
+                elif imported:
+                    _bg, _ol, _tc = (248, 243, 253, 255), (233, 221, 247, 255), (126, 110, 146, 255)
+                else:
+                    _bg, _ol, _tc = (250, 247, 253, 255), (241, 234, 247, 255), (176, 164, 190, 255)
+                d.rounded_rectangle(B(rect), RAD(16), fill=_bg, outline=_ol, width=RAD(1.0))
+            d.text(P(kx + kw / 2, ky + kh / 2 - 0.5), label, font=kf, fill=_tc, anchor="mm")
+            self.wx_kind_rects[k["key"]] = rect
+            kx += kw + _kgap
+
+        if not kinds:
+            d.text(P(206, 380), "万象库还没有数据", font=self.font(11.5), fill=(176, 162, 192, 255), anchor="mm")
+            return img
+
+        # 详情视图
+        if wx_selected is not None and self.wx is not None:
+            it = self.wx.get(wx_selected)
+            if it is not None and it.get("kind") == wx_kind:
+                rr = WX_BACK_RECT
+                d.rounded_rectangle(B(rr), RAD(14), fill=(252, 247, 255, 255), outline=(233, 221, 247, 255), width=RAD(1.0))
+                d.text(P(46, 132), "‹", font=self.font(15, True), fill=(186, 84, 136, 255), anchor="lm")
+                d.text(P(64, 132), "返回", font=self.font(11.2, True), fill=PINK_TEXT, anchor="lm")
+                ic = self._wx_icon(it, 62)
+                if ic is not None:
+                    img.alpha_composite(ic, P(44, 160))
+                    d = ImageDraw.Draw(img)
+                d.text(P(118, 177), it.get("name", ""), font=self.font(17, True), fill=INK, anchor="lm")
+                sub = str(it.get("subcategory", "") or "")
+                acc = WX_SUB_STYLE.get(sub, (150, 112, 170, 255))
+                pf = self.font(9.2, True)
+                pw = pf.getlength(sub) / s + 18
+                px1, px0 = 372.0, 372.0 - pw
+                d.rounded_rectangle(B((px0, 165, px1, 189)), RAD(12), fill=(250, 244, 255, 255),
+                                    outline=(acc[0], acc[1], acc[2], 150), width=RAD(1.0))
+                d.text(P((px0 + px1) / 2, 177), sub, font=pf, fill=acc, anchor="mm")
+                enf = self.font(9.0)
+                en_lines = self._wrap_chars(enf, it.get("name_en", ""), 244)[:2]
+                for i, ln in enumerate(en_lines):
+                    d.text(P(118, 200 + i * 12.5), self._ellipsize(enf, ln, 244), font=enf, fill=INK_SOFT, anchor="lm")
+
+                f = it.get("fields") or {}
+                # 属性卡（2 列 × 3 行）
+                sy0 = 244.0
+                d.rounded_rectangle(B((32, sy0, 380, sy0 + 96)), RAD(16), fill=(250, 247, 255, 255),
+                                    outline=(238, 228, 248, 255), width=RAD(1.0))
+                strength = str(f.get("strength", "") or "")
+                st_txt = ("+" + strength) if strength.isdigit() else (strength or "—")
+                lv = str(f.get("cook_level", "") or "")
+                vals = [("厨具", f.get("cookware") or "—"), ("品质门槛", f.get("quality") or "无"),
+                        ("力气", st_txt), ("效果", f.get("effect") or "—"),
+                        ("烹饪等级", ("Lv." + lv) if lv else "—"), ("类别", sub or "—")]
+                col_x = [(48.0, 196.0), (214.0, 362.0)]
+                for idx, (lab, val) in enumerate(vals):
+                    cx0, cx1 = col_x[idx % 2]
+                    cy = sy0 + 18 + (idx // 2) * 28
+                    d.text(P(cx0, cy), lab, font=self.font(9.0), fill=INK_SOFT, anchor="lm")
+                    vf = self.font(10.5, True)
+                    d.text(P(cx1, cy), self._ellipsize(vf, str(val), 92), font=vf, fill=INK, anchor="rm")
+
+                # 通用字段卡（自动换行，最多 3 行）
+                def field_card(y, title, value, empty="—"):
+                    txt = str(value or "").strip() or empty
+                    vf = self.font(10.2)
+                    ls = self._wrap_chars(vf, txt, 310)
+                    if len(ls) > 3:
+                        ls = ls[:3]
+                        ls[-1] = self._ellipsize(vf, ls[-1] + "…", 310)
+                    h = 48 + (len(ls) - 1) * 15
+                    d.rounded_rectangle(B((32, y, 380, y + h)), RAD(16), fill=(255, 252, 250, 255),
+                                        outline=(247, 232, 238, 255), width=RAD(1.0))
+                    d.text(P(48, y + 17), title, font=self.font(9.2, True), fill=(176, 110, 150, 255), anchor="lm")
+                    for i, ln in enumerate(ls):
+                        d.text(P(48, y + 36 + i * 15), ln, font=vf, fill=INK, anchor="lm")
+                    return y + h + 9
+
+                cy = 350.0
+                cy = field_card(cy, "配方（食材）", f.get("ingredients", ""), empty="—（无独立配方）")
+                cy = field_card(cy, "解锁方式", f.get("unlock", ""))
+                note_txt = str(f.get("note", "") or "").strip()
+                if note_txt:
+                    cy = field_card(cy, "备注", note_txt)
+                d.text(P(40, 638), "资料：万象收藏 · 菜谱164", font=self.font(8.8), fill=(184, 168, 196, 255), anchor="lm")
+                d.text(P(372, 638), "序号 %s" % (it.get("source_id", "") or "—"), font=self.font(8.8),
+                       fill=(184, 168, 196, 255), anchor="rm")
+                return img
+
+        # 未入库大类占位（目前还差 生物/杂物/服饰/家具；后续按类别一样样入库）
+        if cur["imported"] == 0:
+            d.rounded_rectangle(B((32, 214, 380, 600)), RAD(20), fill=(252, 248, 255, 255),
+                                outline=(238, 228, 248, 255), width=RAD(1.0))
+            d.text(P(206, 300), cur["name"], font=self.font(25, True), fill=INK, anchor="mm")
+            pf = self.font(10.5, True)
+            pw = pf.getlength("待入库") / s + 26
+            d.rounded_rectangle(B((206 - pw / 2, 330, 206 + pw / 2, 358)), RAD(14), fill=(255, 236, 245, 255),
+                                outline=(255, 190, 218, 255), width=RAD(1.0))
+            d.text(P(206, 343.5), "待入库", font=pf, fill=PINK_TEXT, anchor="mm")
+            d.text(P(206, 392), "计划收录 %d 件" % cur["planned"], font=self.font(12), fill=INK_SOFT, anchor="mm")
+            # 空进度条
+            d.rounded_rectangle(B((66, 420, 346, 428)), RAD(4), fill=(236, 228, 246, 255))
+            d.text(P(206, 448), "已入库 0 / %d" % cur["planned"], font=self.font(9.6, True), fill=(150, 132, 172, 255), anchor="mm")
+            d.text(P(206, 496), "这一页先把物品一样样入库", font=self.font(10.5), fill=INK_SOFT, anchor="mm")
+            d.text(P(206, 520), "全部入完后再与其他页面接上", font=self.font(10.5), fill=INK_SOFT, anchor="mm")
+            _done_txt = " · ".join("%s %d" % (k["name"], k["imported"]) for k in kinds if k["imported"] > 0)
+            d.text(P(206, 558), self._ellipsize(self.font(9.4), "已入库：" + _done_txt, 310),
+                   font=self.font(9.4), fill=INK_SOFT, anchor="mm")
+            return img
+
+        # 双列卡片列表（搜索与筛选收进右上角放大镜，列表紧接大类 chips）
+        scroll = max(0, min(int(scroll), wanxiang_max_scroll(len(items))))
+        positions = wanxiang_grid_pos(len(items))
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        ld = ImageDraw.Draw(layer)
+        vx0, vy0, vx1, vy1 = 0, int(round(WX_LIST_TOP * s)), W, int(round(WX_LIST_BOTTOM * s))
+        for i, it in enumerate(items):
+            x, y, w, h = positions[i]
+            y -= scroll
+            if y + h <= WX_LIST_TOP or y >= WX_LIST_BOTTOM:
+                continue
+            uid = it["uid"]
+            hov = hover == ("wx_card", uid)
+            _cb = B((x, y, x + w, y + h))
+            card = _round_surface(_cb, RAD(16), (255, 241, 249) if hov else (255, 253, 255),
+                                  (255, 232, 244) if hov else (250, 246, 255),
+                                  outline=(255, 156, 198, 255) if hov else (237, 226, 248, 255),
+                                  ow=RAD(1.5 if hov else 1.0))
+            layer.alpha_composite(card, (_cb[0], _cb[1]))
+            ic = self._wx_icon(it, 44)
+            if ic is not None:
+                layer.alpha_composite(ic, P(x + 10, y + 11))
+            ld = ImageDraw.Draw(layer)
+            ld.text(P(x + 61, y + 22), self._ellipsize(self.font(11.2, True), str(it.get("name", "")), 95),
+                    font=self.font(11.2, True), fill=INK, anchor="lm")
+            sub = str(it.get("subcategory", "") or "")
+            f = it.get("fields") or {}
+            if it.get("kind") == "plant":
+                acc = WX_PLANT_SUB_STYLE.get(sub, (120, 110, 150, 255))
+                subtype = str(f.get("subtype", "") or "")
+                ptype = str(f.get("type", "") or "")
+                extra = subtype if subtype and subtype != sub else ptype.replace("作物", "")
+                subline = sub + ((" · " + extra) if extra else "")
+                ld.text(P(x + 61, y + 39), self._ellipsize(self.font(8.8), subline, 95), font=self.font(8.8), fill=acc, anchor="lm")
+                quality = str(f.get("quality", "") or "")
+                qcol = WX_PLANT_QUALITY_COLORS.get(quality, INK_SOFT)
+                ld.text(P(x + 61, y + 61), "品质 " + (quality or "—"), font=self.font(8.8, True), fill=qcol, anchor="lm")
+            elif it.get("kind") == "creature":
+                acc = WX_CREATURE_SUB_STYLE.get(sub, (120, 110, 150, 255))
+                habitat = str(f.get("habitat", "") or "")
+                subline = sub + ((" · " + habitat) if habitat and habitat not in ("", "—") else "")
+                ld.text(P(x + 61, y + 39), self._ellipsize(self.font(8.8), subline, 95), font=self.font(8.8), fill=acc, anchor="lm")
+                season = str(f.get("season", "") or "")
+                tm = str(f.get("time", "") or "")
+                line3 = " · ".join(v for v in (season, tm) if v) or "—"
+                ld.text(P(x + 61, y + 61), self._ellipsize(self.font(8.8, True), line3, 95), font=self.font(8.8, True), fill=(92, 104, 134, 255), anchor="lm")
+            elif it.get("kind") == "misc":
+                acc = WX_MISC_SUB_STYLE.get(sub, (120, 110, 150, 255))
+                ld.text(P(x + 61, y + 39), self._ellipsize(self.font(8.8), sub, 95), font=self.font(8.8), fill=acc, anchor="lm")
+                quality = str(f.get("quality", "") or "")
+                qcol = WX_MISC_QUALITY_COLORS.get(quality, INK_SOFT)
+                ld.text(P(x + 61, y + 61), "品质 " + (quality or "—"), font=self.font(8.8, True), fill=qcol, anchor="lm")
+            elif it.get("kind") == "outfit":
+                acc = WX_OUTFIT_SUB_STYLE.get(sub, (120, 110, 150, 255))
+                subtype = str(f.get("subtype", "") or "")
+                ld.text(P(x + 61, y + 39), self._ellipsize(self.font(8.8), subtype or sub, 95),
+                        font=self.font(8.8), fill=acc, anchor="lm")
+                rarity = str(f.get("rarity", "") or "")
+                rc = WX_OUTFIT_RARITY_COLORS.get(rarity, INK_SOFT)
+                ld.text(P(x + 61, y + 61), self._ellipsize(self.font(8.8, True), "稀有度 " + rarity, 95),
+                        font=self.font(8.8, True), fill=rc, anchor="lm")
+            elif it.get("kind") == "furniture":
+                acc = WX_FURNITURE_SUB_STYLE.get(sub, (120, 110, 150, 255))
+                subtype = str(f.get("subtype", "") or "")
+                subline = sub + ((" · " + subtype) if subtype else "")
+                ld.text(P(x + 61, y + 39), self._ellipsize(self.font(8.8), subline, 95),
+                        font=self.font(8.8), fill=acc, anchor="lm")
+                quality = str(f.get("quality", "") or "")
+                qc = WX_FURNITURE_QUALITY_COLORS.get(quality, INK_SOFT)
+                ld.text(P(x + 61, y + 61), self._ellipsize(self.font(8.8, True), "品质 " + quality, 95),
+                        font=self.font(8.8, True), fill=qc, anchor="lm")
+            else:
+                acc = WX_SUB_STYLE.get(sub, (150, 112, 170, 255))
+                cw = str(f.get("cookware", "") or "")
+                subline = sub + ((" · " + cw) if cw and cw not in ("", "—") else "")
+                ld.text(P(x + 61, y + 39), self._ellipsize(self.font(8.8), subline, 95), font=self.font(8.8), fill=acc, anchor="lm")
+                strength = str(f.get("strength", "") or "")
+                stxt = ("力气 +" + strength) if strength.isdigit() else "力气 —"
+                ld.text(P(x + 61, y + 61), stxt, font=self.font(8.8, True), fill=(120, 90, 112, 255), anchor="lm")
+                lv = str(f.get("cook_level", "") or "")
+                if lv:
+                    ld.text(P(x + w - 10, y + 61), "Lv." + lv, font=self.font(8.8), fill=INK_SOFT, anchor="rm")
+            self.wx_card_rects.append((uid, (x, y, x + w, y + h)))
+        img.alpha_composite(layer.crop((vx0, vy0, vx1, vy1)), (vx0, vy0))
+        d = ImageDraw.Draw(img)
+
+        if not items:
+            msg = "没有找到相关物品" if qtxt else "这个分类还没有物品"
+            d.text(P(206, 430), msg, font=self.font(11.5), fill=(176, 162, 192, 255), anchor="mm")
+
+        # 右侧细滚动条
+        content = ((len(items) + WX_COLS - 1) // WX_COLS) * WX_CARD_H + \
+                  max(0, ((len(items) + WX_COLS - 1) // WX_COLS) - 1) * WX_CARD_GY
+        view_h = WX_LIST_BOTTOM - WX_LIST_TOP
+        if content > view_h and items:
+            mx = wanxiang_max_scroll(len(items))
+            frac = view_h / float(content)
+            th = max(24.0, (view_h - 4) * frac)
+            ytop = WX_LIST_TOP + 2 + (view_h - 4 - th) * (scroll / float(max(1, mx)))
+            d.rounded_rectangle(B((386, WX_LIST_TOP + 2, 390, WX_LIST_BOTTOM - 2)), RAD(2), fill=(240, 232, 248, 255))
+            d.rounded_rectangle(B((386, ytop, 390, ytop + th)), RAD(2), fill=(255, 163, 200, 240))
+        return img
+
+    def _wx_kind_imported(self, key):
+        if self.wx is None:
+            return 0
+        return self.wx.total_imported(key)
+
+    def _wx_kind_planned(self, key):
+        if self.wx is None:
+            return 0
+        return int(self.wx.kind_meta(key).get("planned", 0) or 0)
+
     def _settings_page(self, img, d, s, W, H, B, P, RAD, hover, st):
         d.text(P(34, 133), "设置", font=self.font(16, True), fill=INK, anchor="lm")
         self.settings_toggle_rects = {}
@@ -2543,7 +3594,7 @@ class Renderer:
                 d.text(P(lx, ly), "→", font=lf, fill=lcol, anchor="lm")
                 lx += lf.getlength("→") / s + 3
             d.text(P(lx, ly), "取消", font=lf, fill=lcol, anchor="lm")
-            d.text(P(44, 577), "已探索的菜谱也会显示；可做菜谱里未探索的排在前面", font=self.font(9.5),
+            d.text(P(44, 577), "单个配料也能筛出对应菜谱；全部满足会标「材料齐」", font=self.font(9.5),
                    fill=(160, 144, 178, 255), anchor="lm")
         else:  # neighbors
             d.text(P(46, 200), "输入关键词搜索友邻，清空后显示全部", font=self.font(10.5), fill=(160, 144, 178, 255), anchor="lm")
@@ -2568,6 +3619,81 @@ class Renderer:
         return img
 
     # ---- 扫描按钮 / 提示（菜谱页、图鉴页共用）
+    def _draw_scan_help_button(self, d, B, P, RAD, hover):
+        """扫描按钮旁的小问号；鼠标移上去时由 _draw_scan_help_tooltip 画介绍浮窗。"""
+        hov = hover == ("scan_help",)
+        cx, cy, r = 170.0, 136.0, 8.6
+        d.ellipse(B((cx - r, cy - r, cx + r, cy + r)),
+                  fill=(255, 236, 246, 255) if hov else (248, 243, 253, 255),
+                  outline=(255, 150, 194, 255) if hov else (224, 210, 243, 255), width=RAD(1.1))
+        d.text(P(cx, cy - 0.5), "?", font=self.font(10.2, True),
+               fill=(214, 76, 131, 255) if hov else (126, 110, 146, 255), anchor="mm")
+
+    def _scan_help_thumb(self, w_px, h_px, radius_px):
+        """例图缩略图（懒加载 + 圆角蒙版 + 缓存）。"""
+        key = (w_px, h_px, radius_px)
+        if key in self._scan_help_img_cache:
+            return self._scan_help_img_cache[key]
+        thumb = None
+        try:
+            if os.path.isfile(SCAN_HELP_IMAGE_PATH):
+                im = Image.open(SCAN_HELP_IMAGE_PATH).convert("RGBA").resize((w_px, h_px), Image.Resampling.LANCZOS)
+                mask = Image.new("L", (w_px, h_px), 0)
+                ImageDraw.Draw(mask).rounded_rectangle((0, 0, w_px - 1, h_px - 1), radius_px, fill=255)
+                im.putalpha(mask)
+                thumb = im
+        except Exception:
+            thumb = None
+        self._scan_help_img_cache[key] = thumb
+        return thumb
+
+    def _draw_scan_help_tooltip(self, img, s, B, P, RAD):
+        """扫描功能说明小浮窗：保持原浮窗大小，左侧缩略例图 + 右侧说明文字。"""
+        x0, y0, w = 44.0, 160.0, 304.0
+        pad_x = 10.0
+        img_w, img_h, gap = 85.0, 48.0, 8.0
+        inner_w = w - pad_x * 2 - img_w - gap      # 191
+        vf = self.font(9.0)
+        lines = list(SCAN_HELP_LINES)
+        if "".join(lines) != SCAN_HELP_TEXT or any(vf.getlength(ln) / s > inner_w for ln in lines):
+            # 安全兜底：语义换行不一致或宽度超限时自动换行
+            lines = []
+            for fsz in (9.4, 9.2, 9.0, 8.8, 8.6):
+                vf = self.font(fsz)
+                lines = self._wrap_chars(vf, SCAN_HELP_TEXT, inner_w)
+                if len(lines) <= 4:
+                    break
+        line_h = 13.6
+        pad_top, pad_bottom = 9.0, 8.0
+        h = pad_top + len(lines) * line_h + pad_bottom   # 4 行时 71.4，与原浮窗 71.5 基本一致
+        x1, y1 = x0 + w, y0 + h
+        sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rounded_rectangle(B((x0 + 1.5, y0 + 4.0, x1 + 1.5, y1 + 4.0)), RAD(16),
+                                              fill=(120, 90, 130, 34))
+        sh = sh.filter(ImageFilter.GaussianBlur(RAD(3.0)))
+        img.alpha_composite(sh)
+        bub = _round_surface(B((x0, y0, x1, y1)), RAD(15), (255, 253, 250), (255, 246, 251),
+                             outline=(246, 214, 231, 255), ow=RAD(1.1))
+        bx0, by0 = B((x0, y0))[0], B((x0, y0))[1]
+        img.alpha_composite(bub, (bx0, by0))
+        d = ImageDraw.Draw(img)
+        # 指向问号的小尖角
+        d.polygon([P(170, y0 - 5.5), P(163.5, y0 + 1.5), P(176.5, y0 + 1.5)], fill=(255, 252, 250, 255))
+        # 左侧缩略例图
+        ix0 = x0 + pad_x
+        iy0 = y0 + (h - img_h) / 2.0
+        thumb = self._scan_help_thumb(int(round(img_w * s)), int(round(img_h * s)), RAD(5))
+        if thumb is not None:
+            img.alpha_composite(thumb, (int(round(ix0 * s)), int(round(iy0 * s))))
+            d = ImageDraw.Draw(img)
+            d.rounded_rectangle(B((ix0, iy0, ix0 + img_w, iy0 + img_h)), RAD(5),
+                                outline=(236, 214, 230, 255), width=RAD(1.0))
+        # 右侧说明文字（行数和原三行版本不同，但浮窗总尺寸保持 304×约72）
+        tx = ix0 + img_w + gap
+        cy0 = y0 + pad_top + line_h / 2.0
+        for i, ln in enumerate(lines):
+            d.text(P(tx, cy0 + i * line_h), ln, font=vf, fill=(100, 84, 122, 255), anchor="lm")
+
     def _draw_scan_button(self, d, B, P, RAD, hover, scanning, rect, cy):
         hov = hover == ("scan",)
         cx = (rect[0] + rect[2]) / 2
@@ -2596,6 +3722,7 @@ class Renderer:
                font=self.font(11), fill=INK_SOFT, anchor="lm")
         # 「扫描」按钮：截图一次 → OCR 名字 → 自动标已获取
         self._draw_scan_button(d, B, P, RAD, hover, scanning, SCAN_RECT, CLIST_HEADER_Y)
+        self._draw_scan_help_button(d, B, P, RAD, hover)
         if scan_toast:
             d.text(P(344, CLIST_HEADER_Y), self._ellipsize(self.font(10.2, True), scan_toast, 180),
                    font=self.font(10.2, True), fill=PINK_TEXT, anchor="rm")
@@ -2943,7 +4070,7 @@ class Renderer:
         _doubt = bool(r.get("doubt"))
         if owned_active:
             if t and c >= t:
-                sub, subcol = "配料齐 · 可做", PINK_TEXT
+                sub, subcol = "材料齐 · 可做", PINK_TEXT
             else:
                 sub, subcol = f"已备 {c}/{t} 种", INK_SOFT
         else:

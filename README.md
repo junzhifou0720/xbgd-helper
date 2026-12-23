@@ -1,6 +1,6 @@
 # 星布谷地小助手
 
-飘在游戏画面右上角的小窗：**菜谱**（查配方、打钩已探索、按食材+品质筛可做菜谱）、**图鉴**（317 种生物的获取条件、多选下拉筛选、已获取标记）与**鲜花**（13 花系 87 花色、48 条杂交配方、多选筛选）。
+飘在游戏画面右上角的小窗：**菜谱**（查配方、打钩已探索、按配料+品质筛选；单个配料也能筛出对应菜谱，材料全配齐会标「材料齐」）、**图鉴**（317 种生物的获取条件、多选下拉筛选、已获取标记）与**鲜花**（13 花系 87 花色、48 条杂交配方、多选筛选）。
 
 ## 启动 / 退出
 
@@ -27,14 +27,14 @@
 
 | 元素 | 操作 |
 |---|---|
-| 菜品列表 | 图标 + 菜名 + 分类/厨具（选配料后变「配料齐 · 可做」）+ 右侧圆圈；点行看详情 |
+| 菜品列表 | 图标 + 菜名 + 分类/厨具（选配料后：全部满足显示「材料齐 · 可做」，部分满足显示「已备 c/t 种」）+ 右侧圆圈；点行看详情 |
 | 右侧圆圈 | 打钩 / 取消「已探索」（粉色对勾），自动存 `state.json` |
 | 选配料条 | 39 种食材：**点一下 = 普通（粉）；再点 = 紫；再点 = 金；再点 = 取消**；「清空」「完成」 |
 | 滚轮 / 拖动 | 滚动列表 |
 
 选配料面板标题下方有一行带颜色的图例：`点食材选中，再点切换：普通 → 紫 → 金 → 取消`（三个小色块与食材选中的颜色一致）。点食材一次选中（粉=普通），再点变紫（按钮显示「番茄 紫」），再点变金（「番茄 金」），再点取消；配料条同步显示「番茄·紫」「蛋·金」。
 
-选配料规则：只显示**未探索**且**每格都被满足（可做）**的菜谱；品质 `（紫）` 需 ≥ 紫、`（金）` 需金；类别格按成员展开（番茄可顶 蔬菜/红色蔬菜，虾可顶 海鲜 …）；`×2` 数量不参与；顶部 `菜品 N` +「未探索 · 可做」。
+选配料规则（v43 + v44 品质修正）：选了配料后，**只要配方里至少有一格能被所选配料满足，这道菜就会显示**——单个配料也能筛出对应菜谱（例如只选「茄子·紫」就能筛到地三鲜）。每一格按名称/类别 + 品质匹配：**配方未写品质（`无`）的格子只接受普通品质**（紫/金作物不能顶“谷物”“蔬菜”这类无要求格）；配方要求 `紫` 可用紫或金，要求 `金` 只能用金；番茄可顶 蔬菜/红色蔬菜，虾可顶 海鲜 …；`×2` 数量不参与。全部格都满足时行副标题显示「**材料齐 · 可做**」，否则显示「已备 c/t 种」。已探索的菜谱也会显示，排序仍是未探索在前、已探索在后（同组按编号）；顶部 `菜品 N` +「配料命中 · 未探索优先」。
 
 ### 菜谱「扫描 → 自动已探索」（v15）
 
@@ -281,3 +281,143 @@
 - 备份 `探测\backups_v41_memo\`；未 commit / 未发版（版本仍 0.20.1）；待发版累积 v37–v41。当前正式版源码进程重启为 PID（见最终回报）。
 
 **v42（到点气泡外形调整）**：气泡改成 176×66 的**真气泡形状**（圆角主体 + 顶部小尖尖）：小助手左上角→左尖（指向图标右下角），右上角→右尖（指向图标左下角），尖尖目标点=图标底角下方 4px（左：图标右缘, icons底+4；右：图标左缘, 图标底+4）；**删除气泡内秒表图标和灰色副标题**，只保留主文字「可以收肥料了」14号加粗，水平垂直居中。仍独立窗口 WS_EX_TRANSPARENT+NOACTIVATE 等鼠标穿透；ui.MEMO_BUBBLE_SIZE=(176,66)、ui.MEMO_BUBBLE_TIPS={"left":(18,3),"right":(158,3)}、Renderer.render_memo_bubble(tail) 左尖/右尖两版缓存、_bubble_screen_pos(bw,bh,tail) 按尖尖对齐、_bubble_corner 切角换向重绘。烟测 探测\test_v42_bubble_shape.py：右上 rect=(2326,77,2502,143)，左上 rect=(58,77,234,143)，WindowFromPoint(气泡中心)!=气泡，无报错；截图 screenshots\v42_bubble_topright.png、42_bubble_topleft.png。
+
+**v43（菜谱配料筛选：部分命中也会显示 + 材料齐标记）**：用户反馈「筛选了紫茄子没有筛出地三鲜」。原因：旧 query_recipes 在选了配料时强制 covered == total（每格都要凑齐，即“可做”），地三鲜需土豆+茄子(紫)+辣椒，只选紫茄子仅 1/3 命中被过滤；数据本身没问题。按要求改为：
+- store.py RecipeStore.query_recipes：selected owned 非空时改为 	 > 0 and c > 0（至少一格被满足就显示）；不再要求全齐。仍按当前品质门槛（紫 ≥ 紫、金 ≥ 金）与类别成员匹配；	ext 搜索仍与配料条件同时生效。排序仍 (已探索?1:0, id)，未探索优先。
+- ui.py 菜谱列表：_draw_row 原本已有部分命中分支，现将全齐文案由 配料齐 · 可做 改为 **材料齐 · 可做**（粉），部分命中仍显示 已备 c/t 种；表头右侧（有选配料时）由 可做 · 未探索优先 改为 **配料命中 · 未探索优先**；空状态文案改为 没有用到所选配料的菜谱；搜索面板底部提示改为 单个配料也能筛出对应菜谱；全部满足会标「材料齐」（y=577 一行仍放得下）。
+- 实测（RecipeStore，state explored=105）：只选 {茄子:紫} → 命中 **39** 道，地三鲜 (covered,total)=(1,3) 在列，其中材料齐 7 道；{茄子:紫,土豆:普通,辣椒:普通} → 命中 47 道、材料齐 8 道，**地三鲜 (3,3) 显示「材料齐 · 可做」**；{茄子:紫,番茄:金} → 命中 53 道、材料齐 10 道；{茄子:金} → 41 道、材料齐 10 道；所有结果 covered>0；搜索 地三鲜 + 紫茄子 → 1 条且 (1,3)。
+- 预览（探测\preview_v43\）：43_filter_qiezi_partial.png（地三鲜，已备 1/3 种）、43_filter_qiezi_full.png（地三鲜，材料齐 · 可做）、43_filter_qiezi_list.png（紫茄子筛选 39 条列表，地三鲜高亮）、43_filter_panel_hint.png（搜索面板新提示）。备份 探测\backups_v43_filter\。未 commit/未发版（版本仍 0.21.0）；本地正式源码版需重启载入新代码。
+
+**v44（配料筛选品质修正：无品质要求的格子只接受普通品质）**：用户反馈选「紫稻米、紫小麦、紫玉米、紫黄瓜、紫茄子、普通火龙果」时命中了「莎莎酱辣卷饼」，但它配方是 辣椒（紫）+ 肉 + 谷物，谷物没有要求紫色，不该被紫谷物命中。原因：旧 _satisfied 用 have >= need，而“无要求”need=0，导致紫/金品质也能顶无要求格。按要求改为（store.py RecipeStore._satisfied）：
+- 配方品质 无（无要求）：**只接受普通品质**的所选配料（have == 0），紫、金都不命中无要求格；
+- 配方要求 紫：紫或金可命中（have >= 1）；要求 金：只有金可命中（have >= 2）；名称/类别匹配不变。
+- 实测（explored=105）：用户组合命中 111 → **56** 道、材料齐 12；莎莎酱辣卷饼 3 格全不满足（辣椒紫 False、肉无 False、谷物无 False），不再出现在结果；绵绵麦奶（谷物紫+奶无）仍命中 (1,2) 显示「已备 1/2 种」；地三鲜只选紫茄子仍 (1,3)、加土豆普通+辣椒普通 → (3,3)「材料齐 · 可做」；只选普通稻米/小麦/玉米 → 60 道（谷物无会命中普通谷物）；只选紫/金稻麦只命中 谷物（紫） 类需求（如绵绵麦奶/外婆菜饭），不命中 谷物（无）类需求。
+- 预览 探测\preview_v44\：44_sasa_excluded.png（搜莎莎酱辣卷饼为空）、44_mianmian_matched.png、44_user_selection_list.png、44_d3_purple_only.png。沙盒 探测	est_v44_filter_sandbox.py：state owned 换成用户这组 → 搜莎莎酱辣卷饼列表「菜品 0 / 没有用到所选配料的菜谱」，搜绵绵麦奶仍 1 条「已备 1/2 种」，无 app_error.log；截图 screenshots44_4_sandbox_user_list.png、44_2_sandbox_sasa_list.png、44_1_sandbox_mianmian_panel.png、44_3_sandbox_mianmian_list.png。备份 探测ackups_v44_quality\；仍未 commit/未发版（version 0.21.0）。
+
+**v45（蔬菜颜色归类确认同步）**：用户确认「黄色蔬菜确定的有土豆、黄瓜，红色蔬菜确定的有番茄、辣椒」。更新 data/color_confirm.json（updated_at 2026-12-22）：红色蔬菜 辣椒/番茄→确定；黄色蔬菜 土豆→确定、黄瓜从绿色蔬菜移入黄色蔬菜并确定；绿色蔬菜 竹笋保持确定、卷心菜待确认；胡萝卜/大蒜仍待确认。并同步 store.REQ_MEMBERS 让类别匹配生效：绿色蔬菜={竹笋}、红色蔬菜={番茄,辣椒}、黄色蔬菜={土豆,黄瓜}；未确认的胡萝卜/大蒜/卷心菜暂不计入颜色类别匹配（待用户确认后再加）。颜色筛选 chips 仍保持暂不启用。
+- 实测（v44 品质规则下，普通品质才命中无要求颜色格）：{黄瓜:普通} → 三色蔬焗饭 (1,4) 的黄色蔬菜格命中；不再命中多彩萃蔬汁/梦幻双色升鱼筵（绿色蔬菜格不再匹配）；{土豆:普通} → 三色蔬焗饭 (1,4)；{番茄:普通} 或 {辣椒:普通} → 三色蔬焗饭 (1,4) 红色蔬菜格命中、梦幻双色升鱼筵 (1,3) 红色蔬菜格命中；{竹笋:普通} → 多彩萃蔬汁 (1,3) 绿色蔬菜格命中；未确认的普通胡萝卜/大蒜/卷心菜不命中颜色类别格；紫/金黄瓜、土豆不命中颜色格（v44 无要求只接受普通）；地三鲜等具体食材配方不受影响。
+- 预览 探测\preview_v45\：45_cucumber_yellow.png（普通黄瓜→三色蔬焗饭 已备1/4种）、45_cucumber_not_green.png（搜多彩萃蔬汁为空）、45_potato_yellow.png。备份 探测ackups_v45_colors\；仍未 commit/未发版（version 0.21.0）。
+
+**v46（万象收藏统一库第一步：新增「万象」页 + 菜谱 164 入库）**：
+- 数据源 D:\dsh\workspaces\其他项目\星布谷地菜谱\万象收藏\万象收藏.xlsx 的「菜谱164」；导入脚本 探测\import_wanxiang_recipes.py；统一库 data/wanxiang/items.json（89,324 B）+ data/wanxiang/recipe/001.png..164.png（自 data/icons 复制 164 张 128×128 PNG）。校验：164 行、分类计数 简单菜53/招牌菜43/宴客菜32/秘制菜25/奇迹盛宴8/神秘菜肴3；菜名与现有 recipes.json 校正版对齐（烈火萝萝、无限卷心暖汤锅），workbook 旧名保留进 aliases（烈火菠萝、无限卷暖心汤锅）；icons 164/164。
+- 结构：kinds = recipe 菜谱(164) / plant 植物(202) / creature 生物(317) / misc 杂物(16) / outfit 服饰(773) / furniture 家具(983)，planned 合计 2455；统一 item：uid（recipe:001..164）、kind、source_id、order、name、name_en、subcategory、aliases、tags、icon、fields；菜谱 fields：cookware / ingredients / quality / strength / effect / cook_level / unlock / note。模块 wanxiang.py：WanxiangStore（load / kinds_view / total_imported / total_planned / sub_counts / query(kind,sub,text) / get / icon_path / find_by_name）；不依赖旧菜谱/图鉴/鲜花页，旧页也不读这里。
+- 页签：CONTENT_TABS 加 (wanxiang,万象)，现 7 个两字页签；tab_width ≤7 均分（7 个=46px 全显示，TAB_SCROLL_W=46）；>7 才固定 46 横向滚。
+- 新页 _wanxiang_page / _wanxiang_detail：标题「万象」+「万象收藏 · 已入库 164 / 2455 件」+右「当前 N 件」；6 大类 chips（菜谱 164 选中粉，其余灰；点未入库显示占位卡片：大类名/待入库/计划收录 N 件/空进度条/已入库 0 / N/“先把物品一样样入库、全部入完后再与其他页面接上”/当前已入库菜谱164）；菜谱子类 chips 自动折两行：全部164/简单菜53/招牌菜43/宴客菜32/秘制菜25 第一行 + 奇迹盛宴8/神秘菜肴3 第二行；常驻搜索框（点开原生 SearchBox，cue「搜索万象物品…」）；2 列卡片 166×88（图标44、名字11.2、子类颜色+厨具、力气+30、Lv.N）；列表视口 y318..650，滚轮步长 96，右侧细滚动条；空结果提示。「颜色」等旧筛选不参与。
+- 卡片：圆角16，图标 44，名称 ellipsize 95px，子类强调色（简单菜绿/招牌菜紫/宴客菜粉/秘制菜金/奇迹盛宴洋红/神秘菜肴灰蓝），底行力气与 Lv；hover 粉边；每页最多 6 张完整+部分第四行，滚动看全部 164 条。
+- 详情：返回按钮 WX_BACK_RECT；icon62 + 名称17 + 子类 pill + 英文名（最多2行）；属性卡 2列×3行（厨具/品质门槛/力气/效果/烹饪等级/类别）；字段卡「配方（食材）」（无独立配方显示 —（无独立配方））、「解锁方式」、「备注」（有才显示）；底部「资料：万象收藏 · 菜谱164」「序号 N」。全部 164 条详情最长字段换行 ≤3 行，无需在详情内滚动。
+- app 接入：init 建 self.wx = WanxiangStore() 并作为第 6 参数传给 Renderer；状态 wx_kind=recipe/wx_sub=all/wx_selected=None/_wx_list_scroll；_reload_items wanxiang 分支 wx.query(kind,sub,query)；_max_scroll → ui.wanxiang_max_scroll(len(items))（详情/未入库→0）；_compose_frame 传 wx_kind/wx_sub/wx_selected；_open_search 万象专属 WX_SEARCH_EDIT_RECT + cue；_hit（详情→wx_back；列表→wx_kind / wx_sub / wx_search / wx_clear / wx_card）；_activate wx_kind/wx_sub/wx_search/wx_clear/wx_card/wx_back；wheel 步长 WX_CARD_H+GY；_switch_page 清 wx_selected。Renderer.render/_render_full/_expanded 新参数 wx_kind/wx_sub/wx_selected 进缓存 key/_last_args；_items_sig 支持 dict 的 uid；_start_prefetch 跳过 wanxiang。make_release.py：FILES 加 wanxiang.py，遍历 data/wanxiang 全部 json/png 进包（items.json + 164 图标）。未 commit/未发版（version 0.21.0）；本地正式版已重启（PID 见最终回报），无 app_error.log。
+- 预览 探测\preview_v46\（v46_wx_main/sub_feast/search/detail_recipe/detail_freestyle/detail_feast/detail_mystery/plant_todo.png）。沙盒 探测\test_v46_wanxiang_sandbox.py 实测：点第7页签万象；点植物→待入库占位；点菜谱→点奇迹盛宴→8条；点首卡进奇迹盛宴大烤串详情；返回列表；点子类「全部」；点搜索框输入「汤」→15 条；清空搜索→164条；滚轮下滚5格→列表滚动正常；无 app_error.log；截图 screenshots\v46_1_wx_main.png、46_2_wx_plant_todo.png、46_3_wx_feast.png、46_4_wx_detail_feast.png、46_5_wx_back_list.png、46_6_wx_search_edit.png、46_7_wx_search.png、46_8_wx_scrolled.png。
+- 下一步：按类别继续入库（植物202/生物317/杂物16/服饰773/家具983；花卉87是植物明细不重复计）；全部入完再与其他页面接上。
+
+**v47（万象统一库·第二批：植物 202 入库）**：
+- 用户「来继续，植物」。数据源 万象收藏.xlsx / 植物202 + 植物图标/（202 张 P001-…png）；追加脚本 探测\import_wanxiang_plants.py：保留 recipe 164，追加 plant 202 条 + data/wanxiang/plant/P001.png..P202.png，items.json 更新为 222,659 B / 366 条（164+202），updated_at=2026-12-23；plant 子类 metadata = [作物, 花, 环境植物, 采摘材料]。
+- 植物分类计数（已核对）：作物 85 / 花 87 / 环境植物 20 / 采摘材料 10（子类列：作物85、花87、环境植物20、树果5、野草与菌类4、竹笋1 作为 fields.subtype 保留）；品质值 普通82/稀有49/优良43/闪耀24/灰色4。
+- plant item 结构：uid=plant:P001..P202、kind='plant'、source_id、order 1..202、name（中文名）、name_en（English）、subcategory=分类、icon='plant/Pxxx.png'、fields{subtype(子类), quality(品质), type(类型), origin(原产/地区), acquire(获取方式), maturity(成熟/周期), note(详情/备注)}。名称/uid 无重复，icons 202/202（源 P001-stunted-tomato.png 等按编号前缀整理成 P001.png）。
+- 大类 chips 现在两个已入库：菜谱 164、植物 202（均显示数量，选中粉）；生物/杂物/服饰/家具仍待入库占位；标题「已入库 366 / 2455 件」；占位页底部动态显示已入库大类清单（菜谱164 · 植物202）。
+- 植物页面：子类 chips 单行 5 项：全部 202 / 作物 85 / 花 87 / 环境植物 20 / 采摘材料 10；搜索框/滚轮/双列卡片/详情/返回与菜谱共用同一套；搜索可搜中文名/英文名/类型/获取方式/详情（「番茄」命中 5 条：瘦小番茄/番茄/奇异番茄/丰硕番茄/梦幻果王番茄）。
+- 植物卡片（166×88）：图标44 + 名称；第二行子类强调色 + 简短类型（作物类 type 去掉“作物”两字，如「蔬菜作物（红色）」→「蔬菜（红色）」，避免截断；采摘材料用 subtype）；第三行「品质 普通/稀有/优良/闪耀/灰色」按品质着色（普通灰紫/稀有蓝/优良绿/闪耀金/灰色灰）。植物子类强调色：作物绿 / 花 粉 / 环境植物 青 / 采摘材料 金。
+- 植物详情 _wanxiang_plant_detail：返回按钮、图标62、名称17、子类 pill（植物子类色）、英文名最多2行；属性卡 2列×2行（分类/子类/品质/类型）；字段卡「原产 / 地区 / 来源」「获取方式」「成熟 / 周期」「详情 / 备注」（font10.0、宽310，自动换行最多4行；实测202条全部放得下，最大底部 y≈584 < 638）；底部「资料：万象收藏 · 植物202」「编号 Pxxx」。
+- app 泛化：_max_scroll 万象只要有选中→0、否则 wanxiang_max_scroll(n)；_hit 中 wx_sub/wx_search/wx_clear/wx_card 从仅 recipe 改为 self.wx.total_imported(self.wx_kind) > 0；_activate wx_card 同样判断；_reload_items/_open_search/滚轮/wx_kind/wx_sub 等已是通用的。ui._expanded 万象详情→_wanxiang_detail（内部按 kind 分流 plant→_wanxiang_plant_detail）；_wanxiang_page 占位只针对 imported==0；搜索 placeholder 改「搜索万象物品（名称 / 英文名 / 关键词…）」。
+- 预览 探测\preview_v47\：v47_wx_plant_main.png / v47_wx_plant_作物/花/环境植物/采摘材料.png / v47_wx_plant_search.png / v47_wx_plant_P001/P086/P173/P193.png / v47_wx_recipe_main.png。沙盒 探测\test_v47_plants_sandbox.py：万象→植物 202；花 87；采摘材料 10；第一张卡片（杂草 P193）详情；返回；全部；搜索「番茄」→5 条；无 app_error.log；截图 screenshots\v47_1_sandbox_plant_main.png、v47_2_sandbox_plant_flowers、v47_3_sandbox_plant_forage、v47_4_sandbox_plant_detail、v47_5_sandbox_plant_search_edit、v47_6_sandbox_plant_search。
+- make_release 已会递归打包 data/wanxiang（items.json + recipe 164 图 + plant 202 图自动进）；未 commit/未发版（version 0.21.0）。本地正式版重启（PID 见最终回报）无报错。下一步可按序继续入库：生物 317、杂物 16、服饰 773、家具 983；花卉87 已含在植物分类「花」内不重复入库。
+
+**v48（万象统一库·第三批：生物 317 + 杂物 16 入库）**：
+- 用户「然后是生物和杂物」。数据源 万象收藏.xlsx / 生物317 + 杂物16、图标 data/creature_icons/（317 张 160×160）+ 杂物图标/（16 张 256×256）；追加脚本 探测\import_wanxiang_creatures_misc.py（保留 recipe164 + plant202）。items.json 现 387,306 B / **699 条**（菜谱164+植物202+生物317+杂物16），icons 699（recipe164+plant202+creature317+misc16）。总数口径 699/2455；还差服饰773、家具983。
+- 生物：uid=creature:001..317（source_id 同序号）、order 1..317、icon=creature/NNN.png（自 data/creature_icons/NNN-slug.png 重命名复制）；subcategory=类型：**鱼类139 / 昆虫96 / 海岸生物82**；fields{origin(原产/地区), habitat(栖息/位置), season(季节), time(时间), weather(天气), tool(采集工具), note(核验状态/备注=空), wiki(Wiki编号=空)}；317 名称无重复；**workbook 3 条中文名空缺**由现有 creatures.json 补齐：71 灰神仙鱼 Gray Angelfish、77 角鳎 Unicorn Sole、101 面条鳗 Spaghetti Eel；name_en 全来源 workbook。kinds metadata creature.subcategories=[鱼类,昆虫,海岸生物]。
+- 杂物：uid=misc:M001..M016、order 1..16、icon=misc/Mxxx.png（自 杂物图标/Mxxx-slug.png 复制）；subcategory=类型：**木材9 / 矿石4 / 海滩拾取物2 / 材料（黏合剂）1**；fields{quality(品质：来源英文 Common/Uncommon/Rare 原样保留), acquire(获取方式), description(中文说明), description_en(Wiki英文描述), wiki_id(空), evidence(空)}；16 名称无重复。kinds metadata misc.subcategories=[木材,矿石,海滩拾取物,材料（黏合剂）]。杂物品质英文色：Common灰紫/Uncommon绿/Rare蓝。
+- 大类 chips 现在 4 个已入库（菜谱164/植物202/生物317/杂物16 均带数量粉选中，服饰/家具仍灰待入库）；标题「已入库 699 / 2455 件」；占位底部动态「已入库：菜谱 164 · 植物 202 · 生物 317 · 杂物 16」；大类 chips 宽度自适应（若总宽>348 自动收窄 padding/gap；当前 pad15/gap4，6 chips 结束于 x≈348 不溢出）。
+- UI 新样式：WX_CREATURE_SUB_STYLE（鱼类蓝/昆虫绿/海岸生物橙）WX_MISC_SUB_STYLE（木材棕/矿石蓝灰/海滩拾取物青/材料紫）WX_MISC_QUALITY_COLORS。卡片分支：
+  * 生物卡片：第二行「类型 · 栖息/位置」（栖息为 — 时只显示类型），第三行「季节 · 时间」；子类强调色；图标来自 creature/。
+  * 杂物卡片：第二行子类类型，第三行「品质 Common/Uncommon/Rare」按品质着色。
+  * 菜谱/植物卡片保持原样。
+- 详情：_wanxiang_detail 按 kind 分流 → _wanxiang_creature_detail / _wanxiang_misc_detail。
+  * 生物详情：返回、icon62、名称17、类型 pill、英文名≤2行；属性卡 2×2（类型 | 栖息/位置；季节 | 时间 · 天气）；字段卡「采集工具」「原产 / 地区」（note/wiki 非空才显示「核验状态 / 备注」「Wiki 编号」）；底部「资料：万象收藏 · 生物317」「序号 N」。
+  * 杂物详情：返回、icon62、名称17、类型 pill、英文名；属性卡一行两格（类型 | 品质）；字段卡「获取方式」「中文说明」「Wiki 英文描述」（英文按单词换行 wrap_en，不再拆单词；最多5行；wiki_id/evidence 非空才显示）；底部「资料：万象收藏 · 杂物16」「编号 Mxxx」。
+  * 实测全部详情放得下：植物最大 bottom≈584，生物均 <473，杂物最大 M002/M010 bottom≈488（source 行 y638）。
+- 预览 探测\preview_v48\：v48_wx_creature_main/fish/bugs/coast/search/detail/detail2/detail71、v48_wx_misc_main/wood/ore/detail/M002/M010/M016 等。沙盒 探测\test_v48_creatures_misc_sandbox.py：万象→生物317→昆虫96→首卡独角仙详情→返回→杂物16→矿石4→首卡碎石详情；无 app_error.log；截图 screenshots\v48_1_sandbox_creature_main.png、v48_2_sandbox_creature_bugs、v48_3_sandbox_creature_detail、v48_4_sandbox_misc_main、v48_5_sandbox_misc_ore、v48_6_sandbox_misc_detail。
+- make_release 递归 data/wanxiang 已自动包含新增 creature/、misc/ 图标与 items.json；仍未 commit/未发版（version 0.21.0）。本地正式版重启（PID 见最终回报）无报错。下一步剩余：服饰 773、家具 983；全部入完后再接旧页。
+
+**v49（杂物品质中文化 + “材料”子类简化）**：
+- 用户反馈：杂物品质忘记改成中文，品质沿用前面的普通、优良、稀有、闪耀；材料（粘合剂）括号去掉，直接改为「材料」。
+- 导入脚本 探测\import_wanxiang_creatures_misc.py 内置映射：品质 Common→普通、Uncommon→优良、Rare→稀有（闪耀保留）；类型 材料（黏合剂）→材料；重跑后 items.json 387,352 B / 699 条；杂物品质分布 **普通4 / 优良11 / 稀有1**（无闪耀条目）；杂物子类 **木材9 / 矿石4 / 海滩拾取物2 / 材料1**；kinds misc.subcategories=[木材,矿石,海滩拾取物,材料]。
+- ui.py：WX_MISC_SUB_STYLE 的 key 材料（黏合剂）→材料；WX_MISC_QUALITY_COLORS 改为中文品质键（普通灰紫/优良绿/稀有蓝/闪耀金）。卡片第三行显示「品质 普通/优良/稀有」，详情属性卡「品质」同步中文。
+- 备份 探测\backups_v49_misc_fix\（items.json / ui.py / 导入脚本）；预览 探测\preview_v49\：v49_wx_misc_main.png（16条，材料1子类）、v49_wx_misc_material.png、v49_wx_misc_detail_M001.png（树胶·材料·品质优良）、v49_wx_misc_detail_M016.png（流金石·稀有）；重跑 	est_v48_creatures_misc_sandbox.py 实测无报错（截图 v48_4 已更新中文品质）。
+- 未 commit/未发版（version 0.21.0）；本地正式版重启（PID 见最终回报）无报错。
+
+**v50（万象统一库·第四批：服饰 773 入库 + 详情大图）**：
+- 用户「然后是服饰，服饰这个的详情页里图片占位要大一点，因为服饰主要是看的」。数据源 万象收藏.xlsx / 服饰773（13 列：编号/图标/中文名/English/大类/子类 / 类型/套装/外观类型/稀有度/风格/颜色/获取方式/买入价）+ 服饰图标/（773 张 Fxxxx-…png，256×256）；导入脚本 探测\import_wanxiang_outfit.py（保留前面 4 类）。
+- items.json 现 786,604 B / **1472 条**（164+202+317+16+773），图标 1472 张（新增 data/wanxiang/outfit/F0001.png..F0773.png 773 张）；已入库 **1472 / 2455**，只差家具 983。
+- outfit item：uid=outfit:F0001..F0773、kind='outfit'、source_id、order 1..773、name（中文名）、name_en、subcategory=大类、icon='outfit/Fxxxx.png'、fields{subtype(子类 / 类型，45 种), set(套装), appearance(外观类型), rarity(稀有度), style(风格), color(颜色), acquire(获取方式), price(买入价)}。校验：773 名称/英文名/uid 无重复、icons 773/773、order 连续。
+  * 服饰子类（大类）计数：**服装 302 / 鞋袜 150 / 头饰帽饰 126 / 饰品手持 113 / 妆容发型 72 / 工具皮肤 10**；kinds metadata outfit.subcategories=[服装,鞋袜,头饰帽饰,饰品手持,妆容发型,工具皮肤]；子类 chips 自动折两行（全部773 / 服装302 / 鞋袜150 / 头饰帽饰126 第一行；饰品手持113 / 妆容发型72 / 工具皮肤10 第二行）。
+  * 稀有度分布：优质品质345 / 普通248 / 珍稀品质139 / 特等品质41；风格15种（含 —）；外观类型 常规外观550 / 套装单品223；套装 44 种（—550）。买入价 59 种（含 —）。
+- 大类 chips 5 已入库：菜谱164 / 植物202 / 生物317 / 杂物16 / 服饰773 / 家具(灰待入库)，自适应 pad/gap 结束 x≈368，不溢出；标题「已入库 1472 / 2455 件」；占位底部动态列已入库。
+- UI：新增 WX_OUTFIT_SUB_STYLE（服装玫红/鞋袜棕橙/头饰帽饰紫/饰品手持青/妆容发型珊瑚红/工具皮肤蓝灰）与 WX_OUTFIT_RARITY_COLORS（普通灰紫/优质品质蓝/珍稀品质紫/特等品质金）。服饰列表卡片：第二行子类/类型（subtype，用大类强调色；空则大类），第三行「稀有度 优质品质/普通/珍稀品质/特等品质」按稀有度着色；图标 44 与其他类一致。
+- **服饰详情 _wanxiang_outfit_detail（核心：大图展示）**：返回按钮；展示卡 (32,154)-(380,358) 圆角20 粉紫渐变 + 椭圆展台；服饰图标 **184×184**（原详情图标仅62，约3倍）居中于 (114,164)，顶部左=大类 pill、右=主稀有度 pill；名称 font17 + 英文名（≤2行）；属性卡 (32,422)-(380,572)：整行「子类 / 类型」「获取方式」，双列「套装 | 外观类型」「风格 | 颜色」「买入价 | 编号」；底部「资料：万象收藏 · 服饰773」。全部字段覆盖，实测文字宽度均在限内（subtype 111/250、acquire 120/250、set 70/92、appearance 40、style 50、color 80、price 73、rarity 40），无需详情内滚动。
+- 预览 探测\preview_v50\：v50_wx_outfit_main.png、v50_wx_outfit_服装/鞋袜/头饰帽饰/饰品手持/妆容发型/工具皮肤.png、v50_wx_outfit_search.png、v50_wx_outfit_F0001.png（一筒空竹服大图）、v50_wx_outfit_Eyes.png（三白丹瞳大图）。沙盒 探测\test_v50_outfit_sandbox.py 实测：万象→服饰773→服装302→首卡一筒空竹服大图详情→返回→全部→滚轮下滚4格，无 app_error.log；截图 screenshots\v50_1_sandbox_outfit_main.png、v50_2_sandbox_outfit_clothes、v50_3_sandbox_outfit_detail、v50_4_sandbox_outfit_scrolled。
+- make_release 递归 data/wanxiang 已自动包含 outfit/ 图标；未 commit/未发版（version 0.21.0）；本地正式版重启（PID 见最终回报）无报错。下一步只剩家具 983，全部入完后再接旧页。
+
+**v51（万象统一库·第五批：家具 983 入库，六类全部入完 2455/2455 + 家具大图详情）**：
+- 用户「继续吧，家具要跟服饰的详情也差不多」。数据源 万象收藏.xlsx / 家具983（14 列：编号/图标/中文名/大类/子类/系列/品质/颜色/材质/描述/获取方式/可心愿/可陈列/游戏ID；**无 English 列**，name_en 留空）+ 家具图标/（983 张 Jxxxx-N.png，256×256）；导入脚本 探测\import_wanxiang_furniture.py（保留前 5 类）。
+- items.json 现 **1,380,181 B / 2455 条**（菜谱164+植物202+生物317+杂物16+服饰773+家具983），图标 2455 张（新增 data/wanxiang/furniture/J0001.png..J0983.png）；**全部 2455/2455 已入库**。kinds 6 类全部 imported==planned；未接旧页。
+- furniture item：uid=urniture:J0001..J0983、kind='furniture'、source_id、order 1..983、name（中文名）、name_en=''、subcategory=大类、icon='furniture/Jxxxx.png'、fields{subtype(子类), series(系列), quality(品质), color(颜色), material(材质), description(描述，可含换行), acquire(获取方式), wishlist(可心愿 ✓/—), display(可陈列 ✓/—), game_id(游戏ID)}。校验：983 名称/uid 无重复、order 连续、icons 983/983。
+  * 大类计数：**装饰物334 / 起居228 / 功能家具129 / 硬装108 / 户外布设77 / 绿植70 / 道路30 / 其他7**；kinds metadata furniture.subcategories 按此顺序（8 个）。子类 chips 自动两行：全部983/装饰物334/起居228/功能家具129 第一行；硬装108/户外布设77/绿植70/道路30/其他7 第二行（搜索框 y274 不冲突）。
+  * 品质：蓝色500/紫色298/白色166/金色13/幻彩3/未标注3；系列45种（—506）；子类33种；可心愿/可陈列均 ✓452 / —531；描述624种、最长66字（含换行）；获取方式40种、最长32字；游戏ID 983种。
+- UI：新增 WX_FURNITURE_SUB_STYLE（8大类：装饰物玫红/起居棕橙/功能家具青蓝/硬装紫/户外布设绿/绿植叶绿/道路蓝灰/其他灰紫）与 WX_FURNITURE_QUALITY_COLORS（蓝色蓝/紫色靛紫/白色灰/金色金/幻彩洋红/未标注灰）。家具卡片：第二行「大类 · 子类」用大类强调色；第三行「品质 蓝色/紫色/白色/金色/幻彩/未标注」按品质着色；图标44与其他类同。
+- **家具详情 _wanxiang_furniture_detail（与服饰同款大图版式）**：返回按钮；展示卡 (32,154)-(380,358) 圆角20 粉紫渐变 + 椭圆展台；图标 **184×184** 居中 (114,164)；左上大类 pill、右上「品质 xxx」pill；名称 font17（无英文名，不占英文行）；属性卡动态起点 y=398：短字段 2列×3行（子类|系列；颜色|材质；可心愿|可陈列——✓ 在界面显示「支持」避免字体缺字方框），随后整行「获取方式」（自动换行≤3行，实测最长2行）、整行「描述」（自动换行≤5行，实测最长3行）；底部「资料：万象收藏 · 家具983」+「编号 Jxxxx · 游戏ID xx」。实测 983 条详情全部放得下，最大底部 y≈586.5（footer y640）；短字段宽度均 ≤ 92（系列/颜色/材质最长80）。
+- 6 大类 chips 全带数量后自适应 pad/gap 生效：菜谱164/植物202/生物317/杂物16/服饰773/家具983 结束 x≈372（≤380）不溢出；标题「已入库 2455 / 2455 件」；placeholder 分支保留但不再触发。
+- 预览 探测\preview_v51\：v51_wx_furniture_main.png、v51_wx_furniture_装饰物/起居/功能家具/硬装/户外布设/绿植/道路/其他.png、v51_wx_furniture_search.png（搜「椅子」5条）、v51_wx_furniture_J0001.png（藤编置物筐大图）、J0983（烹饪台）、J0127（音乐地砖啦，最长采集/描述组合）、J0878 等。沙盒 探测\test_v51_furniture_sandbox.py 实测：万象→家具983→装饰物334→首卡藤编置物筐大图详情→返回→全部→滚轮下滚4格→绿植70，无 app_error.log；截图 screenshots\v51_1_sandbox_furniture_main.png、v51_2_sandbox_furniture_decor、v51_3_sandbox_furniture_detail、v51_4_sandbox_furniture_scrolled、v51_5_sandbox_furniture_plants。
+- make_release 递归 data/wanxiang 已自动包含 furniture/ 图标；未 commit/未发版（version 0.21.0）；本地正式版重启（PID 见最终回报）无报错。六类入库全部完成；下一步：按用户最初计划「入完库最后再跟其他页接上」——尚未开始接旧页，等用户指令/确定从哪一页接。
+
+**v52（界面优化：万象页搜索与分类筛选收进右上角放大镜 + 各大类专属筛选组）**：
+- 用户定稿：「具体页里的分类收纳起来跟其他页一样收进放大镜图标按键里筛选」，并确认无异议后「做吧」。主界面保留 6 个大类 chips；移除万象页内常驻的子类 chips 与搜索条；右上角改画与其他页同样的圆形放大镜按钮（_draw_search_button，带已选条件角标 query+已选筛选项数量）；标题改为「万象」+「共 2455 件」（筛选/搜索时追加「· 当前 N 件」）；列表上移：WX_LIST_TOP / WX_CARD_Y0 318→**204**，可视区 204..650，可多露约 2 行卡片（现在 10 张可见，含第 5 行部分）。
+- 放大镜面板 _wanxiang_filter_panel（与其他页共用 SP_* 尺寸/动画/按钮样式）：点放大镜 → view='search'（_begin_panel_open 动画）；顶部原生 SearchBox（SEARCH_EDIT_RECT，cue「搜索万象物品…」，placeholder 同）；关闭按钮同位置；右侧筛选组可上下滚动（滚轮步长 42px，面板内细滚动条；wx_filter_scroll、renderer.wx_fpanel_max_scroll）；底部「清空」+「完成 · 找到 N 条」；选中组标题显示「已选 N」。
+- 筛选组（wanxiang.py WX_FILTER_GROUPS，单组内 OR，跨组 AND，搜索词再 AND；切大类 _switch_page 清空；wx_kind 切换清空 wxfilters/搜索词/面板滚动）：
+  * 菜谱 4 组：**类别**（简单菜/招牌菜/宴客菜/秘制菜/奇迹盛宴/神秘菜肴）、**厨具**（煮锅/烤箱/榨汁机/无厨具=— 11条）、**效果**（不分阶，仅效果名：大力播撒25/快速翻土24/钓鱼之力15/轻盈潜行14/大力敲伐13/快乐传递8/无效果65；_wx_effect_base 去掉「一阶/二阶/三阶/1阶…」后缀，详情仍显示原始「大力播撒 三阶」）、**烹饪等级**（Lv.1..Lv.9 + 无等级36）。
+  * 植物 2 组：**分类**（作物85/花87/环境植物20/采摘材料10）、**类型**（17 种：杂交花/基础花/水果作物/蔬菜作物/蔬菜作物（红/绿/黄）/谷物作物/树/灌木/果树/树果/蘑菇/野草/竹笋／采挖蔬菜 等）。
+  * 生物 6 组（与图鉴 CREATURE_FILTERS 相同的 label/选项/匹配语义）：**类别**（3）、**地区**（7，选项去掉括号：所有地区/沐雪季星屿特产/仅禾夏/仅塔法/塔法 T31 区星屿特产/禾夏 H83 区星屿特产/星海小岛）、**栖息地**（14，不含—）、**季节**（春/夏/秋/冬/全年；选具体季节包含全年，选全年只显示全年）、**时段**（全天/白天/夜晚；选白天/夜晚包含全天，选全天只显示全天）、**天气**（任意天气/雨天/雪天；选雨天/雪天包含任意天气，选任意天气只显示任意天气）；_wx_region_label 去括号。与图鉴对比 35 个选项的命中数一致（工作簿有 5 条栖息地为 —：1 三色锦鲤/16 黄金鳉/18 小盾鳢/94 彩虹鱥/144 兰花螳螂，旧图鉴分别有 低地湖×3/山地湖×1/灌木丛×1，因此这 3 个栖息地筛选数量少 1~3 条，属源数据差异；用户如需可后续用旧图鉴值补齐）。
+  * 杂物 2 组：**类型**（木材/矿石/海滩拾取物/材料）、**品质**（普通4/优良11/稀有1）。
+  * 服饰 6 组：**大类**（6）、**子类**（45）、**外观类型**（2）、**稀有度**（普通/优质品质/珍稀品质/特等品质）、**风格**（按『、』拆 8 基础风格：青春/浪漫/运动/帅气/趣味/古典/职业/艺术 + 未标注）、**颜色**（按『、』拆 15 基础颜色：白/蓝/黑/黄/棕/绿/粉/红/灰/紫/橙/金/青/银/彩色 + 未标注）。
+  * 家具 6 组：**大类**（8）、**子类**（33）、**系列**（45，含无系列=— 506）、**品质**（蓝色/紫色/白色/金色/幻彩/未标注）、**颜色**（15 基础色 + 未标注）、**材质**（16 基础材质：木制/金属/布艺/石制/藤草/陶瓷/纸制/玻璃/塑料/毛绒/冰雪/竹制/皮革/橡胶/纸质/毛线 + 未标注）。
+- WanxiangStore 新增：ilter_groups(kind)（带缓存 _filter_groups_cache）、_filter_tokens(item,key)（预计算 _ftokens）、query(kind,sub,text,filters=None)；修饰函数 _wx_effect_base/_wx_region_label/_wx_split_multi；选项顺序固定表 _WX_OPTION_ORDER（未列按出现次数降序，空值/未标注放最后）。
+- Renderer：
+ender/_render_full/_expanded 新增 wxfilters、wx_fpanel_scroll 参数并入缓存 key；_expanded 的 wanxiang 分支：详情→详情；view=='search'→_wanxiang_filter_panel；否则画放大镜按钮+_wanxiang_page；原 _wanxiang_page 中常驻子分类 chips/搜索条/右侧当前数量删除，标题与列表更新；列表用 wanxiang_grid_pos/wanxiang_max_scroll 自动按新 top 计算。
+- app.py：新增 self.wxfilters={}、self.wx_filter_scroll=0；_reload_items wanxiang→self.wx.query(self.wx_kind,all,self.query,self.wxfilters)；_compose_frame 传 wxfilters/面板滚动；_open_search 万象改用 SEARCH_EDIT_RECT；_hit：主视图（view!=search）走 wx_back/wx_kind/search_btn/wx_card，view==search 时复用通用 sp_chip/sp_done/sp_clear/sp_close/sp_search/sp_clearq 逻辑；_activate：search_btn 清面板滚动后打开；sp_clear/sp_chip 支持 wanxiang；wx_kind 重置 wxfilters/面板滚动；_switch_page 重置 wxfilters/面板滚动；滚轮在万象 view=='search' 时滚筛选面板（42/格），顺带保留原主列表滚轮 96/格。旧的 wx_sub/wx_search/wx_clear 命中/激活分支已无入口（保留死代码未删）。
+- 预览 探测\preview_v52\：v52_wx_{recipe,plant,creature,misc,outfit,furniture}_main.png、v52_filter_recipe.png（简单菜+大力播撒→4条）、v52_filter_recipe_cookware.png、v52_filter_plant/creature/misc.png、v52_filter_outfit_0/scrolled.png（scrollmax 293）、v52_filter_furniture_0/scrolled/bottom.png（scrollmax 347）、v52_wx_furniture_filtered_main.png（绿色+木制→75条，角标2）。
+- 沙盒 探测\test_v52_filter_sandbox.py 实测：点万象→放大镜开面板→选类别简单菜+效果大力播撒（面板显示找到4条）→完成（主界面4条、角标2、副标题当前4件）→再开面板清空→点搜索框输入「汤」→15条→完成→切服饰→开放大镜+滚轮下滚（截面显示稀有度/风格/颜色）→关闭→切家具→开放大镜+滚轮到底→点材质木制（已选1，找到405条）→完成（主界面405条、角标1）；无 app_error.log。截图 screenshots\v52_1_sandbox_main.png、v52_2_sandbox_panel_recipe、v52_3_sandbox_panel_selected、v52_4_sandbox_main_filtered、v52_5_sandbox_panel_search、v52_6_sandbox_main_search、v52_7_sandbox_panel_outfit_scrolled、v52_8_sandbox_furniture_main、v52_9_sandbox_panel_furniture_bottom、v52_10_sandbox_panel_furniture_wood、v52_11_sandbox_main_furniture_wood。
+- 仍未 commit/未发版（version 0.21.0）；本地正式版重启（PID 见最终回报）无报错；旧页面未接统一库、未改旧页逻辑。
+
+**v53（生物栖息地补齐：5 条 — 用旧图鉴值补齐）**：
+- 用户「补齐吧」：把工作簿 生物317 里栖息地为 — 的 5 条，用现有图鉴 data/creatures.json 的 habitat 补齐：**1 三色锦鲤 / 16 黄金鳉 / 18 小盾鳢 → 低地湖；94 彩虹鱥 → 山地湖；144 兰花螳螂 → 灌木丛**。
+- 修改 探测\import_wanxiang_creatures_misc.py（illed_habitat）；重跑后 data/wanxiang/items.json 1,380,285 B / 2455 条；items source 更新为「全部入库；v53 生物5条缺失栖息地用现有 creatures.json 图鉴值补齐」；备份 探测\backups_v53_creature_habitat\（items.json + 修改前导入脚本）。
+- 校验：生物 317 条全部有栖息地；栖息地分布变为 低地湖12 / 山地湖12 / 灌木丛5 / 其他不变；**与旧图鉴 6 组 35 个筛选选项的命中数量全部一致（diffs NONE）**；六类总数 2455/2455 不变。
+- 预览 探测\preview_v53\：v53_creature_lowland_filtered.png（低地湖筛选12条，三色锦鲤卡片显示「鱼类 · 低地湖」）、v53_creature_001_detail.png（三色锦鲤详情 栖息/位置=低地湖）。本地正式版已重启（PID 见最终回报）无报错；仍未 commit/未发版（0.21.0）；旧页未接统一库。
+
+**v54（扫描按钮旁新增小问号 + 悬停功能说明浮窗）**：
+- 用户要求：在扫描旁边加一个小问号，鼠标移上去显示小浮窗，介绍「扫描功能需要在游戏内手动点开万象收藏对应页面，功能通过识别文字和图片颜色判定有没有解锁，所以需要一页页的扫，本身不接触游戏内部资源，纯截图识别匹配」。菜谱页与图鉴页共用扫描功能，两页都加了（RSCAN_RECT / SCAN_RECT 旁）。
+- ui.py：新增常量 SCAN_HELP_RECT=(160,125,180,147)、SCAN_HELP_TEXT（用户给的完整说明，无「以下是例图」）；_draw_scan_help_button 在扫描按钮右侧画小圆问号（中心 170,136，半径 8.6；普通淡紫、悬停粉边粉字）；_draw_scan_help_tooltip 在最终帧上叠加小浮窗：圆角 15、宽 304、从 x44 到 348、y160 起，9.7 号字 3 行（换行宽 274）、粉白渐变+柔粉描边+高斯阴影+指向问号的小尖角；浮窗出现时覆盖列表前几行（属于悬停浮层）。
+- 接入方式：Renderer._expanded 菜谱/图鉴页头调用 _draw_scan_help_button；Renderer._render_full 中在 _expanded 返回的整帧上判断 page in ('recipes','creatures') and view=='main' and hover==('scan_help',) 再调用 _draw_scan_help_tooltip（保证盖在列表上面，不被行/滚动条挡住）；app.py _hit 菜谱主视图与图鉴分支都优先返回 ('scan_help',)（点击不触发扫描），_activate 对 scan_help 直接 return（点击无动作，只负责悬停显示）。
+- 预览 探测\preview_v54\：v54_recipes_scan_help.png、v54_recipes_no_hover.png、v54_creatures_scan_help.png、v54_creatures_no_hover.png。沙盒 探测\test_v54_scan_help_sandbox.py：真实光标移到菜谱页问号 → 浮窗出现；移开 → 消失；切图鉴页移到问号 → 浮窗出现；移到扫描按钮本体 → 不显示说明（只悬停不点击）；无 app_error.log；截图 screenshots\v54_1_sandbox_recipe_scan_help.png、v54_2_sandbox_help_hidden、v54_3_sandbox_creatures_scan_help、v54_4_sandbox_scan_hover_no_help。（注：沙盒最初用合成 WM_MOUSEMOVE 立即被 TrackMouseEvent 的 WM_MOUSELEAVE 清掉，改用 SetCursorPos 真实悬停后验证通过。）
+- 本地正式版重启（PID 见最终回报）无报错；仍未 commit/未发版（version 0.21.0）；旧页接统一库尚未开始。
+
+**v55（扫描说明浮窗加入用户例图缩略图，保持浮窗原大小）**：
+- 用户「想把图也加进去，但是缩略进去，现在浮窗大小刚刚好」。把用户提供的生物图鉴例图（原附件 2560×1440 JPEG）缩成 data/scan_help_example.jpg（640×360 JPEG q88，37,826 B）；make_release.py DATA_FILES 加入 scan_help_example.jpg，随发布包打包。
+- ui.py：SCAN_HELP_IMAGE_PATH 指向 data/scan_help_example.jpg；新增 SCAN_HELP_LINES（4 行语义换行，拼起来与 SCAN_HELP_TEXT 完全一致；字体 9.0，每行宽 162/162/162/171 ≤191）。_draw_scan_help_tooltip 改为**左侧缩略图 + 右侧 4 行说明**：浮窗 x44..348、宽304、y160 起、高约71.4（与 v54 的 71.5 基本一致，不改变浮窗大小）；左侧 10px 内边距，缩略图 85×48 圆角5 放在 (54, y0+(h-48)/2≈171.7)，带浅粉描边；右侧文字从 x=147 起、宽191、行高13.6、4行；保留粉白渐变、阴影、指向问号的小尖角。若文字拼接异常或某行超宽会自动回退按宽度换行。新增 _scan_help_thumb（懒加载、圆角蒙版、缓存 _scan_help_img_cache）；Renderer.__init__ 加 self._scan_help_img_cache={}。
+- 预览 探测\preview_v55\：v55_recipes_scan_help_thumb.png、v55_creatures_scan_help_thumb.png。重跑 探测\test_v54_scan_help_sandbox.py 真实悬停实测：菜谱/图鉴问号浮窗内缩略例图+4行文字正常显示，移开消失，无 app_error.log；截图覆盖 screenshots\v54_1_sandbox_recipe_scan_help.png、v54_2_sandbox_help_hidden、v54_3_sandbox_creatures_scan_help、v54_4_sandbox_scan_hover_no_help。
+- 本地正式版重启（PID 见最终回报）无报错；仍未 commit/未发版（version 0.21.0）。
+
+**v56（在线更新加 Gitee 备用源）**：
+- 用户「我们来加备用源吧，备用源用gitee」。update_config.json 新增 gitee_repo: junzhifou0720/xbgd-helper（仓库 owner/repo 同 GitHub；Gitee 公开仓库）。
+- updater.py：新增 gitee_repo()；check_urls() 默认顺序：GitHub 最新 Release 的 version.json → raw.githubusercontent main → **Gitee https://gitee.com/<gitee_repo>/raw/main/version.json** → jsDelivr；ile_url_templates() 默认：raw.githubusercontent {tag} → **Gitee https://gitee.com/{gitee_repo}/raw/{tag}/{path}** → jsDelivr {repo}@{tag}；download_update 格式化模板时传入 {gitee_repo}。原有 check_urls/ile_urls 自定义覆盖保持优先；sha256 校验不变。源文件注释补充 gitee_repo 配置说明。
+- 离线模拟测试通过：模拟 GitHub/raw 被阻断、Gitee 正常时，check_update 从 Gitee URL 读到 manifest；download_update 从 Gitee raw 下载并写 _update_pending/files/...，sha256 校验与 pending 状态正常。
+- **镜像仓尚未建立**：查询 Gitee 账号 junzhifou0720（君知否，id 18038643，2026-12-23 15:24 创建）API 显示 public_repos=0，仓库 xbgd-helper 返回 Not Found Project；因此实际备用源还不可用。需要用户在 Gitee 建公开仓库 junzhifou0720/xbgd-helper（或提供 Gitee 私人令牌，由我用 API 创建/推送）后，把已提交的 main + 全部 tags（以及发行版 zip/version.json 附件）同步过去，Gitee fallback 才会生效。当前若 Gitee 404，会继续尝试 jsDelivr，不影响原更新。
+- 备份 探测\backups_v56_gitee\（updater.py / update_config.json / README）；本地正式版已重启（PID 见最终回报）无报错；未 commit/未发版（version 0.21.0）。
+
+**v57（Gitee 备用源镜像落地 + 实测通过）**：
+- 用户已提供 Gitee 私人令牌，并在 Gitee 创建公开仓库 https://gitee.com/junzhifou0720/xbgd-helper（repo id 52333853，public，默认分支 main，创建于 2026-12-23 18:23:57 +08）。
+- 已推送本地已提交的 main（c585aa7 = v0.21.0）与全部 tags（v0.17.0 / v0.18.0 / v0.19.0 / v0.20.0 / v0.20.1 / v0.21.0）到 Gitee；镜像内容与 GitHub 当前 main 一致。**本地未提交改动 v43–v57（含 v56 Gitee fallback 代码）不在 Gitee main 里**，等下次发版 commit 后再重推。
+- 创建 Gitee Release 0.21.0（id 1501261，名称「v0.21.0 星屿图鉴 / 菜谱升级关系 / 备忘录」），上传附件 ersion.json（148780 B）与 xbgd-helper_v0.21.0.zip（52,950,628 B）；Gitee Release 下载页 https://gitee.com/junzhifou0720/xbgd-helper/releases/tag/v0.21.0。旧版本（v0.17–v0.20.1）的 zip/version.json 附件暂未上传 Gitee Release（旧 tag 的源码快照在 Gitee raw 可读；需要时可补传旧安装包）。
+- 实测（无令牌访问）：https://gitee.com/junzhifou0720/xbgd-helper/raw/main/version.json → 302 到 raw.giteeusercontent → 200，version=0.21.0 tag=v0.21.0 files=882 size=148780；/raw/v0.21.0/updater.py → 200 size=9730；Gitee Release 的 zip/version.json HEAD 均 200（application/zip、text/plain）。
+- updater 实测：把非 gitee URL 的 _get 模拟阻断后，updater.check_update(timeout=10) 从 https://gitee.com/junzhifou0720/xbgd-helper/raw/main/version.json 读到清单（version 0.21.0、tag v0.21.0、files 882、newer False）；按 ile_url_templates() 的 Gitee 模板下载 updater.py（9730 B），sha256 与清单一致。v56 的 updater.py / update_config.json 修改尚未提交；当前 Gitee main 的 updater.py 还是 v0.21.0 版本（没有 Gitee fallback 代码），下次发版需重新 push。
+- 令牌只用于本次操作，未写入项目文件；用户在聊天里发过令牌，建议之后可在 Gitee 设置里重新生成/吊销。本地正式版仍 PID 8084，无报错；未 commit/未发版（version 0.21.0）。
+
+**v0.22.0 正式发布（2026-12-23）**：版本号升至 0.22.0，发布内容 = v43–v57：菜谱配料/品质筛选修复与蔬菜颜色归类更新、万象统一库（六类 2455 件与 2455 张图标）、万象页放大镜可滚动多条件筛选面板、服饰/家具 184px 大图详情、菜谱/图鉴扫描问号说明浮窗（含例图缩略图）、Gitee 备用更新源（GitHub 连接失败时自动回退）与 Gitee 镜像仓。更新公告见设置页「版本更新内容」。GitHub Releases 与 Gitee 发行版同步 v0.22.0。

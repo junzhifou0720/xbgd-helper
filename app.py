@@ -27,6 +27,7 @@ from flowers import FlowerStore, FLOWER_FILTERS
 from neighbors import NeighborStore
 from starisles import StarStore
 from memo import MemoStore, fmt_hms, parse_duration, MAX_SECONDS
+from wanxiang import WanxiangStore
 from ui import Renderer
 import updater
 import miyoushe
@@ -486,9 +487,10 @@ class OverlayApp:
         self.fs = FlowerStore()
         self.ns = NeighborStore()
         self.isles = StarStore()
+        self.wx = WanxiangStore()
         self.memo = MemoStore()
         self.memo.tick(time.time())
-        self.r = Renderer(self.store, self.cs, self.fs, self.ns, self.isles)
+        self.r = Renderer(self.store, self.cs, self.fs, self.ns, self.isles, self.wx)
         self.view = "main"          # main | picker
         self.page = "memo" if self.memo.state == "done" else "recipes"  # recipes | ... | memo
         self.state = "expanded"     # expanded | collapsed
@@ -499,6 +501,12 @@ class OverlayApp:
         self.isle_region = "H83"    # 星屿页当前地区（H83 禾夏 / H84 沐雪季 / T31 塔法）
         self.selected_isle = None   # 星屿详情页当前星屿 id（None = 星屿列表）
         self._isle_list_scroll = 0  # 从列表进详情前的滚动位置，返回时还原
+        self.wx_kind = "recipe"     # 万象页当前大类（recipe/plant/creature/misc/outfit/furniture）
+        self.wx_sub = "all"         # 万象页当前子类（recipe: all/简单菜/招牌菜/…）
+        self.wx_selected = None     # 万象详情页当前 uid
+        self._wx_list_scroll = 0    # 万象列表进详情前的滚动位置
+        self.wxfilters = {}         # 万象放大镜筛选条件 {group_key: set(option_label)}
+        self.wx_filter_scroll = 0   # 万象筛选面板内部滚动偏移
         self.selected_id = None
         self.selected_cid = None
         self.cfilters = self.cs.blank_filters()
@@ -581,6 +589,8 @@ class OverlayApp:
             self.items = self.ns.query(self.query)
         elif self.page == "starisles":
             self.items = self.isles.query(self.isle_region, self.query)
+        elif self.page == "wanxiang":
+            self.items = self.wx.query(self.wx_kind, "all", self.query, self.wxfilters)
         else:
             self.items = self.store.query_recipes(self.query, self.store.owned, self.store.explored)
         if reset_scroll:
@@ -598,6 +608,9 @@ class OverlayApp:
         elif self.page == "starisles":
             if self.selected_isle is not None:
                 self.selected_isle = None
+        elif self.page == "wanxiang":
+            if self.wx_selected is not None and not any(x.get("uid") == self.wx_selected for x in self.items):
+                self.wx_selected = None
         else:
             if self.selected_id is not None and not any(r["id"] == self.selected_id for r, _c, _t in self.items):
                 self.selected_id = None
@@ -609,6 +622,10 @@ class OverlayApp:
             if self.selected_isle is not None:
                 return ui.isle_detail_max_scroll(self.isles.by_id.get(self.selected_isle))
             return ui.isle_max_scroll(len(self.items))
+        if self.page == "wanxiang":
+            if self.wx_selected is not None:
+                return 0
+            return ui.wanxiang_max_scroll(len(self.items))
         if self.page == "creatures":
             bottom = ui.CLIST_BOTTOM if self.selected_cid is not None else ui.CLIST_BOTTOM_FULL
             view_h = bottom - ui.CLIST_TOP
@@ -642,7 +659,9 @@ class OverlayApp:
                              update_state=self._update_state(), selected_nid=self.selected_nid,
                              mys=mys_state, tab_scroll=self.tab_scroll,
                              selected_isle=self.selected_isle, isle_region=self.isle_region,
-                             memo=self._memo_snapshot(), note_editing=self.note_box.open)
+                             memo=self._memo_snapshot(), note_editing=self.note_box.open,
+                             wx_kind=self.wx_kind, wx_sub=self.wx_sub, wx_selected=self.wx_selected,
+                             wxfilters=self.wxfilters, wx_fpanel_scroll=self.wx_filter_scroll)
 
     def _refresh(self):
         self.detail_anim = None
@@ -945,6 +964,21 @@ class OverlayApp:
                 if self._in(x, y, _rect):
                     return ("isle_card", _iid)
             return None
+        if self.page == "wanxiang" and self.view != "search":
+            if self.wx_selected is not None:
+                if self._in(x, y, ui.WX_BACK_RECT):
+                    return ("wx_back",)
+                return None
+            for _wk, _wr in self.r.wx_kind_rects.items():
+                if self._in(x, y, _wr):
+                    return ("wx_kind", _wk)
+            if self._in(x, y, ui.SEARCH_BTN_RECT):
+                return ("search_btn",)
+            if self.wx.total_imported(self.wx_kind) > 0:
+                for _wuid, _wrect in self.r.wx_card_rects:
+                    if self._in(x, y, _wrect):
+                        return ("wx_card", _wuid)
+            return None
         if self.view == "search":
             for _hk, _hr in self.r.sp_chip_rects.items():
                 if self._in(x, y, _hr):
@@ -963,6 +997,8 @@ class OverlayApp:
         if self.view == "main" and self._in(x, y, ui.SEARCH_BTN_RECT):
             return ("search_btn",)
         if self.page == "creatures":
+            if self._in(x, y, ui.SCAN_HELP_RECT):
+                return ("scan_help",)
             if not self.scanning and self._in(x, y, ui.SCAN_RECT):
                 return ("scan",)
             for cid, top, bottom in self.r.last_list_rows:
@@ -991,6 +1027,8 @@ class OverlayApp:
                     return ("pickchip", name)
             return None
         # main view
+        if self._in(x, y, ui.SCAN_HELP_RECT):
+            return ("scan_help",)
         if not self.scanning and self._in(x, y, ui.RSCAN_RECT):
             return ("scan",)
         for rid, top, bottom in self.r.last_list_rows:
@@ -1019,6 +1057,9 @@ class OverlayApp:
         self.selected_fid = None
         self.selected_nid = None
         self.selected_isle = None
+        self.wx_selected = None
+        self.wxfilters = {}
+        self.wx_filter_scroll = 0
         self.hover = None
         self._reload_items(reset_scroll=True)
         if any(k == target for k, _l in ui.CONTENT_TABS):
@@ -1113,6 +1154,56 @@ class OverlayApp:
             self.scroll = max(0, min(self._isle_list_scroll, self._max_scroll()))
             self._refresh()
             return
+        if kind == "wx_kind":
+            if self.search.open:
+                self.search.close()
+            self.wx_kind = hit[1]
+            self.wx_sub = "all"
+            self.wx_selected = None
+            self.query = ""
+            self.wxfilters = {}
+            self.wx_filter_scroll = 0
+            self.hover = None
+            self._reload_items(reset_scroll=True)
+            self._refresh()
+            return
+        if kind == "wx_sub":
+            if self.search.open:
+                self.search.close()
+            self.wx_sub = hit[1]
+            self.wx_selected = None
+            self.hover = None
+            self._reload_items(reset_scroll=True)
+            self._refresh()
+            return
+        if kind == "wx_search":
+            self._open_search()
+            return
+        if kind == "wx_clear":
+            if self.search.open:
+                self.search.close()
+            self.query = ""
+            self.hover = None
+            self._reload_items(reset_scroll=True)
+            self._refresh()
+            return
+        if kind == "wx_card":
+            if self.wx.total_imported(self.wx_kind) <= 0:
+                return
+            self._wx_list_scroll = self.scroll
+            if self.search.open:
+                self.search.close()
+            self.wx_selected = hit[1]
+            self.scroll = 0
+            self.hover = None
+            self._refresh()
+            return
+        if kind == "wx_back":
+            self.wx_selected = None
+            self.hover = None
+            self.scroll = max(0, min(self._wx_list_scroll, self._max_scroll()))
+            self._refresh()
+            return
         if kind == "memo_start":
             if self.memo.state != "running" and self.memo.start(time.time()):
                 self.memo_hint = ""
@@ -1137,6 +1228,8 @@ class OverlayApp:
             self._mys_action(hit[1])
             return
         if kind == "search_btn":
+            if self.page == "wanxiang":
+                self.wx_filter_scroll = 0
             self._begin_panel_open()
             return
         if kind in ("sp_done", "sp_close"):
@@ -1157,6 +1250,9 @@ class OverlayApp:
                 self.cfilters = self.cs.blank_filters()
             elif self.page == "flowers":
                 self.ffilters = self.fs.blank_filters()
+            elif self.page == "wanxiang":
+                self.wxfilters = {}
+                self.wx_filter_scroll = 0
             elif self.page == "recipes":
                 self.store.owned = {}
                 self.store.save_state()
@@ -1170,6 +1266,8 @@ class OverlayApp:
                 _sel = self.ffilters.setdefault(_key, set())
             elif self.page == "creatures":
                 _sel = self.cfilters.setdefault(_key, set())
+            elif self.page == "wanxiang":
+                _sel = self.wxfilters.setdefault(_key, set())
             else:
                 return
             if _val in _sel:
@@ -1207,6 +1305,8 @@ class OverlayApp:
             return
         if kind == "scan":
             self._start_scan()
+            return
+        if kind == "scan_help":
             return
         if kind == "update_primary":
             self._update_primary_action()
@@ -1977,6 +2077,9 @@ class OverlayApp:
         if self.page == "starisles":
             l, t, r, b = ui.ISLE_SEARCH_EDIT_RECT
             cue = "搜索本区星屿 / 物种 / 道具…"
+        elif self.page == "wanxiang":
+            l, t, r, b = ui.SEARCH_EDIT_RECT
+            cue = "搜索万象物品…"
         else:
             l, t, r, b = ui.SEARCH_EDIT_RECT
             cue = {"creatures": "搜索生物…", "flowers": "搜索鲜花…", "neighbors": "搜索友邻…"}.get(self.page, "搜索菜品…")
@@ -2211,8 +2314,15 @@ class OverlayApp:
                         self._refresh()
                 return 0
             if msg == WM_MOUSEWHEEL:
-                if self.state == "expanded" and self.view == "main":
+                if self.state == "expanded" and (self.view == "main" or (self.page == "wanxiang" and self.view == "search")):
                     delta = ctypes.c_short((wparam >> 16) & 0xFFFF).value
+                    if self.page == "wanxiang" and self.view == "search":
+                        mx = max(0, int(getattr(self.r, "wx_fpanel_max_scroll", 0) or 0))
+                        ns = max(0, min(mx, int(round(self.wx_filter_scroll - (delta / 120.0) * 42.0))))
+                        if ns != self.wx_filter_scroll:
+                            self.wx_filter_scroll = ns
+                            self._refresh()
+                        return 0
                     if self.hover and self.hover[0] in ("tab", "tabstrip") and ui.max_tab_scroll() > 0:
                         mx = float(ui.max_tab_scroll())
                         ns = max(0.0, min(mx, self.tab_scroll - (delta / 120.0) * (ui.tab_width() + ui.TAB_GAP)))
@@ -2222,6 +2332,8 @@ class OverlayApp:
                         return 0
                     if self.page == "starisles":
                         _step = (ui.ISLE_TILE_H + ui.ISLE_TILE_GY) if self.selected_isle is not None else (ui.ISLE_CARD_H + ui.ISLE_CARD_GY)
+                    elif self.page == "wanxiang":
+                        _step = ui.WX_CARD_H + ui.WX_CARD_GY
                     else:
                         _step = ui.ROW_H
                     ns = self.scroll - (delta / 120.0) * _step

@@ -26,9 +26,9 @@ DIST = os.path.join(HERE, "dist")
 TOP = "星布谷地小助手"
 
 FILES = ["app.py", "ui.py", "store.py", "creatures.py", "flowers.py", "neighbors.py", "scan.py", "winocr.ps1",
-         "updater.py", "miyoushe.py", "starisles.py", "memo.py", "version.py", "update_config.json", "README.md"]
+         "updater.py", "miyoushe.py", "starisles.py", "memo.py", "wanxiang.py", "version.py", "update_config.json", "README.md"]
 DATA_FILES = ["recipes.json", "creatures.json", "flowers.json", "neighbors.json", "star_isles.json",
-              "app_icon_store.png", "color_confirm.json"]
+              "app_icon_store.png", "color_confirm.json", "scan_help_example.jpg"]
 DATA_DIRS = ["icons", "creature_icons", "flower_icons", "neighbor_avatars", "neighbor_standees", "neighbor_items"]
 
 
@@ -87,6 +87,14 @@ def main():
             _dirs[:] = sorted(d for d in _dirs if d != "__pycache__")
             for _fn in sorted(_files):
                 if _fn.lower().endswith((".webp", ".png", ".jpg", ".jpeg")):
+                    rel_files.append(os.path.relpath(os.path.join(_root, _fn), HERE).replace("\\", "/"))
+    # 万象统一库：items.json + 已入库各类别图标（按类别子目录，如 data/wanxiang/recipe/001.png）
+    _wx_root = os.path.join(HERE, "data", "wanxiang")
+    if os.path.isdir(_wx_root):
+        for _root, _dirs, _files in os.walk(_wx_root):
+            _dirs[:] = sorted(d for d in _dirs if d != "__pycache__")
+            for _fn in sorted(_files):
+                if _fn.lower().endswith((".json", ".png", ".webp", ".jpg", ".jpeg")):
                     rel_files.append(os.path.relpath(os.path.join(_root, _fn), HERE).replace("\\", "/"))
 
     manifest_files = []

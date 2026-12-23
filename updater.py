@@ -3,6 +3,7 @@
 
 配置在 update_config.json（与 app.py 同目录）：
     {"repo": "用户名/仓库名"}
+    可选备用源（Gitee 镜像仓，公开仓库）：{"gitee_repo": "Gitee用户名/仓库名"}
 可选覆盖（本地测试 / 镜像）：
     "check_urls": ["https://.../version.json", ...]
     "file_urls":  ["https://.../{repo}/{tag}/{path}", ...]
@@ -50,6 +51,11 @@ def repo():
     return str(_config().get("repo", "")).strip()
 
 
+def gitee_repo():
+    """Gitee 备用源的仓库（owner/repo）；未配置则只用原更新源。"""
+    return str(_config().get("gitee_repo", "")).strip()
+
+
 def check_urls():
     c = _config()
     us = c.get("check_urls")
@@ -58,11 +64,15 @@ def check_urls():
     rp = repo()
     if not rp:
         return []
-    return [
+    urls = [
         "https://github.com/%s/releases/latest/download/version.json" % rp,
         "https://raw.githubusercontent.com/%s/main/version.json" % rp,
-        "https://cdn.jsdelivr.net/gh/%s@main/version.json" % rp,
     ]
+    gr = gitee_repo()
+    if gr:
+        urls.append("https://gitee.com/%s/raw/main/version.json" % gr)
+    urls.append("https://cdn.jsdelivr.net/gh/%s@main/version.json" % rp)
+    return urls
 
 
 def file_url_templates():
@@ -70,10 +80,11 @@ def file_url_templates():
     us = c.get("file_urls")
     if us:
         return list(us)
-    return [
-        "https://raw.githubusercontent.com/{repo}/{tag}/{path}",
-        "https://cdn.jsdelivr.net/gh/{repo}@{tag}/{path}",
-    ]
+    urls = ["https://raw.githubusercontent.com/{repo}/{tag}/{path}"]
+    if gitee_repo():
+        urls.append("https://gitee.com/{gitee_repo}/raw/{tag}/{path}")
+    urls.append("https://cdn.jsdelivr.net/gh/{repo}@{tag}/{path}")
+    return urls
 
 
 # ---------------------------------------------------------------- 工具 ------
@@ -161,7 +172,7 @@ def download_update(manifest, progress=None, timeout=20):
             got = None
             errs = []
             for tpl in file_url_templates():
-                url = tpl.format(repo=rp, tag=tag, path=rel)
+                url = tpl.format(repo=rp, gitee_repo=gitee_repo(), tag=tag, path=rel)
                 try:
                     data = _get(url, timeout)
                     if hashlib.sha256(data).hexdigest() != f.get("sha256"):
