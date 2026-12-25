@@ -26,11 +26,10 @@ DIST = os.path.join(HERE, "dist")
 TOP = "星布谷地小助手"
 
 FILES = ["app.py", "ui.py", "store.py", "creatures.py", "flowers.py", "neighbors.py", "scan.py", "winocr.ps1",
-         "updater.py", "miyoushe.py", "starisles.py", "memo.py", "wanxiang.py", "version.py", "update_config.json",
-         "README.md", "LICENSE"]
-DATA_FILES = ["recipes.json", "creatures.json", "flowers.json", "neighbors.json", "star_isles.json",
-              "app_icon_store.png", "color_confirm.json", "scan_help_example.jpg"]
-DATA_DIRS = ["icons", "creature_icons", "flower_icons", "neighbor_avatars", "neighbor_standees", "neighbor_items"]
+         "updater.py", "miyoushe.py", "starisles.py", "memo.py", "wanxiang.py", "neighbor_links.py", "version.py",
+         "update_config.json", "README.md", "LICENSE"]
+DATA_FILES = ["neighbors.json", "star_isles.json", "app_icon_store.webp", "scan_help_example.jpg", "whale_tail_mark.png"]
+DATA_DIRS = ["neighbor_avatars", "neighbor_standees", "neighbor_items"]
 
 
 def _sha(path):
@@ -79,7 +78,7 @@ def main():
     for d in DATA_DIRS:
         dd = os.path.join(HERE, "data", d)
         for fn in sorted(os.listdir(dd)):
-            if fn.lower().endswith(".png"):
+            if fn.lower().endswith((".webp", ".png", ".jpg", ".jpeg")):
                 rel_files.append("data/%s/%s" % (d, fn))
     # 星屿图片包：36 岛屿图 + 121 动物 + 40 植物 + 4 矿物 + 1 贝壳（webp，202 张）
     _img_root = os.path.join(HERE, "data", "star_images")
@@ -89,7 +88,7 @@ def main():
             for _fn in sorted(_files):
                 if _fn.lower().endswith((".webp", ".png", ".jpg", ".jpeg")):
                     rel_files.append(os.path.relpath(os.path.join(_root, _fn), HERE).replace("\\", "/"))
-    # 万象统一库：items.json + 已入库各类别图标（按类别子目录，如 data/wanxiang/recipe/001.png）
+    # 万象统一库：items.json + 已入库各类别图标（按类别子目录，如 data/wanxiang/recipe/001.webp）
     _wx_root = os.path.join(HERE, "data", "wanxiang")
     if os.path.isdir(_wx_root):
         for _root, _dirs, _files in os.walk(_wx_root):

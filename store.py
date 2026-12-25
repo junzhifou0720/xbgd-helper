@@ -1,16 +1,17 @@
 # -*- coding: utf-8 -*-
-"""菜谱数据、配料/品质匹配与状态持久化（不依赖 GUI）。"""
+"""菜谱数据、配料/品质匹配与状态持久化（不依赖 GUI）。
+
+v62 起菜谱记录从万象统一库（WanxiangStore）的 recipe 条目投影而来，旧 data/recipes.json 不再读取。
+"""
 from __future__ import annotations
 
 import json
 import os
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(HERE, "data")
-RECIPES_PATH = os.path.join(DATA_DIR, "recipes.json")
-ICON_DIR = os.path.join(DATA_DIR, "icons")
 STATE_PATH = os.path.join(HERE, "state.json")
-COLOR_CONFIRM_PATH = os.path.join(DATA_DIR, "color_confirm.json")   # 颜色归类后台核对表（待确认 / 确定）
 
 # ---------------------------------------------------------------- 品质 --------
 QUALITY_ORDER = ("普通", "紫", "金")
@@ -24,7 +25,7 @@ PICK_GROUPS = [
     ("蔬菜", ["竹笋", "卷心菜", "菌菇", "胡萝卜", "黄瓜", "茄子", "大蒜", "辣椒", "土豆", "番茄"]),
     ("生物", ["淡水鱼", "海鱼", "虾", "龙虾", "蟹", "贝类", "海胆", "海星"]),
     ("特殊", ["肉", "蛋", "奶", "鲜花"]),
-    ("颜色", ["红色", "绿色", "黄色"]),
+    ("颜色", ["红色", "绿色", "黄色", "蓝色"]),
 ]
 ALL_PICK = [n for _, names in PICK_GROUPS for n in names]
 
@@ -35,7 +36,7 @@ _MUSH = ["菌菇"]
 _OLD_MUSH = ("金针菇", "杏鲍菇", "平菇", "香菇")     # 旧版本 state 里的四种菇 → 迁移为 菌菇
 _GRAINS = ["稻米", "小麦", "玉米"]
 _SEAFOOD = ["虾", "龙虾", "蟹", "贝类", "海胆", "海星"]
-_COLOR_TAGS = ("红色", "绿色", "黄色")
+_COLOR_TAGS = ("红色", "绿色", "黄色", "蓝色")
 
 _PLANT = set(_GRAINS) | set(_FRUITS) | set(_VEG) | set(_MUSH) | {"鲜花"}
 _ANIMAL = set(_SEAFOOD) | {"肉", "淡水鱼", "海鱼"}
@@ -52,9 +53,9 @@ REQ_MEMBERS = {
     "蔬菜": set(_VEG) | set(_MUSH),
     "菌菇": set(_MUSH),
     "蘑菇": set(_MUSH),
-    # 蔬菜颜色只采用用户已确认的归类（2026-12-22）：未确认的 胡萝卜/大蒜/卷心菜 暂不计入颜色类别
-    "绿色蔬菜": {"竹笋"},
-    "红色蔬菜": {"番茄", "辣椒"},
+    # 蔬菜/水果颜色定版（2026-12-24）：所有页面与筛选统一使用这一份归类；黄瓜同时属于黄色蔬菜与绿色蔬菜
+    "绿色蔬菜": {"竹笋", "卷心菜", "黄瓜"},
+    "红色蔬菜": {"番茄", "辣椒", "胡萝卜"},
     "黄色蔬菜": {"土豆", "黄瓜"},
     "鱼": {"淡水鱼", "海鱼"},
     "海鲜": set(_SEAFOOD),
@@ -95,21 +96,43 @@ for _grp in _ALIAS_GROUPS:
     for _w in _grp:
         _ALIAS_MAP.setdefault(_w, set()).update(_grp)
 
+_RECIPE_CATEGORY_CODE = {
+    "简单菜": "simple", "招牌菜": "signature", "宴客菜": "banquet",
+    "秘制菜": "secret", "奇迹盛宴": "miracle", "神秘菜肴": "mysterious",
+}
+
+
+def _parse_ingredient_text(text):
+    """万象的配方字符串（「水果×2」「海鱼（金） + 菌菇」）→ 旧页的配料格子。"""
+    out = []
+    s = str(text or "")
+    if not s.strip():
+        return out
+    for token in s.split(" + "):
+        qty = 1
+        m = re.search(r"×(\d+)$", token)
+        if m:
+            qty = int(m.group(1))
+            token = token[:m.start()]
+        quality = "无"
+        m = re.match(r"^(.*?)（(紫|金|无)）$", token)
+        if m:
+            token, quality = m.group(1), m.group(2)
+        out.append({"name": token, "quality": quality, "qty": qty})
+    return out
+
 
 class RecipeStore:
-    def __init__(self, path=RECIPES_PATH):
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-        self.recipes = data["recipes"]
+    def __init__(self, wx=None):
+        if wx is None:
+            from wanxiang import WanxiangStore
+            wx = WanxiangStore()
+        self.wx = wx
+        self.recipes = [self._from_wx(it) for it in wx.query("recipe")]
+        self.recipes.sort(key=lambda r: r["id"])
         self.by_id = {r["id"]: r for r in self.recipes}
         self.explored = set()
         self.owned = {}          # {食材名: "普通"|"紫"|"金"}
-        self.color_confirm = {}  # 颜色归类核对表（data/color_confirm.json）
-        try:
-            with open(COLOR_CONFIRM_PATH, encoding="utf-8") as f:
-                self.color_confirm = json.load(f).get("groups", {})
-        except Exception:
-            self.color_confirm = {}
         self._blob = {}
         for r in self.recipes:
             parts = [r.get("name", ""), r.get("name_en", ""), r.get("category_zh", ""),
@@ -131,6 +154,46 @@ class RecipeStore:
             parts.append(" ".join(sorted(extra)))
             self._blob[r["id"]] = " ".join(parts).lower()
         self.load_state()
+
+    @staticmethod
+    def _from_wx(it):
+        """万象 recipe 条目 → 旧菜谱页使用的记录形状（界面/筛选/匹配逻辑不变）。
+
+        只做口径归一：xlsx 的「蘑菇」沿用旧页的「菌菇」；freestyle 的说明前缀
+        从 note 中移出并还原为旧 subcategory。旧页专属关系在 legacy 中。
+        """
+        f = it.get("fields") or {}
+        legacy = it.get("legacy") or {}
+        text = str(f.get("ingredients", "") or "").replace("蘑菇", "菌菇")
+        raw_note = str(f.get("note", "") or "")
+        note = raw_note
+        subcategory = legacy.get("subcategory", "")
+        if raw_note.startswith("freestyle；"):
+            note = raw_note[len("freestyle；"):]
+            subcategory = subcategory or "freestyle"
+        level_s = str(f.get("cook_level", "") or "").strip()
+        r = {
+            "id": int(it["order"]),
+            "name": it["name"],
+            "name_en": it.get("name_en", ""),
+            "category": _RECIPE_CATEGORY_CODE.get(it.get("subcategory", ""), it.get("subcategory", "")),
+            "category_zh": it.get("subcategory", ""),
+            "cookware": f.get("cookware", ""),
+            "ingredients": _parse_ingredient_text(text),
+            "recipe": text,
+            "quality": f.get("quality_gate", "无"),   # 配方品质门槛（v67 起字段名改为 quality_gate；不是道具品阶）
+            "strength": int(f.get("strength", 0) or 0),
+            "effect": f.get("effect", "—"),
+            "effect_en": legacy.get("effect_en", ""),
+            "level": int(level_s) if level_s else None,
+            "acquire": f.get("unlock", ""),
+            "note": note,
+            "subcategory": subcategory,
+        }
+        for k in ("feast", "upgrade_to", "upgrade_from", "feast_from", "doubt", "doubt_note"):
+            if legacy.get(k):
+                r[k] = legacy[k]
+        return r
 
     # ------------------------------------------------------------ 状态 ----
     def load_state(self):
@@ -155,9 +218,7 @@ class RecipeStore:
                 for k in own:
                     if k in ALL_PICK:
                         d[k] = "普通"
-            # 颜色栏目前存疑、暂不可用：不加载旧的「红色/绿色/黄色」选中状态
-            for _t in _COLOR_TAGS:
-                d.pop(_t, None)
+            # 颜色栏已启用（2026-12-24 v70）：红/绿/黄/蓝颜色标签与食材一样可选中并持久化
             self.owned = d
         except Exception:
             self.explored = set()
@@ -183,6 +244,10 @@ class RecipeStore:
     def _name_ok(req, owned_name):
         if req == owned_name:
             return True
+        # 颜色通配（v70，按 v66 颜色定版）：选某颜色即视为拥有该颜色的蔬菜/水果，
+        # 可满足配方里的「红色蔬菜 / 红色水果」等同色类别；不影响其它颜色或泛称蔬菜/水果。
+        if owned_name in _COLOR_TAGS and req in (owned_name + "蔬菜", owned_name + "水果"):
+            return req in REQ_MEMBERS
         if req == "素菜/荤菜":
             return owned_name in _PLANT or owned_name in _ANIMAL
         if req == "荤菜":
@@ -254,4 +319,5 @@ class RecipeStore:
 
     # ------------------------------------------------------------ 图标 ----
     def icon_path(self, rid):
-        return os.path.join(ICON_DIR, f"{rid:03d}.png")
+        it = self.wx.get("recipe:%03d" % int(rid)) if self.wx is not None else None
+        return self.wx.icon_path(it) if it is not None else ""

@@ -3,15 +3,15 @@
 
 - 6 个筛选维度均可多选：同一维度内是「或」，不同维度之间是「与」。
 - obtained（已获取）集合持久化在 state.json 的 "obtained" 字段。
+- v62 起生物记录与图标均从万象统一库（WanxiangStore）的 creature 条目投影，旧 data/creatures.json 不再读取。
 """
 from __future__ import annotations
 
 import json
 import os
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA_PATH = os.path.join(HERE, "data", "creatures.json")
-ICON_DIR = os.path.join(HERE, "data", "creature_icons")
 STATE_PATH = os.path.join(HERE, "state.json")
 
 # (字段, 下拉栏标题) —— 顺序即界面上的排布顺序
@@ -26,21 +26,24 @@ CREATURE_FILTERS = [
 
 
 class CreatureStore:
-    def __init__(self, path=DATA_PATH):
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-        self.creatures = data["creatures"]
+    def __init__(self, wx=None):
+        if wx is None:
+            from wanxiang import WanxiangStore
+            wx = WanxiangStore()
+        self.wx = wx
+        self.creatures = [self._from_wx(it) for it in wx.query("creature")]
+        self.creatures.sort(key=lambda c: c["id"])
         self.by_id = {c["id"]: c for c in self.creatures}
-        self.options = data["options"]
+        keys = {k for k, _ in CREATURE_FILTERS}
+        self.options = {g["key"]: list(g["options"]) for g in wx.filter_groups("creature")
+                        if g["key"] in keys}
         self.total = len(self.creatures)
         self.obtained = set()
         self._icon_paths = {}
-        try:
-            for fn in os.listdir(ICON_DIR):
-                if fn.lower().endswith(".png") and fn[:3].isdigit():
-                    self._icon_paths[int(fn[:3])] = os.path.join(ICON_DIR, fn)
-        except Exception:
-            pass
+        for it in wx.query("creature"):
+            p = wx.icon_path(it)
+            if p and os.path.isfile(p):
+                self._icon_paths[int(it["order"])] = p
         self._blob = {}
         for c in self.creatures:
             parts = [c.get("name_zh", ""), c.get("name_en", ""), c.get("category", ""),
@@ -48,6 +51,31 @@ class CreatureStore:
                      c.get("time", ""), c.get("weather", ""), c.get("tool", ""), c.get("verify", "")]
             self._blob[c["id"]] = " ".join(parts).lower()
         self.load_state()
+
+    @staticmethod
+    def _from_wx(it):
+        """万象 creature 条目 → 旧图鉴页使用的记录形状（显示/筛选字段不变）。"""
+        f = it.get("fields") or {}
+        legacy = it.get("legacy") or {}
+        # 万象 origin 带括号补充（如「所有地区（任意星球）」）；旧页地区只取主值
+        region = re.sub(r"[（(].*?[）)]", "", str(f.get("origin", "") or "")).strip()
+        c = {
+            "id": int(it["order"]),
+            "category": it.get("subcategory", ""),
+            "name_en": it.get("name_en", ""),
+            "name_zh": it["name"],
+            "conf": legacy.get("conf", ""),
+            "region": region,
+            "habitat": f.get("habitat", ""),
+            "season": f.get("season", ""),
+            "time": f.get("time", ""),
+            "weather": f.get("weather", ""),
+            "tool": f.get("tool", ""),
+            "verify": legacy.get("verify", ""),
+        }
+        if legacy.get("zh_note"):
+            c["zh_note"] = legacy["zh_note"]
+        return c
 
     # ------------------------------------------------------------ 状态 ----
     @staticmethod

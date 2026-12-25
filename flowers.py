@@ -2,41 +2,52 @@
 """鲜花繁殖谱（13 花系 · 87 花色 · 48 条已核验杂交配方）。
 
 只做查询/筛选/搜索，不做已获取标记（按用户要求）。
+
+v62 起鲜花记录从万象统一库（WanxiangStore）的 plant/花 条目派生，旧 data/flowers.json 不再读取；
+v63 起鲜花图标也改用万象 plant 图标（旧 data/flower_icons 不再读取）。
 """
 from __future__ import annotations
 
-import json
 import os
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-DATA_PATH = os.path.join(HERE, "data", "flowers.json")
-ICON_DIR = os.path.join(HERE, "data", "flower_icons")
+import re
 
 # (字段, 下拉栏标题) —— 顺序即界面上的排布顺序
 FLOWER_FILTERS = [
     ("family", "花系"),
     ("type", "类型"),
-    ("tier", "档位"),
+    ("tier", "品阶"),
     ("region", "参考区域"),
     ("method", "繁殖方式"),
 ]
 
+_FLOWER_OPTION_ORDER = {
+    "family": ["百合", "雏菊", "月季", "向日葵", "帝王花", "朱顶红", "风铃草", "小丽花",
+               "紫罗兰", "美人蕉", "大花马齿苋", "百子莲", "冰凌花"],
+    "type": ["基础色", "杂交色"],
+    "tier": ["普通", "优良", "珍稀", "特级"],
+    "region": ["禾夏H83区星屿特产", "塔法T31区星屿特产", "禾夏", "塔法", "沐雪季星屿特产"],
+    "method": ["异色杂交", "同色自交"],
+}
+
 
 class FlowerStore:
-    def __init__(self, path=DATA_PATH):
-        with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-        self.flowers = data["flowers"]
+    def __init__(self, wx=None):
+        if wx is None:
+            from wanxiang import WanxiangStore
+            wx = WanxiangStore()
+        self.wx = wx
+        raw = [x for x in wx.query("plant") if x.get("subcategory") == "花"]
+        by_name = {x["name"]: x for x in raw}
+        self.flowers = [self._from_wx(x, by_name) for x in raw]
+        self.flowers.sort(key=lambda x: x["id"])
         self.by_id = {x["id"]: x for x in self.flowers}
-        self.options = data["options"]
+        self.options = {k: list(_FLOWER_OPTION_ORDER.get(k, [])) for k, _ in FLOWER_FILTERS}
         self.total = len(self.flowers)
         self._icon_paths = {}
-        try:
-            for fn in os.listdir(ICON_DIR):
-                if fn.lower().endswith(".png") and fn[:3].isdigit():
-                    self._icon_paths[int(fn[:3])] = os.path.join(ICON_DIR, fn)
-        except Exception:
-            pass
+        for it in raw:
+            p = wx.icon_path(it)
+            if p and os.path.isfile(p):
+                self._icon_paths[int((it.get("legacy") or {})["id"])] = p
         self._blob = {}
         for x in self.flowers:
             parts = [x.get("name_zh", ""), x.get("name_en", ""), x.get("family", ""), x.get("type", ""),
@@ -44,6 +55,42 @@ class FlowerStore:
                      " ".join(x.get("parents_zh", []) or []), " ".join(x.get("parents_en", []) or []),
                      x.get("note", "")]
             self._blob[x["id"]] = " ".join(parts).lower()
+
+    @staticmethod
+    def _from_wx(it, by_name):
+        """万象 plant(花) 条目 → 旧鲜花页使用的记录形状（杂交谱/筛选字段不变）。"""
+        f = it.get("fields") or {}
+        legacy = it.get("legacy") or {}
+        name = it["name"]
+        note = str(f.get("note", "") or "")
+        m = re.search(r"花系：([^；]+)", note)
+        family = m.group(1) if m else ""
+        tier = str(f.get("tier", "") or "无")   # v67 起直接用统一品阶名（普通/无/优良/珍稀/特级）
+        wx_type = str(f.get("type", "") or "")
+        typ = {"基础花": "基础色", "杂交花": "杂交色"}.get(wx_type, wx_type)
+        row = {
+            "id": int(legacy["id"]),
+            "family": family,
+            "name_zh": name,
+            "name_en": it.get("name_en", ""),
+            "type": typ,
+            "status": "已核验" if typ == "杂交色" else "无需杂交（基础亲本）",
+            "tier": tier,
+            "region": f.get("origin", ""),
+            "note": legacy.get("note", ""),
+            "method": "",
+        }
+        if typ == "杂交色":
+            m = re.search(r"杂交配方：(.+?) \+ (.+?)（([^；]+)；档位.+?）", note)
+            parents = [m.group(1), m.group(2)] if m else []
+            method = m.group(3) if m else ""
+            row["parents_zh"] = parents
+            row["parents_en"] = [by_name[p].get("name_en", "") for p in parents]
+            row["recipe"] = "%s + %s → %s" % (parents[0], parents[1], name) if parents else ""
+            row["notes48"] = legacy.get("notes48", "")
+            row["parent_ids"] = [int((by_name[p].get("legacy") or {}).get("id", 0)) for p in parents]
+            row["method"] = method
+        return row
 
     # ------------------------------------------------------------ 筛选 ----
     @staticmethod

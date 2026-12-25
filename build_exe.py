@@ -3,7 +3,7 @@
 
 产物（已 .gitignore，不提交）：
     build_exe/launcher/星布谷地小助手.exe     C# WinExe 启动器（.NET Framework 4.x 自带，无黑框）
-    build_exe/app.ico                          由 data/app_icon_store.png 生成
+    build_exe/app.ico                          由 data/app_icon_store.webp 生成
     build_exe/runtime/                         精简 Python 3.12（只保留标准库 + numpy + Pillow）
 
 用法：
@@ -82,7 +82,7 @@ def build_ico(force=False):
         return
     os.makedirs(BUILD, exist_ok=True)
     from PIL import Image
-    im = Image.open(os.path.join(HERE, "data", "app_icon_store.png")).convert("RGBA")
+    im = Image.open(os.path.join(HERE, "data", "app_icon_store.webp")).convert("RGBA")
     # 居中裁成方形再导出多尺寸 ico
     s = min(im.width, im.height)
     im = im.crop(((im.width - s) // 2, (im.height - s) // 2, (im.width - s) // 2 + s, (im.height - s) // 2 + s))

@@ -33,8 +33,8 @@
    "origin": "禾夏",
    "birthday": "9月19日",
    "limited": false,
-   "avatar": "neighbor_avatars/01-yunguo.png",
-   "standee": "neighbor_standees/01-yunguo.png",
+   "avatar": "neighbor_avatars/01-yunguo.webp",
+   "standee": "neighbor_standees/01-yunguo.webp",
    "favorites": [
     {
      "icon": "apple",
@@ -124,8 +124,8 @@
    "origin": "禾夏",
    "birthday": "7月22日",
    "limited": false,
-   "avatar": "neighbor_avatars/02-isaki.png",
-   "standee": "neighbor_standees/02-isaki.png",
+   "avatar": "neighbor_avatars/02-isaki.webp",
+   "standee": "neighbor_standees/02-isaki.webp",
    "favorites": [
     {
      "icon": "golden-daikabutomaru-statue",
@@ -209,8 +209,8 @@
    "origin": "塔法",
    "birthday": "12月7日",
    "limited": false,
-   "avatar": "neighbor_avatars/03-harpeno.png",
-   "standee": "neighbor_standees/03-harpeno.png",
+   "avatar": "neighbor_avatars/03-harpeno.webp",
+   "standee": "neighbor_standees/03-harpeno.webp",
    "favorites": [
     {
      "icon": "carapulcra-stew",
@@ -289,8 +289,8 @@
    "origin": "禾夏",
    "birthday": "5月2日",
    "limited": false,
-   "avatar": "neighbor_avatars/04-dorjelang.png",
-   "standee": "neighbor_standees/04-dorjelang.png",
+   "avatar": "neighbor_avatars/04-dorjelang.webp",
+   "standee": "neighbor_standees/04-dorjelang.webp",
    "favorites": [
     {
      "icon": "caterpillar-fungus-herbal-remedy",
@@ -374,8 +374,8 @@
    "origin": "诺森",
    "birthday": "2月9日",
    "limited": true,
-   "avatar": "neighbor_avatars/05-rebella.png",
-   "standee": "neighbor_standees/05-rebella.png",
+   "avatar": "neighbor_avatars/05-rebella.webp",
+   "standee": "neighbor_standees/05-rebella.webp",
    "favorites": [
     {
      "icon": "bbq-meatshrooms",
@@ -453,8 +453,8 @@
    "origin": "诺森",
    "birthday": "7月5日",
    "limited": true,
-   "avatar": "neighbor_avatars/06-medowlyn.png",
-   "standee": "neighbor_standees/06-medowlyn.png",
+   "avatar": "neighbor_avatars/06-medowlyn.webp",
+   "standee": "neighbor_standees/06-medowlyn.webp",
    "favorites": [
     {
      "icon": "cloudlet-cookies",
@@ -550,8 +550,8 @@
    "origin": "塔法",
    "birthday": "8月16日",
    "limited": false,
-   "avatar": "neighbor_avatars/07-tika.png",
-   "standee": "neighbor_standees/07-tika.png",
+   "avatar": "neighbor_avatars/07-tika.webp",
+   "standee": "neighbor_standees/07-tika.webp",
    "favorites": [
     {
      "icon": "avocado",
@@ -642,8 +642,8 @@
    "origin": "塔法",
    "birthday": "8月8日",
    "limited": false,
-   "avatar": "neighbor_avatars/08-msafiri.png",
-   "standee": "neighbor_standees/08-msafiri.png",
+   "avatar": "neighbor_avatars/08-msafiri.webp",
+   "standee": "neighbor_standees/08-msafiri.webp",
    "favorites": [
     {
      "icon": "golden-savanna-tumbleweed",
@@ -728,8 +728,8 @@
    "origin": "禾夏",
    "birthday": "2月22日",
    "limited": false,
-   "avatar": "neighbor_avatars/09-manna.png",
-   "standee": "neighbor_standees/09-manna.png",
+   "avatar": "neighbor_avatars/09-manna.webp",
+   "standee": "neighbor_standees/09-manna.webp",
    "favorites": [
     {
      "icon": "peach-grove-master-plum-blossom-poles",
@@ -802,8 +802,8 @@
    "origin": "禾夏",
    "birthday": "2月15日",
    "limited": true,
-   "avatar": "neighbor_avatars/10-heyu.png",
-   "standee": "neighbor_standees/10-heyu.png",
+   "avatar": "neighbor_avatars/10-heyu.webp",
+   "standee": "neighbor_standees/10-heyu.webp",
    "favorites": [
     {
      "icon": "crane-of-longevity-calligraphy-set",

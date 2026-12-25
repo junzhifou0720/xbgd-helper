@@ -21,7 +21,7 @@ class NeighborStore:
         return os.path.join(HERE, "data", self.by_id[nid]["standee"])
 
     def item_icon_path(self, key):
-        return os.path.join(HERE, "data", "neighbor_items", str(key) + ".png")
+        return os.path.join(HERE, "data", "neighbor_items", str(key) + ".webp")
 
     def query(self, text=""):
         """按名字/身份/出身/标签/礼物名搜索。"""

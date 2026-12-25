@@ -17,7 +17,6 @@ import time
 import traceback
 from ctypes import wintypes
 
-import numpy as np
 from PIL import Image, ImageDraw, ImageGrab
 
 import ui
@@ -31,6 +30,7 @@ from wanxiang import WanxiangStore
 from ui import Renderer
 import updater
 import miyoushe
+import neighbor_links
 
 APP_NAME = "星布谷地小助手"
 APP_CLASS = "XingBuGuDiHelperWindow"
@@ -482,12 +482,12 @@ class NoteBox(SearchBox):
 # ================================================================ 主窗口 ====
 class OverlayApp:
     def __init__(self):
-        self.store = RecipeStore()
-        self.cs = CreatureStore()
-        self.fs = FlowerStore()
+        self.wx = WanxiangStore()
+        self.store = RecipeStore(self.wx)
+        self.cs = CreatureStore(self.wx)
+        self.fs = FlowerStore(self.wx)
         self.ns = NeighborStore()
         self.isles = StarStore()
-        self.wx = WanxiangStore()
         self.memo = MemoStore()
         self.memo.tick(time.time())
         self.r = Renderer(self.store, self.cs, self.fs, self.ns, self.isles, self.wx)
@@ -500,10 +500,12 @@ class OverlayApp:
         self.query = ""
         self.isle_region = "H83"    # 星屿页当前地区（H83 禾夏 / H84 沐雪季 / T31 塔法）
         self.selected_isle = None   # 星屿详情页当前星屿 id（None = 星屿列表）
+        self.selected_isle_species = None   # 星屿详情页当前弹出的生物词条（生物名 / None）
         self._isle_list_scroll = 0  # 从列表进详情前的滚动位置，返回时还原
         self.wx_kind = "recipe"     # 万象页当前大类（recipe/plant/creature/misc/outfit/furniture）
         self.wx_sub = "all"         # 万象页当前子类（recipe: all/简单菜/招牌菜/…）
         self.wx_selected = None     # 万象详情页当前 uid
+        self._wx_detail_from_neighbor = None   # 友邻词条直达万象详情时，返回按钮回友邻详情
         self._wx_list_scroll = 0    # 万象列表进详情前的滚动位置
         self.wxfilters = {}         # 万象放大镜筛选条件 {group_key: set(option_label)}
         self.wx_filter_scroll = 0   # 万象筛选面板内部滚动偏移
@@ -513,6 +515,7 @@ class OverlayApp:
         self.selected_fid = None
         self.ffilters = self.fs.blank_filters()
         self.selected_nid = None
+        self._neighbor_resume_nid = None   # 离开友邻详情时记住它，点「友邻」页签回来时恢复
         self.dropdown = None        # 当前打开的下拉筛选 key
         self.corner = "tr"          # 窗口位置：tr 右上角 / tl 左上角（热键切换）
         self.scroll = 0
@@ -552,6 +555,9 @@ class OverlayApp:
         self._egg_next = time.time() + 60.0
         self._cur_frame = None        # 最近一次真正显示在窗口上的 412×712 帧
         self.detail_anim = None       # 底部详情滑入/滑出动画 {kind,start,dur,frame,panel,dist}
+        self._mark_next = 0.0         # 小鲸尾摇摆下一帧的单调时钟截止
+        self._detail_mask_cache = {}  # _panel_overlay 的圆角蒙版缓存（大小固定，预生成一次）
+        self._detail_mask(ui.WIN_W, ui.WIN_H)
         self._hk_pending = None
         self._hk_hook = None
         self._hk_proc = None
@@ -606,6 +612,7 @@ class OverlayApp:
         elif self.page == "neighbors":
             pass
         elif self.page == "starisles":
+            self.selected_isle_species = None
             if self.selected_isle is not None:
                 self.selected_isle = None
         elif self.page == "wanxiang":
@@ -620,7 +627,9 @@ class OverlayApp:
             return 0
         if self.page == "starisles":
             if self.selected_isle is not None:
-                return ui.isle_detail_max_scroll(self.isles.by_id.get(self.selected_isle))
+                _bottom = (ui.ISLE_DETAIL_BOTTOM_DETAIL if self.selected_isle_species is not None
+                           else ui.ISLE_DETAIL_BOTTOM)
+                return ui.isle_detail_max_scroll(self.isles.by_id.get(self.selected_isle), _bottom)
             return ui.isle_max_scroll(len(self.items))
         if self.page == "wanxiang":
             if self.wx_selected is not None:
@@ -661,7 +670,8 @@ class OverlayApp:
                              selected_isle=self.selected_isle, isle_region=self.isle_region,
                              memo=self._memo_snapshot(), note_editing=self.note_box.open,
                              wx_kind=self.wx_kind, wx_sub=self.wx_sub, wx_selected=self.wx_selected,
-                             wxfilters=self.wxfilters, wx_fpanel_scroll=self.wx_filter_scroll)
+                             wxfilters=self.wxfilters, wx_fpanel_scroll=self.wx_filter_scroll,
+                             isle_species=self.selected_isle_species, show_mark=False)
 
     def _refresh(self):
         self.detail_anim = None
@@ -670,14 +680,17 @@ class OverlayApp:
         self._update_layered(img)
 
     def _update_layered(self, img):
+        if self.state == "expanded" and img is not None:
+            img = img.copy()
+            self.r.draw_dsh_mark(img, (time.perf_counter() % self.MARK_WAG_SEC) / self.MARK_WAG_SEC, 1)
         x, y, _, _ = self._frame_rect()
         self._set_layered_window(self.hwnd, img, x, y)
 
     def _set_layered_window(self, hwnd, img, x, y):
         w, h = img.size
-        prem = img.convert("RGBa")          # PIL 内置预乘，比 numpy 逐通道算快很多
-        arr = np.asarray(prem)
-        bgra = np.ascontiguousarray(arr[..., [2, 1, 0, 3]])
+        # PIL 内置预乘 + raw BGRa 打包（原像素；比 numpy 花式索引重排快约 5 倍）
+        prem = img.convert("RGBa")
+        bgra = prem.tobytes("raw", "BGRa")
 
         hdc_screen = user32.GetDC(None)
         hdc_mem = gdi32.CreateCompatibleDC(hdc_screen)
@@ -692,7 +705,7 @@ class OverlayApp:
         bits = ctypes.c_void_p()
         hbmp = gdi32.CreateDIBSection(hdc_mem, ctypes.byref(bmi), DIB_RGB_COLORS, ctypes.byref(bits), None, 0)
         old = gdi32.SelectObject(hdc_mem, hbmp)
-        ctypes.memmove(bits, bgra.tobytes(), w * h * 4)
+        ctypes.memmove(bits, bgra, w * h * 4)
         pt_dst = wintypes.POINT(x, y)
         size = wintypes.SIZE(w, h)
         pt_src = wintypes.POINT(0, 0)
@@ -705,8 +718,12 @@ class OverlayApp:
         user32.ReleaseDC(None, hdc_screen)
 
     # ---- 底部详情：从下往上滑出 / 向下滑回收起 ----
-    _DETAIL_ATTRS = {"recipes": "selected_id", "creatures": "selected_cid", "flowers": "selected_fid"}
+    _DETAIL_ATTRS = {"recipes": "selected_id", "creatures": "selected_cid", "flowers": "selected_fid",
+                     "starisles": "selected_isle_species"}
     DETAIL_ANIM_DIST = 188
+    ANIM_FRAME_SEC = 1.0 / 60.0          # 动画目标帧间隔（60fps，按单调时钟排帧）
+    MARK_FRAME_SEC = 1.0 / 24.0          # 小鲸尾摇摆动画帧间隔（24fps）
+    MARK_WAG_SEC = 1.15                  # 小鲸尾摇摆一个周期（秒）
 
     def _detail_value(self, page=None):
         attr = self._DETAIL_ATTRS.get(page or self.page)
@@ -720,16 +737,26 @@ class OverlayApp:
     def _clamp_scroll(self):
         self.scroll = max(0, min(self.scroll, self._max_scroll()))
 
-    @staticmethod
-    def _panel_overlay(frame):
-        """从含详情面板的整帧里抠出带圆角的详情面板图层（RGBA，348×170）。"""
+    def _detail_mask(self, W, H):
+        """详情面板的圆角蒙版；大小/位置固定，缓存一次即重复使用。"""
+        key = (W, H)
+        mask = self._detail_mask_cache.get(key)
+        if mask is not None:
+            return mask
         x0, y0, x1, y1 = ui.DETAIL_RECT
-        W, H = frame.size
         m = Image.new("L", (W * 2, H * 2), 0)
         ImageDraw.Draw(m).rounded_rectangle((x0 * 2, y0 * 2, x1 * 2, y1 * 2), 18 * 2, fill=255)
         m = m.resize((W, H), Image.Resampling.LANCZOS)
+        mask = m.crop((x0, y0, x1, y1))
+        self._detail_mask_cache[key] = mask
+        return mask
+
+    def _panel_overlay(self, frame):
+        """从含详情面板的整帧里抠出带圆角的详情面板图层（RGBA，348×170）。"""
+        x0, y0, x1, y1 = ui.DETAIL_RECT
+        mask = self._detail_mask(*frame.size)
         ov = frame.crop((x0, y0, x1, y1)).convert("RGBA")
-        ov.putalpha(m.crop((x0, y0, x1, y1)))
+        ov.putalpha(mask)
         return ov
 
     def _begin_detail_open(self, value):
@@ -754,8 +781,10 @@ class OverlayApp:
             self._update_layered(full)
             return
         ov = self._panel_overlay(full)
-        self.detail_anim = {"kind": "open", "start": time.time(), "dur": 0.22,
-                            "frame": bg, "panel": ov, "dist": self.DETAIL_ANIM_DIST}
+        _t0 = time.perf_counter()
+        self.detail_anim = {"kind": "open", "start": _t0, "dur": 0.22,
+                            "frame": bg, "panel": ov, "dist": self.DETAIL_ANIM_DIST,
+                            "next": _t0 + self.ANIM_FRAME_SEC}
         self._step_detail_anim()
 
     def _begin_detail_close(self):
@@ -776,8 +805,10 @@ class OverlayApp:
             self._update_layered(bg)
             return
         ov = self._panel_overlay(prev)
-        self.detail_anim = {"kind": "close", "start": time.time(), "dur": 0.16,
-                            "frame": bg, "panel": ov, "dist": self.DETAIL_ANIM_DIST}
+        _t0 = time.perf_counter()
+        self.detail_anim = {"kind": "close", "start": _t0, "dur": 0.16,
+                            "frame": bg, "panel": ov, "dist": self.DETAIL_ANIM_DIST,
+                            "next": _t0 + self.ANIM_FRAME_SEC}
         self._step_detail_anim()
 
     # ---- 搜索与筛选面板：从放大镜图标位置沿对角线展开 / 收回 ----
@@ -796,8 +827,10 @@ class OverlayApp:
             self._cur_frame = full
             self._update_layered(full)
             return
-        self.detail_anim = {"kind": "panel_open", "start": time.time(), "dur": 0.26,
-                            "frame": bg, "panel": full, "from": ui.SEARCH_BTN_RECT, "to": ui.SEARCH_PANEL_RECT}
+        _t0 = time.perf_counter()
+        self.detail_anim = {"kind": "panel_open", "start": _t0, "dur": 0.26,
+                            "frame": bg, "panel": full, "from": ui.SEARCH_BTN_RECT, "to": ui.SEARCH_PANEL_RECT,
+                            "next": _t0 + self.ANIM_FRAME_SEC}
         self._step_detail_anim()
 
     def _begin_panel_close(self):
@@ -815,8 +848,10 @@ class OverlayApp:
             self._cur_frame = bg
             self._update_layered(bg)
             return
-        self.detail_anim = {"kind": "panel_close", "start": time.time(), "dur": 0.20,
-                            "frame": bg, "panel": prev, "from": ui.SEARCH_PANEL_RECT, "to": ui.SEARCH_BTN_RECT}
+        _t0 = time.perf_counter()
+        self.detail_anim = {"kind": "panel_close", "start": _t0, "dur": 0.20,
+                            "frame": bg, "panel": prev, "from": ui.SEARCH_PANEL_RECT, "to": ui.SEARCH_BTN_RECT,
+                            "next": _t0 + self.ANIM_FRAME_SEC}
         self._step_detail_anim()
 
     def _step_detail_anim(self, now=None):
@@ -824,7 +859,7 @@ class OverlayApp:
         if not a:
             return
         if now is None:
-            now = time.time()
+            now = time.perf_counter()
         p = (now - a["start"]) / a["dur"]
         if p >= 1.0:
             self.detail_anim = None
@@ -935,6 +970,9 @@ class OverlayApp:
         if self.page == "neighbors" and self.selected_nid is not None:
             if self._in(x, y, ui.NBR_BACK_RECT):
                 return ("nback",)
+            for _sec, _idx, _rect in self.r.nbr_link_rects:
+                if self._in(x, y, _rect):
+                    return ("nbr_link", _sec, _idx)
             return None
         if self.page == "memo":
             if self._in(x, y, ui.MEMO_SLIDER_RECT) and self.memo.state == "idle":
@@ -952,6 +990,9 @@ class OverlayApp:
             if self.selected_isle is not None:
                 if self._in(x, y, ui.ISLE_BACK_RECT):
                     return ("isle_back",)
+                for _nm, _rr in self.r.isle_species_rects:
+                    if self._in(x, y, _rr):
+                        return ("isle_species", _nm)
                 return None
             for _rk, _rr in self.r.isle_region_rects.items():
                 if self._in(x, y, _rr):
@@ -1042,6 +1083,8 @@ class OverlayApp:
         """切换到指定页面（内容页签 / 顶栏米游社、设置图标共用）。返回是否真的切了页。"""
         if target == self.page:
             return False
+        if self.page == "neighbors":
+            self._neighbor_resume_nid = self.selected_nid
         if self.search.open:
             self.search.close()
         if self.time_box.open:
@@ -1057,11 +1100,15 @@ class OverlayApp:
         self.selected_fid = None
         self.selected_nid = None
         self.selected_isle = None
+        self.selected_isle_species = None
         self.wx_selected = None
+        self._wx_detail_from_neighbor = None
         self.wxfilters = {}
         self.wx_filter_scroll = 0
         self.hover = None
         self._reload_items(reset_scroll=True)
+        if target == "neighbors" and self._neighbor_resume_nid in self.ns.by_id:
+            self.selected_nid = self._neighbor_resume_nid
         if any(k == target for k, _l in ui.CONTENT_TABS):
             self.tab_scroll = ui.tab_scroll_to_show(target, self.tab_scroll)
         else:
@@ -1069,6 +1116,34 @@ class OverlayApp:
         if target == "miyoushe" and self.mys.logged_in() and not self.mys_busy_refresh and not self.mys_busy_sign:
             self._mys_refresh_worker()
         return True
+
+    def _open_neighbor_link(self, section, idx):
+        """点击友邻喜恶词条：具体道具 → 万象详情；系列 → 万象筛选 / 搜索。"""
+        if self.page != "neighbors" or self.selected_nid is None:
+            return
+        n = self.ns.by_id.get(self.selected_nid)
+        if n is None:
+            return
+        entries = n.get(section) or []
+        if not (0 <= idx < len(entries)):
+            return
+        target = neighbor_links.target_for(section, entries[idx])
+        if not target:
+            return
+        nid = self.selected_nid
+        self._switch_page("wanxiang")       # 离开友邻详情时会记住 _neighbor_resume_nid
+        self.wx_kind = target["kind"]
+        self.wx_sub = "all"
+        self.query = str(target.get("query", "") or "")
+        self.wxfilters = {k: set(v) for k, v in (target.get("filters") or {}).items()}
+        self.wx_filter_scroll = 0
+        self.wx_selected = target.get("uid")
+        self._wx_list_scroll = 0
+        self.scroll = 0
+        self._wx_detail_from_neighbor = nid if self.wx_selected else None
+        self.hover = None
+        self._reload_items(reset_scroll=True)
+        self._refresh()
 
     # ---- 动作
     def _activate(self, hit):
@@ -1098,7 +1173,7 @@ class OverlayApp:
             self._update_bubble(time.time())
             return
         # 点击详情以外的任何控件/按钮：先收起已展开的详情
-        if kind not in ("row", "check", "ccheck") and self._detail_value() is not None:
+        if kind not in ("row", "check", "ccheck", "isle_species") and self._detail_value() is not None:
             self.detail_anim = None
             self._set_detail_value(None)
             self._clamp_scroll()
@@ -1124,6 +1199,7 @@ class OverlayApp:
                 self.search.close()
             self.isle_region = hit[1]
             self.selected_isle = None
+            self.selected_isle_species = None
             self.hover = None
             self._reload_items(reset_scroll=True)
             self._refresh()
@@ -1142,6 +1218,7 @@ class OverlayApp:
         if kind == "isle_card":
             self._isle_list_scroll = self.scroll
             self.selected_isle = hit[1]
+            self.selected_isle_species = None
             self.scroll = 0
             if self.search.open:
                 self.search.close()
@@ -1150,9 +1227,17 @@ class OverlayApp:
             return
         if kind == "isle_back":
             self.selected_isle = None
+            self.selected_isle_species = None
             self.hover = None
             self.scroll = max(0, min(self._isle_list_scroll, self._max_scroll()))
             self._refresh()
+            return
+        if kind == "isle_species":
+            _nm = hit[1]
+            if self._detail_value() == _nm:
+                self._begin_detail_close()       # 再点同一个 → 向下滑回收起
+            else:
+                self._begin_detail_open(_nm)     # 首次 → 滑入；已展开 → 直接换词条
             return
         if kind == "wx_kind":
             if self.search.open:
@@ -1199,6 +1284,15 @@ class OverlayApp:
             self._refresh()
             return
         if kind == "wx_back":
+            if self._wx_detail_from_neighbor is not None:
+                # 从友邻词条直达的万象详情：返回友邻详情（而不是万象列表）
+                _nid = self._wx_detail_from_neighbor
+                self._wx_detail_from_neighbor = None
+                self._neighbor_resume_nid = _nid
+                self._switch_page("neighbors")
+                self.hover = None
+                self._refresh()
+                return
             self.wx_selected = None
             self.hover = None
             self.scroll = max(0, min(self._wx_list_scroll, self._max_scroll()))
@@ -1279,8 +1373,6 @@ class OverlayApp:
             return
         if kind == "sp_pick":
             name = hit[1]
-            if name in ("红色", "绿色", "黄色"):
-                return      # 颜色栏目前存疑中 · 暂不好用
             owned = self.store.owned
             cur = owned.get(name)
             if cur is None:
@@ -1333,6 +1425,9 @@ class OverlayApp:
             self.hover = None
             self._reload_items(reset_scroll=False)
             self._refresh()
+            return
+        if kind == "nbr_link":
+            self._open_neighbor_link(hit[1], hit[2])
             return
         if kind == "hk_edit":
             which = hit[1]
@@ -2463,12 +2558,16 @@ class OverlayApp:
                 user32.TranslateMessage(ctypes.byref(msg))
                 user32.DispatchMessageW(ctypes.byref(msg))
             now = time.time()
+            mono_now = time.perf_counter()
             if now >= next_auto_update:
                 next_auto_update = now + AUTO_UPDATE_INTERVAL
                 if self.upd_status in ("idle", "uptodate"):
                     self._start_update_check(auto=True)
-            if self.detail_anim is not None:
-                self._step_detail_anim(now)
+            if self.detail_anim is not None and mono_now >= self.detail_anim.get("next", 0.0):
+                _anim = self.detail_anim
+                self._step_detail_anim(mono_now)
+                if self.detail_anim is _anim:
+                    _anim["next"] = mono_now + self.ANIM_FRAME_SEC
             if self.search.open and user32.GetForegroundWindow() != self.search.hwnd:
                 self.search.close()
             if self.time_box.open and user32.GetForegroundWindow() != self.time_box.hwnd:
@@ -2480,6 +2579,11 @@ class OverlayApp:
                 self._refresh()
             if self._tick_egg(now) and self.state == "expanded":
                 self._refresh()
+            if (self.state == "expanded" and self.detail_anim is None and self._cur_frame is not None
+                    and not self.search.open and not self.time_box.open and not self.note_box.open
+                    and mono_now >= self._mark_next):
+                self._mark_next = mono_now + self.MARK_FRAME_SEC
+                self._update_layered(self._cur_frame)
             try:
                 self._memo_tick(now)
             except Exception:
@@ -2492,7 +2596,19 @@ class OverlayApp:
                 user32.SetWindowPos(self.hwnd, wintypes.HWND(-1), 0, 0, 0, 0,
                                     SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE)
                 self._last_top = now
-            time.sleep(0.012)
+            _anim = self.detail_anim
+            if _anim is not None:
+                _due = float(_anim.get("next", mono_now + self.ANIM_FRAME_SEC))
+                while True:
+                    _left = _due - time.perf_counter()
+                    if _left <= 0:
+                        break
+                    if _left > 0.0015:
+                        time.sleep(_left - 0.001)      # sleep 粗等，最后约 1ms 精等
+                    else:
+                        time.sleep(0)                  # 让出时间片，避免睡过头
+            else:
+                time.sleep(0.012)
         for _id in HOTKEY_IDS.values():
             user32.UnregisterHotKey(self.hwnd, _id)
         if self.bubble_hwnd:
@@ -2545,7 +2661,7 @@ def _preview():
     flf = fs.query("", ff)
     save(r.render(page="flowers", items=flf, flower_filters=ff, selected_fid=flf[0]["id"] if flf else None),
          "preview_flowers_filtered.png")
-    save(r.render(page="flowers", items=allf, flower_filters={"family": {"百合", "雏菊"}, "tier": {"S"}},
+    save(r.render(page="flowers", items=allf, flower_filters={"family": {"百合", "雏菊"}, "tier": {"特级"}},
                   dropdown="family"), "preview_flowers_dropdown.png")
     save(r.render(page="settings", update_state={"status": "idle", "current": updater.VERSION, "repo": "owner/xbgd-helper"}),
          "preview_settings.png")

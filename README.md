@@ -245,7 +245,7 @@
 - 新增工具：`Renderer._wrap_names`（按整个菜名折行）、`Renderer._wrap_text`（按字符折行）。预览：`探测\\preview_v38\\v38_<菜名>.png`（蒸海鲜/海鲜大铺面/漫香果麦奶/无限卷心暖汤锅/烈火萝萝/谷物粥/红穗绛桃包/神秘的菜）及 `v38_feast_奇迹盛宴*.png`（8 道盛宴）。全量校验：153 基础+3 神秘左栏配方/获取方式无截断、右栏无截断、标题/meta 不超 140px；搜索新名命中。沙盒 `探测\\test_v38_detail_sandbox.py` 实测点击列表行（时鱼汤）打开详情，左栏 + 右侧「普通升级 鲜笃鱼汤 / 升级来源 - / 可能变成 奇迹盛宴瓦罐汤」显示正常，收起正常，无 app_error.log；截图 `星布谷地小助手\\screenshots\\v38_detail_sandbox.png`。
 
 **v39（新页签「星屿」：三地区切换 + 每座星屿可获得清单 + 搜索）**：
-- 数据：新增 `data/star_isles.json`（构建脚本 `探测\\build_star_isles_v39.py`，备份 `探测\\backups_v39_isles\\`）。来源 `C:\\Users\\Administrator\\Downloads\\星布谷地_星屿动植物图鉴.xlsx`：3 地区 × 12 座可采集星屿 = 36 座（9 座邂逅星屿不计入）；共动物 121 种（鱼 61/昆虫 30/海岸 30；605 条岛-物种记录）、植物 40 种（118 条）、矿物 4 种、其他物品 1（贝壳，归蓝洞屿）。每个地区带名称/三栏短名/状态/数量；每座岛 6 个列表：`fish/insects/coastal/plants/minerals/items`。已用 02/03/04/05/06 表交叉校验；03 与 02 每岛数量一致、04/05 物种名集合与 03 去重一致。
+- 数据：新增 `data/star_isles.json`（构建脚本 `探测\\build_star_isles_v39.py`，备份 `探测\\backups_v39_isles\\`）。来源 `C:\\Users\\Administrator\\Downloads\\星布谷地_星屿动植物图鉴.xlsx`：3 地区 × 12 座可采集星屿 = 36 座（9 座邂逅星屿不计入）；共动物 121 种（鱼 61/昆虫 30/海岸 30；605 条岛-物种记录）、植物 40 种（118 条）、矿物 4 种、其他物品 1（碎贝壳，归蓝洞屿）。每个地区带名称/三栏短名/状态/数量；每座岛 6 个列表：`fish/insects/coastal/plants/minerals/items`。已用 02/03/04/05/06 表交叉校验；03 与 02 每岛数量一致、04/05 物种名集合与 03 去重一致。
 - 新模块 `starisles.py`：`StarStore`（regions/isles/by_id/by_region/names_of/query/island_total）；`query(region, text)` 只按当前地区过滤，text 无空格子串、不区分大小写地匹配 岛名 或 任一可获取物种/植物/矿物/道具名；无分类筛选。`make_release.py` 的 FILES 加 `starisles.py`、DATA_FILES 加 `star_isles.json`。
 - 页签：`ui.CONTENT_TABS` 增加 `("starisles","星屿")`，现在 5 个内容页签：菜谱/图鉴/鲜花/友邻/星屿。页签宽度改为自适应：≤5 个时均分整条（4 个 84px，5 个 66px，间隔 4，348px 内全显示、无滚动箭头）；超过 5 个固定 66px 并横向滚动。`ui.tab_width()` 动态宽度；app 的 tabscroll 步长/滚轮步长改用 `ui.tab_width()`。第 5 页星屿可直接点到，不需滚动。
 - 星屿页（`ui._star_isles_main`）：标题行 y136「星屿 / 5 个地区 · 36 座可采集星屿」动态；三地区三栏切换 `ISLE_REGION_RECT=(32,158,380,200)`：禾夏 H83 / 沐雪季 H84 / 塔法 T31（数据顺序 H83→H84→T31；H84 当季高亮）；摘要行 y216 显示当前区名/状态/12 座/动物/植物，搜索时显示「找到 N 座星屿 · 关键词」；常驻搜索框 `ISLE_SEARCH_RECT=(32,226,380,262)`（放大镜 + placeholder「搜索本区星屿名 / 物种 / 道具…」；query 非空时右侧 × `ISLE_CLEAR_RECT=(345,230,371,258)`）；原生 EDIT 覆盖 `ISLE_SEARCH_EDIT_RECT=(64,228,342,258)`，cue「搜索本区星屿 / 物种 / 道具…」。
@@ -253,11 +253,11 @@
 - 星屿详情（`ui._star_isle_detail`）：点击卡片进入整页详情（不滚动，最长雪莓屿 41 项底部约 y401，远离底部 678）；左上返回按钮 `ISLE_BACK_RECT=(28,118,104,146)`；标题+地区/状态标签+可获得数量摘要；6 个分类（鱼类/昆虫/海岸生物/植物·作物/矿物/其他物品）用彩色小胶囊标题（`分类 · 数量`），下方全部名字用 `_wrap_names` 自动折行，只列有内容的类别。返回还原进入前列表滚动位置与搜索词。
 - app.py 接入：imports StarStore；init `self.isles=StarStore()` 传给 Renderer；新状态 `isle_region="H83"`、`selected_isle=None`、`_isle_list_scroll=0`；`_compose_frame` 传 `selected_isle/isle_region`；`_reload_items` 星屿分支 `self.isles.query(self.isle_region,self.query)`；`_max_scroll`（列表用 `ui.isle_max_scroll`，详情 0）；`_hit` 星屿分支（详情只认返回；列表依次 region → 搜索框/清空 → 卡片）；`_activate` 处理 `isle_region/isle_search/isle_clear/isle_card/isle_back`；`_open_search` 用星屿的 EDIT rect 与 cue；滚轮步长卡高+间距；`_switch_page` 清 selected_isle。Page 仍用 `view="main"`，不弹全局筛选面板；无分类筛选。
 - Renderer render/_render_full/_expanded 增加 `selected_isle=None, isle_region="H83"` 并进缓存 key/`_last_args`。
-- 预览 `探测\\preview_v39\\v39_*.png`：三地区主界面、H84 滚动、搜索（青鳉 H84 6 座、大蒜 H83 蒜园屿、贝壳 T31 蓝洞屿、灰矿屿、冰凌花 H84 6 座、搜索结果+编辑态）与灰矿屿/雪莓屿/蓝洞屿/雪涛屿/雪栈之屿详情。`探测\\test_v39_star_sandbox.py` 沙盒实测：点星屿页签、切 H84、点搜索框（原生 EDIT）、WM_SETTEXT 输入「青鳉」→ 6 张结果卡且命中高亮、Enter 关闭、点第一张进入雪莓屿详情、返回、切 H83 搜索词保留（4 张卡）、点 × 清空回 12 岛、滚轮下滚 96px；无 app_error.log；截图 `星布谷地小助手\\screenshots\\v39_1_star_H83.png`、`v39_2_star_H84.png`、`v39_3_search_qingtian.png`、`v39_4_detail_xuemei.png`、`v39_5_back_search.png`、`v39_5b_H83_still_query.png`、`v39_6_H83_cleared.png`、`v39_7_H83_scrolled.png`。
+- 预览 `探测\\preview_v39\\v39_*.png`：三地区主界面、H84 滚动、搜索（青鳉 H84 6 座、大蒜 H83 蒜园屿、碎贝壳 T31 蓝洞屿、灰矿屿、冰凌花 H84 6 座、搜索结果+编辑态）与灰矿屿/雪莓屿/蓝洞屿/雪涛屿/雪栈之屿详情。`探测\\test_v39_star_sandbox.py` 沙盒实测：点星屿页签、切 H84、点搜索框（原生 EDIT）、WM_SETTEXT 输入「青鳉」→ 6 张结果卡且命中高亮、Enter 关闭、点第一张进入雪莓屿详情、返回、切 H83 搜索词保留（4 张卡）、点 × 清空回 12 岛、滚轮下滚 96px；无 app_error.log；截图 `星布谷地小助手\\screenshots\\v39_1_star_H83.png`、`v39_2_star_H84.png`、`v39_3_search_qingtian.png`、`v39_4_detail_xuemei.png`、`v39_5_back_search.png`、`v39_5b_H83_still_query.png`、`v39_6_H83_cleared.png`、`v39_7_H83_scrolled.png`。
 - 未 commit / 未发版；版本仍 0.20.1。搜索范围＝当前地区的星屿名或可获得物名（不跨区；跨区请看别的地区）。
 
 **v40（星屿图片：主页岛屿图背景 + 详情图标墙）**：
-- 图片：用户 `星布谷地_星屿_图片包.zip` 全部 202 张 webp（36 岛屿地图 640×360 + 121 动物 + 40 植物 + 4 矿石 + 1 贝壳，3.58 MB）解压到 `data/star_images/`（保留原子目录 `01_岛屿地图/…` 等，文件名 `{id}_{名字}.webp`）。校验：36 岛按 3 位 id 匹配；121 动物/40 植物/4 矿物/1 贝壳/36 岛名共 202 个名字与图片 202 张一一对应（无缺、无重名、无多余）。`starisles.py` 的 `StarStore.__init__` 扫 `IMAGE_DIR` 建 `images`（name → 绝对路径），`image_path(name)` 查询。
+- 图片：用户 `星布谷地_星屿_图片包.zip` 全部 202 张 webp（36 岛屿地图 640×360 + 121 动物 + 40 植物 + 4 矿石 + 1 碎贝壳，3.58 MB）解压到 `data/star_images/`（保留原子目录 `01_岛屿地图/…` 等，文件名 `{id}_{名字}.webp`）。校验：36 岛按 3 位 id 匹配；121 动物/40 植物/4 矿物/1 碎贝壳/36 岛名共 202 个名字与图片 202 张一一对应（无缺、无重名、无多余）。`starisles.py` 的 `StarStore.__init__` 扫 `IMAGE_DIR` 建 `images`（name → 绝对路径），`image_path(name)` 查询。
 - `make_release.py`：`data/star_images` 下全部图片递归加入 rel_files（会进 zip 与 version.json 清单，预计清单 ~881 文件、zip ~52.7 MB；未实际发版/未跑 make_release 以免覆盖本地发布物）。
 - 星屿主页（`ui._star_isles_main` + `_star_card_bg`）：卡片 166×88 背景铺岛屿图 cover 居中裁切；`ImageEnhance.Color` 降饱和（常态 0.62 / hover 0.80）、Brightness（0.88 / 0.95）；叠深紫蓝 `(30,22,56)` 半透明渐变压暗（顶部 α112→底部 α200；hover 78→168）；四角圆角 16；文字改白/浅色并加深色 stroke 阴影：名字 13.5 白 bold、`›` 白、摘要 9.2 浅紫白、特产 9.0 浅紫白、搜索命中 9.0 浅粉 `(255,200,228)`；卡片边框常态透明白、hover 粉色 1.8；`_star_card_cache` 按 (id, hover) 缓存，首次一区 12 张约 0.2–0.3s、之后即时。搜「青鳉」命中行在深底上仍为粉色可读。
 - 星屿详情（`ui._star_isle_detail`，新增 `query/scroll`）改为 **3 列图标墙**，顶部返回/标题/摘要固定（y118..158），内容区 `ISLE_DETAIL_TOP,BOTTOM=174,650` 可滚动（滚轮 + 右侧细滚动条）：分类胶囊不变（鱼类/昆虫/海岸生物/植物·作物/矿物/其他物品，只列有内容分类）；每项一个 110.7×74 圆角小卡（`ISLE_TILE_COLS=3, GX=8, GY=7, H=74`），图片透明底 RGBA `_star_item_thumb(name, max_w=96.7, max_h=44)` **等比缩放居中、不拉伸**，名字 9.2 号居中显示（超宽可省略）；搜索词命中的条目粉色边框/粉底/粉字加粗。新增 `isle_detail_content_height` / `isle_detail_max_scroll`（雪莓屿 41 项内容高 1320、最大滚动 844；雪矿屿 25 项需滚动到顶看矿物）。`app._max_scroll` 星屿详情改用 `ui.isle_detail_max_scroll`；滚轮步长详情用 `ISLE_TILE_H+GY`；返回仍恢复列表滚动与搜索词；搜索后进详情命中项高亮。`_star_item_thumb` 缓存按 (name,max_w,max_h)。
@@ -409,17 +409,107 @@ ender/_render_full/_expanded 新增 wxfilters、wx_fpanel_scroll 参数并入缓
 - 用户「我们来加备用源吧，备用源用gitee」。update_config.json 新增 gitee_repo: junzhifou0720/xbgd-helper（仓库 owner/repo 同 GitHub；Gitee 公开仓库）。
 - updater.py：新增 gitee_repo()；check_urls() 默认顺序：GitHub 最新 Release 的 version.json → raw.githubusercontent main → **Gitee https://gitee.com/<gitee_repo>/raw/main/version.json** → jsDelivr；ile_url_templates() 默认：raw.githubusercontent {tag} → **Gitee https://gitee.com/{gitee_repo}/raw/{tag}/{path}** → jsDelivr {repo}@{tag}；download_update 格式化模板时传入 {gitee_repo}。原有 check_urls/ile_urls 自定义覆盖保持优先；sha256 校验不变。源文件注释补充 gitee_repo 配置说明。
 - 离线模拟测试通过：模拟 GitHub/raw 被阻断、Gitee 正常时，check_update 从 Gitee URL 读到 manifest；download_update 从 Gitee raw 下载并写 _update_pending/files/...，sha256 校验与 pending 状态正常。
-- **镜像仓尚未建立**：查询 Gitee 账号 junzhifou0720（君知否，id 18038643，2026-12-23 15:24 创建）API 显示 public_repos=0，仓库 xbgd-helper 返回 Not Found Project；因此实际备用源还不可用。需要用户在 Gitee 建公开仓库 junzhifou0720/xbgd-helper（或提供 Gitee 私人令牌，由我用 API 创建/推送）后，把已提交的 main + 全部 tags（以及发行版 zip/version.json 附件）同步过去，Gitee fallback 才会生效。当前若 Gitee 404，会继续尝试 jsDelivr，不影响原更新。
+- **镜像仓状态**：v56 时 Gitee 镜像仓尚未建立，备用源暂不可用；v57 已创建公开仓库并完成镜像同步（见下）。若 Gitee 暂时不可用，会继续尝试 jsDelivr，不影响原更新。
 - 备份 探测\backups_v56_gitee\（updater.py / update_config.json / README）；本地正式版已重启（PID 见最终回报）无报错；未 commit/未发版（version 0.21.0）。
 
 **v57（Gitee 备用源镜像落地 + 实测通过）**：
-- 用户已提供 Gitee 私人令牌，并在 Gitee 创建公开仓库 https://gitee.com/junzhifou0720/xbgd-helper（repo id 52333853，public，默认分支 main，创建于 2026-12-23 18:23:57 +08）。
+- Gitee 公开镜像仓已建立：https://gitee.com/junzhifou0720/xbgd-helper（public，默认分支 main）。
 - 已推送本地已提交的 main（c585aa7 = v0.21.0）与全部 tags（v0.17.0 / v0.18.0 / v0.19.0 / v0.20.0 / v0.20.1 / v0.21.0）到 Gitee；镜像内容与 GitHub 当前 main 一致。**本地未提交改动 v43–v57（含 v56 Gitee fallback 代码）不在 Gitee main 里**，等下次发版 commit 后再重推。
 - 创建 Gitee Release 0.21.0（id 1501261，名称「v0.21.0 星屿图鉴 / 菜谱升级关系 / 备忘录」），上传附件 ersion.json（148780 B）与 xbgd-helper_v0.21.0.zip（52,950,628 B）；Gitee Release 下载页 https://gitee.com/junzhifou0720/xbgd-helper/releases/tag/v0.21.0。旧版本（v0.17–v0.20.1）的 zip/version.json 附件暂未上传 Gitee Release（旧 tag 的源码快照在 Gitee raw 可读；需要时可补传旧安装包）。
-- 实测（无令牌访问）：https://gitee.com/junzhifou0720/xbgd-helper/raw/main/version.json → 302 到 raw.giteeusercontent → 200，version=0.21.0 tag=v0.21.0 files=882 size=148780；/raw/v0.21.0/updater.py → 200 size=9730；Gitee Release 的 zip/version.json HEAD 均 200（application/zip、text/plain）。
+- 实测（匿名访问）：https://gitee.com/junzhifou0720/xbgd-helper/raw/main/version.json → 302 到 raw.giteeusercontent → 200，version=0.21.0 tag=v0.21.0 files=882 size=148780；/raw/v0.21.0/updater.py → 200 size=9730；Gitee Release 的 zip/version.json HEAD 均 200（application/zip、text/plain）。
 - updater 实测：把非 gitee URL 的 _get 模拟阻断后，updater.check_update(timeout=10) 从 https://gitee.com/junzhifou0720/xbgd-helper/raw/main/version.json 读到清单（version 0.21.0、tag v0.21.0、files 882、newer False）；按 ile_url_templates() 的 Gitee 模板下载 updater.py（9730 B），sha256 与清单一致。v56 的 updater.py / update_config.json 修改尚未提交；当前 Gitee main 的 updater.py 还是 v0.21.0 版本（没有 Gitee fallback 代码），下次发版需重新 push。
-- 令牌只用于本次操作，未写入项目文件；用户在聊天里发过令牌，建议之后可在 Gitee 设置里重新生成/吊销。本地正式版仍 PID 8084，无报错；未 commit/未发版（version 0.21.0）。
+- 发布凭据仅用于当次操作，未写入项目文件。本地正式版仍 PID 8084，无报错；未 commit/未发版（version 0.21.0）。
 
 **v0.22.0 正式发布（2026-12-23）**：版本号升至 0.22.0，发布内容 = v43–v57：菜谱配料/品质筛选修复与蔬菜颜色归类更新、万象统一库（六类 2455 件与 2455 张图标）、万象页放大镜可滚动多条件筛选面板、服饰/家具 184px 大图详情、菜谱/图鉴扫描问号说明浮窗（含例图缩略图）、Gitee 备用更新源（GitHub 连接失败时自动回退）与 Gitee 镜像仓。更新公告见设置页「版本更新内容」。GitHub Releases 与 Gitee 发行版同步 v0.22.0。
 
+**v58（万象字段补齐 + 特殊道具页；未发版，2026-12-24）**：
+- 数据源《万象收藏.xlsx》新增列并入 `data/wanxiang/items.json`：菜谱 164 条加 `dish_type`（9 类：主食39/甜点31/饮品28/烧烤16/汤羹15/炖菜15/炒菜10/炸物7/神秘菜肴3）和 `ingredient_tags`（8 个食材标记：含谷物72/含水果59/含蔬菜61/含鱼25/含海鲜32/含肉24/含鲜花7/含菌菇14；`✓` 与 `可选` 都计入，`ingredient_tags_optional` 单独记可选）；植物 202 条加 `color`（87 种花有颜色，其余 —）；生物 317 条加 `special_subtype`（甲虫 23）；家具 983 条加 `item_types`（浴缸4/冰箱3/玩偶20/学术用品16）。旧字段未动。
+- 新增 `special` 大类「特殊道具」83 条（种子 80：作物种子17 / 花种子43 / 植物种子20；肥料 3），来自 xlsx「图鉴外道具83」表；图标存 `data/wanxiang/special/S001..S083.png`（256×256 透明画布）；详情页显示 类别/子类/道具ID/关联植物/用途效果/获取方式/成熟周期/备注。
+- `wanxiang.py`：WX_FILTER_GROUPS 加 recipe→dish_type(菜品分类)/ingredient_tags(食材标记)、plant→color(颜色)、creature→special_subtype(特殊子类)、furniture→item_type(道具类型)、special→category/subtype；相应 token 规则与选项顺序。
+- `ui.py`：万象页 7 个大类 chips 自动缩小字号/内边距以单行放下；菜谱详情新增「菜品分类」格和「食材标记」卡（可选标「（可选）」）；植物详情有颜色时加「颜色」行；生物详情甲虫加「特殊子类」行；家具详情/卡片显示道具类型；新增 `_wanxiang_special_detail` 与 special 卡片样式。万象页标题仍显示万象收藏 2455 件；选「特殊道具」时显示「图鉴外道具 83 件」（内部 total_imported 为 2538 = 2455 + 83）。
+- 校验：上述计数均与 xlsx 逐项一致；渲染预览通过（菜谱/植物/甲虫/浴缸/特殊道具列表+详情+筛选面板）；交互模拟通过（点 special chip → 筛肥料 3 条 → 点卡片进详情 → 返回；菜谱 炖菜+含肉 = 6 条）。备份在 `D:\deepseek\工作\_xbgd_backup_20261224_fields`。
+
+**v59（友邻喜恶 → 万象点击跳转；未发版，2026-12-24）**：
+- 新增 `neighbor_links.py`：友邻喜恶词条 → 万象目标映射。111 条喜恶里 **94 条可点**（具体道具 40 条 + 非颜色标签 54 条），**17 条颜色类标签**按之前决定暂不接（等专门的颜色筛选）。具体道具 → 万象详情；系列 → `wxfilters` 筛选；「眼镜」→ 万象搜索「镜」(13 件，子类筛选只 11 件)；「辣椒（种类）」→ 植物搜索「辣椒」(5 件)。
+- `wanxiang.py` 派生筛选：`ingredient_tags` 增加 **含番茄**（配方原文含番茄 → 11 道）；新增 `food_kind`「荤素」组：**荤菜** = 含肉/含鱼/含海鲜任一（72 道）、**素菜** = 有食材且三类都不含（81 道；11 道无配方奇迹盛宴/神秘菜肴不参与）。`filter_groups` 的 recipe 组现在共 7 组。
+- `ui.py`：`_neighbor_detail` 把最爱礼物 / 讨厌物品变成小胶囊按钮（默认淡底 + hover 粉边），喜欢/反感标签 hover 变亮；这些词条自身就是热区（`nbr_link_rects`），没有另外加跳转按钮；10 位友邻详情页最下方统一灰字「点击喜恶词条跳转至万象筛选」。`_chip_flow` 支持 link_section / hover / clickable（颜色标签不登记热区）。
+- `app.py`：`_hit` 命中喜恶词条 → `("nbr_link", section, idx)` → `_open_neighbor_link`：切到万象并设置 `wx_kind / query / wxfilters / wx_selected`。从词条直达万象详情时 `wx_back` 返回该友邻详情；离开友邻详情时记住 `_neighbor_resume_nid`，点顶部「友邻」页签回到刚才那位友邻详情（不再掉回友邻列表）。
+- 校验：94/94 可点词条全部模拟点击 → 目标页 kind/筛选/query/详情/结果数正确，并能经「友邻」页签返回原友邻详情；10 页渲染通过，页脚不与内容重叠；菜谱筛选面板新增「含番茄」「荤素」可见可滚动。映射清单见 `D:\deepseek\工作\友邻喜恶跳转映射表.md`。
+
+**v60（星屿详情·生物图鉴点击弹词条；未发版，2026-12-24）**：
+- 星屿详情页的「生物」格子（鱼类 / 昆虫 / 海岸生物，121 个物种，605 个岛×物种格子）现在点击弹底部词条，不是跳万象。植物 / 矿物 / 其他物品本轮暂未接，v61 已补齐。
+- `app.py`：新增状态 `selected_isle_species`；`_DETAIL_ATTRS` 增加 `starisles`（复用 recipes/creatures/flowers 同一套底部滑入/滑出动画 `_begin_detail_open` / `_begin_detail_close`）；`_hit` 命中 `self.r.isle_species_rects` → `("isle_species", 生物名)`；`_activate` 首次 `_begin_detail_open`，已展开时点另一格直接切换、再点同一格或点空白处向下滑回收起；返回 / 换岛 / 换页清空。词条打开时 `_max_scroll` 改用 `ISLE_DETAIL_BOTTOM_DETAIL=500`，图标墙裁到 500，词条区 508..678。
+- `ui.py`：`_star_isle_detail(..., isle_species=None)` 的生物格 hover 高亮（粉色描边 + 粗体名），只为生物格登记 `isle_species_rects`（按可视区上/下沿裁剪）；新增 `_star_isle_creature_detail`：与「图鉴」页底部词条同款——60px 图标 + 中文名 + 英文名 + 类别 + 地区 + 栖息地/季节/时段 + 天气/工具；不显示置信度/核验等不重要信息。`render`/`_render_full`/`_expanded` 增加 `isle_species` 参数并纳入缓存 key。
+- 名称统一：生物图鉴与万象库里的「黄金突额隆头鱼」已改为「金黄突额隆头鱼」（与星屿图鉴一致），不做别名映射；`Renderer` 的 `_creature_by_name` 直接按 `name_zh` 建。
+- 校验：121/121 生物物种能映射到 `CreatureStore`；灰矿屿渲染 12 个可点生物热区、非生物不登记；模拟点击 → 滑入 → 同格收起 → 切换词条 → 返回 → 换页均通过；`_max_scroll` 打开词条时 196→346、收起后回 196。
+
+**v61（星屿详情·植物 / 矿物 / 其他物品也弹词条；未发版，2026-12-24）**：
+- 星屿详情的 6 类格子全部可点（166 个物种 / 734 个岛×物种格子）：植物、矿物、其他物品也走 `("isle_species", 名字)` → `_begin_detail_open` 的同一套自下而上滑入底部词条；hover、切换、再点收起、返回、换岛、换页逻辑与生物一致。植物 / 矿物 / 其他物品打开时同样把图标墙可视区收到 y=500（`ISLE_DETAIL_BOTTOM_DETAIL`），`_max_scroll` 同步。
+- `ui.py`：`Renderer` 新增 `_wx_by_name` 索引；`_star_isle_wx_item(key, nm)` 对 `plants` 取万象 `plant` 条目、`minerals` / `items` 取万象 `misc` 条目；`_star_isle_detail` 用 `_can_open` 登记 `isle_species_rects`（不再只限生物格）。新增 `_star_isle_wx_detail`：沿用同一块 `DETAIL_RECT` 底部面板（60px 图标 + 中英文名 + 子类）：植物显示 品质 / 类型 / 颜色（有颜色才显示） + 原产 + 获取 + 成熟；矿物与其他物品显示 品质 + 获取 + 说明。省略植物备注、英文说明 / Wiki / 证据等不重要信息。
+- 名称统一（不做别名映射）：星屿表 `贝壳` → 万象库 / 星屿格统一为「碎贝壳」（图片同步改名）；万象库植物 P192 及其种子关联文字 `南天竹灌木` → 统一为「南天竹丛」（与星屿表一致，图片同步改名）。6 类名字全部直接同名可查。
+- 校验：166/166 物种查库命中（生物 121 / 植物 40 / 矿物 4 / 其他物品 1）；`白风铃草`、`大蒜`、`南天竹丛`、`流金石`、`碎石`、`碎贝壳` 的底部词条渲染和模拟点击均通过（点开 → 同格收起）；星屿图片 202 张对应正常。
+
+**v62（菜谱 / 图鉴 / 鲜花改用万象统一数据；未发版，2026-12-24）**：
+- 数据来源统一：`app.py` 先建 `self.wx = WanxiangStore()`，再 `RecipeStore(self.wx)` / `CreatureStore(self.wx)` / `FlowerStore(self.wx)`，三页与万象页共用同一个 `data/wanxiang/items.json`（2538 条）。三页 UI 与功能未改：`store.py`、`creatures.py`、`flowers.py` 只把万象条目投影回原记录形状；`ui.py` 未改。
+- 只在万象条目顶层新增 `legacy`（不参与 `_blob` 搜索/筛选）：菜谱补 `feast` 153 / `feast_from` 8 / `upgrade_from` 23 / `upgrade_to` 43 / `doubt`+`doubt_note` 12 / `effect_en` 99 / `subcategory=freestyle` 9；生物补 `conf` 317 / `verify` 317 / `zh_note` 3；鲜花补旧 `id`、3 条旧 `note`/`notes48`。旧配方字符串的「蘑菇」投影回旧页「菌菇」（14 条），9 条 `freestyle；` 前缀从旧页 note 中剥离；鲜花旧 `type`（基础色/杂交色）与档位（C/B/A/S）由万象 type/quality 映射，花系、亲本、方式、配方由万象 note 解析回旧字段。
+- 去重：旧 `data/recipes.json`、`data/creatures.json`、`data/flowers.json` 不再读取并已从程序目录移走（备份在 `D:\deepseek\工作\_xbgd_backup_20261224_unify_oldpages\`）。菜谱 164 张、生物 317 张图标与万象图标逐字节相同 → 改走 `wx.icon_path`，旧 `data/icons/`、`data/creature_icons/` 已移入备份；鲜花旧图标和万象花图 87 张逐像素不同，v63 已按用户确认也改走万象图标。
+- 核对：164/317/87 条投影记录与旧记录 `==`，`_blob`、选项、筛选/搜索、`children_of` 全部一致；21 个关键画面 sha256 与改造前一致；万象库改前/改后 `_blob` 与 2538 条筛选 token 不变。完整差异清单见 `D:\deepseek\工作\_xbgd_analysis\旧三页_万象对照_v62.md`（含 14 道「蘑菇/菌菇」与 9 道 freestyle 清单）。
+
+**v63（鲜花图标也改用万象 plant 图标；未发版，2026-12-24）**：`FlowerStore(wx)` 的 `icon_path(1..87)` 改为 `wx.icon_path`（`data/wanxiang/plant/Pxxx.png`，87/87 存在）；旧 `data/flower_icons/` 已归档到备份目录。像素差异不影响使用，记录/筛选/杂交关系等全部未变；鲜花页及 7 个内容页签烟测正常。
+
+**v64（方案一：图片转无损 WebP + 冷数据清理；未发版，2026-12-24）**：
+- 万象 2538 张 PNG → 无损 WebP（`lossless=True, exact=True, method=4`，尺寸不变）：98,438,532 → 71,747,140 字节（省 26.7 MB）；`items.json` 的 `icon` 路径同步改为 `.webp`，`wanxiang.py` / `ui.py` 仍走统一的 `wx.icon_path`。
+- 友邻 10 张立绘按 UI 实际 2x 显示上限（408×404）预缩后转无损 WebP：3,972,984 → 1,301,594 字节；10 张头像 514,765 → 365,904；39 个物品图标 994,359 → 719,130（`neighbors.json` 的 avatar/standee 路径、`NeighborStore.item_icon_path` 改 `.webp`）。
+- `app_icon_store.png` 1024 → 256 + 无损 WebP：548,802 → 51,168 字节，`ui._app_icon` 改读 `.webp`。`star_images` 202 张本来就是 WebP，保持不动。
+- 清理：删除 `data/color_confirm.json` 及 `RecipeStore` 里只读不用的加载代码；删除根目录与 `_runtime` 下 20 个 `__pycache__`（约 6.2 MB）；`app_error.log` 归档后移除。`state.json` 保留。没有把可选的 JSON 压缩改动纳入。
+- 验证：2538 张万象图标、10 张友邻头像、39 个物品图标回读 RGBA 与原图逐字节相等；10 张立绘预缩后回读与预缩结果相等，最终画面与原来一致；应用加载与 7 个内容页签渲染正常；与改造前 11 个同状态画面比对，除缩过的应用图标（887 px）外所有区域逐像素一致（含友邻立绘、头像、物品图标和万象图标）。目录总大小 **190.6 MB → 156.1 MB**（-34.5 MB）。
+
+**v65（动效顺滑度优化；未发版，2026-12-24）**：
+- 图层上传热路径：`app._set_layered_window` 不再走 `np.asarray(...)[..., [2,1,0,3]]` 花式索引，改用 `img.convert("RGBa").tobytes("raw","BGRa")`，7 个页面帧的 BGRA 字节与原实现完全一致；每帧该段耗时约 8.2→3.6ms。`app.py` 删掉了未使用的 `import numpy`，但 numpy 仍保留给 `ui.py` / `scan.py`，没有做第二阶段瘦身。
+- 帧调度：动画的 `start` / `now` 从 `time.time()` 改为单调时钟 `time.perf_counter()`；新增 `ANIM_FRAME_SEC=1/60`，每次动画在 `detail_anim["next"]` 记录下一帧截止时间，主循环只在到期时 `_step_detail_anim(mono_now)`，底部用「粗睡 + 最后约 1ms 让出时间片」等到 deadline。避免重复帧，并把 60fps 的帧间隔补足（原来固定 `sleep(0.012)` 叠加每帧工作约 26–31ms，一帧约 35fps）。
+- `_panel_overlay` 的 2x 圆角蒙版改为 `_detail_mask` 缓存（初始化预生成）：mask 与原算法逐字节一致；详情首次打开前少做一次蒙版生成，剖面约 19ms。
+- 真实窗口实测（详见跑测）：详情开启 220ms 动画由约 10 帧提高到 14–15 帧，帧间中位 16.7ms（平均约 16.8–17.6ms）；关闭中位约 16.9ms；4 次连续开/关均正常结束，无异常。静态画面除 v64 已说明的应用图标外不变。
+
 **开源许可**：本项目代码采用 MIT License，见仓库根目录 LICENSE（Copyright (c) 2026 君知否）。游戏内名称、图片、图标、数据等版权归原权利人或对应来源所有，本仓库仅用于资料整理与辅助查询。
+
+**v66（作物/水果颜色定版，2026-12-24，未发版）**：植物类型不再带颜色括号（蔬菜作物（红色）→蔬菜作物、水果作物（黄色）→水果作物），改为独立 ields.color 颜色列。用户定版：红色蔬菜 = 番茄、辣椒、胡萝卜；黄色蔬菜 = 土豆、黄瓜；绿色蔬菜 = 竹笋、卷心菜、黄瓜（黄瓜同时黄/绿，颜色列写「黄色、绿色」）；红色水果 = 苹果、草莓、火龙果、李子；黄色水果 = 菠萝、芒果；绿色水果 = 甜瓜；蓝色水果 = 蓝莓；其他植物颜色列统一为 -（花保留各自已有颜色）。store.py REQ_MEMBERS 三组蔬菜颜色同步（水果组保持定版一致）；wanxiang.py 植物颜色筛选把 - 视为无色，不生成选项；ui.py 植物详情/卡片统一显示「颜色」格（无色显示 -）。data/wanxiang/items.json 中 30 条带颜色括号的作物 type 已清理，85 条作物 + 5 树果 + 竹笋等非花植物已写独立颜色列（花 87 条原颜色不动）；万象植物颜色筛选现在包含作物颜色（绿/红/黄/蓝）。
+
+**v67（全库统一品阶标准，2026-12-24 定版，未发版）**：用户定版「完整把整个库统一修改并定为后续标准」。
+- **唯一字段**：所有 items.json 条目必须有 ields.tier，取值只允许 **普通 / 无 / 优良 / 珍稀 / 特级**；原来的 ields.quality / ields.rarity（道具品阶语义）已全部移除，不再保留映射层。
+- **角标/底色标准**（wanxiang.py WX_TIER_STANDARD；UI 	ier_spec()/tier_badge_text() 取用）：
+  | 品阶 | 角标字母 | 底色 | 旧值归一 |
+  |---|---|---|---|
+  | 普通 | C | 灰色 | 白色、灰色、普通 |
+  | 无 | D | 白色 | 未标注、无、无品质 |
+  | 优良 | B | 蓝色 | 优良、蓝色、优质品质… |
+  | 珍稀 | A | 紫色 | 珍稀品质、紫色、稀有 |
+  | 特级 | S | 金色 | 特等/特等品质、幻彩、闪耀、金色/金 |
+- **全库迁移结果（2538 条全部有 tier）**：普通 504、无 567、优良 899、珍稀 487、特级 81。分类：服饰 普通248/优良345/珍稀139/特级41；家具 普通166/优良500/珍稀298/特级16/无3；植物 普通86（含原灰色4）/优良43/珍稀49/特级24；杂物 普通4/优良11/珍稀1；生物全部 无317；特殊道具全部 无83；菜谱全部 tier=无164。
+- **菜谱品质门槛不是品阶**：菜谱字段从 ields.quality 更名为 ields.quality_gate（保留原值 无71/紫×1 62/金×1 30/紫×4 1），store._from_wx 和菜谱详情「品质门槛」改读 quality_gate；菜谱条目的 	ier 统一为 无。
+- **数据/代码同步**：items.json 去掉全部旧 quality/rarity，新增 top-level 	ier_standard 元数据；wanxiang.py WX_FILTER_GROUPS：植物新增品阶筛选（分类/类型/品阶/颜色），杂物/服饰/家具的旧品质/稀有度筛选改成品阶（	ier），选项顺序 普通→优良→珍稀→特级→无；store.py、lowers.py（鲜花页品阶筛选与徽章改用统一 tier 名和 C/B/A/S 字母）、ui.py（植物/杂物/服饰/家具列表与详情 品阶 标签、角标用统一底色+字母，鲜花列表徽章同标准）全部统一；pp.py 调试预览同步。
+- 备份 探测\backups_v67_tier_20261224\（store.py / flowers.py / wanxiang.py / ui.py / README.md / data/wanxiang/items.json）。后续新增/导入道具：一律写 ields.tier 并只用这 5 个值；没有品阶写 无（D/白底）；菜谱门槛写 quality_gate，不得写回 quality。
+
+**v68（万象卡片外标品阶角标，2026-12-24，未发版）**：万象 7 类卡片（菜谱/植物/生物/杂物/服饰/家具/特殊道具）右上角统一外标品阶角标（已收进卡片内侧：18×18，距右缘 4px、距顶 8px），样式与鲜花列表一致：只显示标准字母（C/D/B/A/S）+ 统一标准底色（灰/白/蓝/紫/金，白底 D 用浅灰描边深灰字）；名称显示宽度由 95 调为 80，避免与角标重叠。植物/杂物/服饰/家具卡片去掉原来的「品阶 X 品阶名」行内文字（改由角标表达），第三行改为展示次级信息：植物=颜色、杂物=获取、服饰=风格、家具=系列；菜谱/生物/特殊道具保留原第三行信息。菜谱、生物实际游戏内也有品阶但还没收集完，按用户要求暂时全部统一 tier=无→显示 D 角标（菜谱 164 / 生物 317；特殊道具 83 也无品阶→D）；后续收集到真实品阶再更新各自 tier 即可，角标/筛选自动跟随。数据本身沿用 v67 统一品阶，无额外数据改动。预览 探测\sync_20261224\_badge_check_v68.jpg 及各 badge_*_list.png；备份 探测\backups_v68_badge_20261224\（ui.py / README.md）。
+
+**v69（生物/菜肴真实品阶导入，2026-12-24，未发版）**：用户更新 万象收藏.xlsx，只改了「生物317」和「菜谱164」两表的品阶列，其余表未动、未读取。按 xlsx 的 **序号** 匹配本地条目（不按名字；xlsx 与本地有 5 个名字差异未改名字、只取品阶：生物 071 本地「灰神仙鱼」/xlsx「弓纹刺盖鱼」、101 本地「面条鳗」/xlsx「大头蚓鳗」、111 本地「金黄突额隆头鱼」/xlsx「黄金突额隆头鱼」；菜谱 039 本地「烈火萝萝」/xlsx「烈火菠萝」、079 本地「无限卷心暖汤锅」/xlsx「无限卷暖心汤锅」）。
+- 生物（xlsx 品阶列：紫色151/灰色81/金色85）→ 统一 tier：灰色→普通 81、紫色→珍稀 151、金色→特级 85（无「无」）。
+- 菜谱（xlsx 品质列：优质60/珍稀63/特等38/普通3）→ 统一 tier：普通→普通 3、优质→优良 60、珍稀→珍稀 63、特等→特级 38（无「无」）；**原有菜品「品质门槛」ields.quality_gate 保持不动**（无71/紫×1 62/金×1 30/紫×4 1），未把门槛当品阶。
+- 全库整体 tier：普通588 / 无86（家具3+特殊道具83）/ 优良959 / 珍稀701 / 特级204（合计 2538）；其他五类（plant/misc/outfit/furniture/special）与全部非 tier 字段未改动（逐字段对比备份一致）。
+- wanxiang.py：WX_FILTER_GROUPS 的 recipe 加 (tier,品阶)（类别后）、creature 加 (tier,品阶)（类别后）；_WX_OPTION_ORDER 加 recipe/creature tier 选项顺序 普通→优良→珍稀→特级→无。实际可用筛选：菜谱 [普通,优良,珍稀,特级]；生物 [普通,珍稀,特级]。
+- ui.py：万象菜谱详情属性卡新增「品阶」格；生物详情顶部属性卡新增「品阶」行（与数值字段同一套浅色样式）；万象卡片角标此前已按 ields.tier 自动读取，现在菜谱/生物不再是 D 占位而是各自的 C/B/A/S。
+- 备份 探测\backups_v69_tier_import_20261224\（items.json / wanxiang.py / ui.py / README.md）。README 本段为记录。
+
+**v70（菜谱颜色筛选解放，2026-12-24，未发版）**：用户「菜谱的颜色筛选可以解放功能了，根据新的材料颜色来」。菜谱搜索/选配料面板恢复颜色筛选并去掉「存疑中 · 暂不好用」禁用。
+- store.py：PICK_GROUPS 颜色组 = 红色/绿色/黄色/**蓝色**（新增蓝色，对应新定版蓝色水果=蓝莓）；_COLOR_TAGS 同步四色；load_state 不再丢弃已选颜色（可持久化）；_name_ok 恢复颜色通配：选某颜色（普通品质）即视为拥有该颜色的蔬菜/水果，可满足配方里同色的「X蔬菜 / X水果」类别（红色→红色蔬菜/红色水果；绿色→绿色蔬菜/绿色水果；黄色→黄色蔬菜/黄色水果；蓝色→蓝色水果），不满足泛称「蔬菜/水果/素菜」或其它颜色；品质循环规则不变（无品质门槛的颜色格只接受普通，紫/金颜色标签目前不会命中任何颜色格；当前颜色配方格均无品质门槛）。
+- ui.py：菜谱搜索面板颜色组正常高亮/可选/可点击（含蓝色 chip），标题旁改为提示「选某色可通配同色蔬菜/水果配方」，已选时显示「已选 N · ...」；不再置灰；原 picker 视图的蓝色 chip 也随 ALL_PICK 自动出现（4 色占满最后一行，不影响布局）。
+- pp.py：sp_pick 去掉颜色名称直接 return 的禁用分支，颜色与普通配料一样进入 普通→紫→金→取消 的循环并保存。
+- 匹配口径基于 v66 颜色定版（红蔬=番茄/辣椒/胡萝卜；黄蔬=土豆/黄瓜；绿蔬=竹笋/卷心菜/黄瓜；红果=苹果/草莓/火龙果/李子；黄果=菠萝/芒果；绿果=甜瓜；蓝果=蓝莓；其余不标色），store.REQ_MEMBERS 已同步；具体食材（包括蓝莓→蓝色水果）之前已能匹配颜色类别。
+- 验证：普通红色/绿色/黄色/蓝色分别命中 7/6/6/1 道颜色配方（与含对应颜色类别的菜谱集合逐项一致：红色 果味爆米花/多彩萃蔬汁/梦幻双色升鱼筵/三色果米糕/多果流彩捞饭/三色蔬焗饭/红穗绛桃包；绿色 多彩萃蔬汁/梦幻双色升鱼筵/三色果米糕/多果流彩捞饭/三色蔬焗饭/斑斓桃包；黄色 果味爆米花/多彩萃蔬汁/三色果米糕/多果流彩捞饭/三色蔬焗饭/橙香桃包；蓝色 蓝莓桃包）；状态保存/重载含颜色键；预览 探测\sync_20261224\_v70_check.jpg（面板空/已选红蓝，红色主列表7条，picker 选红蓝）正常。备份 探测\backups_v70_color_filter_20261224\（store.py/ui.py/app.py/README.md）。
+
+**v0.23.0 正式发布（2026-12-25）**：v58–v70 阶段更新汇总，版本号升至 **0.23.0**。
+- 万象收藏更全：新增图鉴外道具 83 件（种子 80 + 肥料 3，不计入 2455 条收藏，单独成类）；菜谱新增菜品分类、食材标记、含番茄、荤素筛选；生物新增甲虫子类（23 种）；植物 / 家具 / 服饰相关字段补齐，搜索与筛选直接可用。
+- 全库统一品阶：2538 条资料统一为普通 / 无 / 优良 / 珍稀 / 特级五档，七类万象卡片右上角显示 C / D / B / A / S 统一角标与五色底色；菜谱 164、生物 317 真实品阶补齐；筛选与详情统一按品阶显示。
+- 菜谱颜色筛选重新启用：红 / 绿 / 黄 / 蓝四色可点可选可保存，自动匹配同色蔬菜 / 水果；当前命中红 7 / 绿 6 / 黄 6 / 蓝 1 道。
+- 友邻喜恶 → 万象：94 / 111 条喜恶可点击，具体道具打开万象详情，类别 / 系列跳到万象筛选，返回可回到原友邻；星屿详情六类格子全部可点，底部滑出物种词条（166 个物种 / 734 个岛屿×物种格）。
+- 底层整理：菜谱 / 图鉴 / 鲜花 / 万象共用统一数据（2538 条）；无损 WebP 瘦身，data 目录约 190.6 → 156.1 MB；详情面板滑入滑出动画优化。
+- 发布渠道：GitHub Releases 与 Gitee 发行版同步 v0.23.0（Gitee 超过 100MB 按惯例分卷）；经过这几个版本的迭代，小助手基本功能已完整，暂无大更新计划，有更多想法或数据问题欢迎反馈。
