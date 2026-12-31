@@ -5,6 +5,11 @@ mys_state.json.tmp
 settings.json
 memo.json
 memo.json.tmp
+farm.json
+farm.json.tmp
+buildbar_cache.json
+buildbar_cache.json.tmp
+buildbar_error.log
 screenshots/
 _backup/
 _update_pending/

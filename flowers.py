@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""鲜花繁殖谱（13 花系 · 87 花色 · 48 条已核验杂交配方）。
+"""鲜花繁殖谱（14 花系 · 93 花色 · 51 条杂交配方：48 条已核验 + 3 条矮牵牛社区资料待实证）。
 
 只做查询/筛选/搜索，不做已获取标记（按用户要求）。
 
@@ -22,10 +22,11 @@ FLOWER_FILTERS = [
 
 _FLOWER_OPTION_ORDER = {
     "family": ["百合", "雏菊", "月季", "向日葵", "帝王花", "朱顶红", "风铃草", "小丽花",
-               "紫罗兰", "美人蕉", "大花马齿苋", "百子莲", "冰凌花"],
+               "紫罗兰", "美人蕉", "大花马齿苋", "百子莲", "冰凌花", "矮牵牛"],
     "type": ["基础色", "杂交色"],
     "tier": ["普通", "优良", "珍稀", "特级"],
-    "region": ["禾夏H83区星屿特产", "塔法T31区星屿特产", "禾夏", "塔法", "沐雪季星屿特产"],
+    "region": ["禾夏H83区星屿特产", "塔法T31区星屿特产", "禾夏", "塔法", "沐雪季星屿特产",
+               "格连商店（缇卡任务后）", "杂交获得"],
     "method": ["异色杂交", "同色自交"],
 }
 
@@ -68,13 +69,17 @@ class FlowerStore:
         tier = str(f.get("tier", "") or "无")   # v67 起直接用统一品阶名（普通/无/优良/珍稀/特级）
         wx_type = str(f.get("type", "") or "")
         typ = {"基础花": "基础色", "杂交花": "杂交色"}.get(wx_type, wx_type)
+        if typ == "杂交色":
+            status = "社区资料（待实证）" if ("社区资料" in note or "待实证" in note) else "已核验"
+        else:
+            status = "无需杂交（基础亲本）"
         row = {
             "id": int(legacy["id"]),
             "family": family,
             "name_zh": name,
             "name_en": it.get("name_en", ""),
             "type": typ,
-            "status": "已核验" if typ == "杂交色" else "无需杂交（基础亲本）",
+            "status": status,
             "tier": tier,
             "region": f.get("origin", ""),
             "note": legacy.get("note", ""),

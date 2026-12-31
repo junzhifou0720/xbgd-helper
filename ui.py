@@ -2,6 +2,7 @@
 """星布谷地小助手 · 渲染层（Pillow 自绘）"""
 from __future__ import annotations
 
+import json
 import math
 import os
 import threading
@@ -10,6 +11,7 @@ import time
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 
+import farm_store
 import neighbor_links
 from wanxiang import WX_TIER_STANDARD, WX_TIER_ORDER
 from store import ALL_PICK, PICK_GROUPS
@@ -33,7 +35,7 @@ TAB_W = 84                              # 页签最大宽（4 个刚好 4*84+3*4
 TAB_SCROLL_W = 46                       # 超过 7 个后每个固定 46，改为横向滚动
 TAB_GAP = 4
 CONTENT_TABS = [("recipes", "菜谱"), ("creatures", "图鉴"), ("flowers", "鲜花"), ("neighbors", "友邻"),
-                ("starisles", "星屿"), ("memo", "备忘"), ("wanxiang", "万象")]
+                ("starisles", "星屿"), ("memo", "备忘"), ("wanxiang", "万象"), ("farm", "农田")]
 
 # DSH 小鲸尾署名（与星布谷地小助手品牌无关的制作者小标志；天蓝色）
 DSH_MARK_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "whale_tail_mark.png")
@@ -41,11 +43,11 @@ DSH_MARK_RGB = (86, 190, 255, 255)
 
 
 def tab_width(n=None):
-    """当前页签宽度：≤7 个时均分整条（4 个=84，5 个=66，6 个=54，7 个=46），超过 7 个固定 46 并横向滚动。"""
+    """当前页签宽度：≤8 个时均分整条（4=84 / 5=66 / 6=54 / 7=46 / 8=40），超过 8 个固定 46 并横向滚动。"""
     n = len(CONTENT_TABS) if n is None else n
     if n <= 0:
         return TAB_W
-    if n <= 7:
+    if n <= 8:
         return int(((TAB_STRIP_RECT[2] - TAB_STRIP_RECT[0]) - (n - 1) * TAB_GAP) // n)
     return TAB_SCROLL_W
 
@@ -85,6 +87,102 @@ def tab_scroll_to_show(key, scroll=0.0):
         elif r[2] > vx1:
             s += r[2] - vx1
     return max(0.0, min(s, float(maxs)))
+
+# ---------------------------------------------------------------- 农田页几何 --
+FARM_BACK_RECT = (28, 118, 104, 150)
+FARM_NEW_RECT = (288, 122, 380, 156)
+FARM_LIST_Y0 = 166.0
+FARM_LIST_CARD_H = 96.0
+FARM_LIST_GAP = 10.0
+FARM_LIST_VIEW_BOTTOM = 640.0
+
+
+def farm_rename_btn_rect(y):
+    """田地列表卡片右上「改名」按钮（逻辑坐标）。"""
+    return (322.0, y + 12.0, 372.0, y + 34.0)
+
+
+def farm_del_btn_rect(y):
+    """田地列表卡片右侧「删除」按钮（逻辑坐标）。"""
+    return (322.0, y + 40.0, 372.0, y + 62.0)
+
+
+def farm_rename_edit_rect(y):
+    """改名时原生 EDIT 覆盖在卡片标题行的矩形（逻辑坐标，按行 y 计算）。"""
+    return (120.0, y + 14.0, 310.0, y + 44.0)
+
+
+FARM_GRID_W = 347.0
+FARM_EDIT_GRID_Y = 202.0
+FARM_FIELD_GRID_Y = 214.0
+FARM_CTRL_Y0, FARM_CTRL_Y1 = 156.0, 190.0
+
+
+def farm_grid_geom(rows, cols, top_y):
+    """按行/列数计算网格几何（最大 20×20 时自动缩小格子）；返回 (x0, y0, cell, gap, step)。"""
+    rows = max(1, int(rows))
+    cols = max(1, int(cols))
+    n = max(rows, cols)
+    if n <= 10:
+        cell, gap = 32.0, 3.0
+    else:
+        gap = 2.5
+        cell = (FARM_GRID_W - (n - 1) * gap) / float(n)
+    step = cell + gap
+    gw = cols * step - gap
+    x0 = 206.0 - gw / 2.0
+    return x0, float(top_y), cell, gap, step
+FARM_EDIT_CLEAR_RECT = (44, 604, 180, 638)
+FARM_EDIT_DONE_RECT = (204, 604, 368, 638)
+FARM_BRUSH_RECT = (32, 158, 252, 196)
+FARM_ERASER_RECT = (260, 158, 380, 196)
+FARM_SEARCH_RECT = (32, 158, 380, 194)
+FARM_SEARCH_EDIT_RECT = (60, 161, 342, 191)
+FARM_SEARCH_CLEAR_RECT = (344, 161, 376, 191)
+FARM_CAT_Y0, FARM_CAT_Y1 = 206.0, 236.0
+FARM_PICK_COLS = 4
+FARM_PICK_TOP = 248.0
+FARM_PICK_BOTTOM = 652.0
+FARM_PICK_X0 = 32.0
+FARM_PICK_CARD_W = 81.0
+FARM_PICK_CARD_H = 92.0
+FARM_PICK_GAP = 8.0
+FARM_PICK_ROW_H = 100.0
+
+
+def farm_list_max_scroll(n):
+    """田地列表可滚动的最大偏移（逻辑像素）。"""
+    content = n * FARM_LIST_CARD_H + max(0, n - 1) * FARM_LIST_GAP
+    return max(0, int(round(content - (FARM_LIST_VIEW_BOTTOM - FARM_LIST_Y0))))
+
+
+def farm_picker_max_scroll(n):
+    """作物选择器的最大滚动偏移（4 列图标墙）。"""
+    rows = (n + FARM_PICK_COLS - 1) // FARM_PICK_COLS
+    if rows <= 0:
+        return 0
+    content = rows * FARM_PICK_ROW_H - (FARM_PICK_ROW_H - FARM_PICK_CARD_H)
+    return max(0, int(round(content - (FARM_PICK_BOTTOM - FARM_PICK_TOP))))
+
+
+# ---- 设置 · 识物未收录管理页（buildbar unknown 管理）几何 ----
+BBM_OPEN_RECT = (224, 118, 380, 146)     # 设置页右上「识物未收录 ›」入口
+BBM_BACK_RECT = (32, 118, 108, 150)      # 管理页左上返回
+BBM_LIST_TOP = 196.0
+BBM_LIST_BOTTOM = 590.0
+BBM_ROW_H = 80.0
+BBM_ROW_GAP = 6.0
+BBM_EDIT_RECT = (44, 606, 330, 634)      # 命名用原生 EDIT 覆盖区（逻辑坐标）
+
+
+def bb_mgr_max_scroll(n):
+    """识物未收录管理页可滚动的最大偏移（逻辑像素）。"""
+    if n <= 0:
+        return 0
+    content = n * BBM_ROW_H + max(0, n - 1) * BBM_ROW_GAP
+    return max(0, int(round(content - (BBM_LIST_BOTTOM - BBM_LIST_TOP))))
+
+
 SEARCH_BTN_RECT = (350, 118, 388, 156)   # 主界面圆形放大镜按钮（38×38）
 SEARCH_PANEL_RECT = (24, 114, 388, 676)  # 点击后沿对角线展开的「搜索与筛选」面板
 SP_SEARCH_RECT = (40, 126, 344, 166)     # 面板内搜索框（右侧缩短，给同位置的圆形关闭按钮让位）
@@ -311,11 +409,11 @@ _MYS_THEME = {
     "brown": (104, 64, 38, 255), "brown_soft": (166, 126, 88, 255),
 }
 CHANGELOG_ITEMS = [
-    "万象收藏新增图鉴外道具 83 件（种子 80 + 肥料 3）；菜谱新增菜品分类、食材标记、含番茄与荤素筛选；生物新增甲虫子类；植物、家具、服饰字段补齐",
-    "全库统一品阶：普通 / 无 / 优良 / 珍稀 / 特级五档，七类卡片显示 C/D/B/A/S 角标；菜谱 164 道、生物 317 种真实品阶补齐，筛选与详情均支持",
-    "菜谱颜色筛选重新启用：红 / 绿 / 黄 / 蓝四色可选可保存，自动匹配同色蔬菜 / 水果（红 7 / 绿 6 / 黄 6 / 蓝 1 道）",
-    "友邻喜恶词条 94 / 111 条可点击，直达万象详情 / 筛选 / 搜索；星屿详情六类格子可点，底部滑出物种词条（166 个物种）",
-    "菜谱、图鉴、鲜花与万象共用统一数据（2538 条）；全部图片改为无损 WebP 瘦身（约 190.6 → 156.1 MB）；详情面板动画优化",
+    "新增农田种植记忆板：田地可自定义至20×20，记录178种植物并支持改名",
+    "新增识物浮层：Ctrl+Alt+I 开关，置顶只读显示道具名字，不影响操作",
+    "识物未收录在设置里管理：可命名、删除，疑似条目可一键确定",
+    "识物悬停高亮不再闪烁或全量重识别，只复核真正变化的卡片",
+    "新增矮牵牛（第14花系）6色，同步鲜花、万象与农田，全库2544条",
 ]
 ABOUT_ITEMS = [
     "数据真实性不做保证，来源于各大网站攻略对比，取可能性较大的数据",
@@ -494,6 +592,9 @@ class Renderer:
         if wx is not None:
             for _it in wx.items:
                 self._wx_by_name.setdefault(_it.get("name", ""), []).append(_it)
+        self.farm_catalog = farm_store.build_catalog(wx)
+        self.farm_hit_rects = []      # 农田页当前可见热区 [((key, ...), rect)]
+        self.bbm_hit_rects = []       # 识物未收录管理页热区 [((key, ...), rect)]
         self._line_icon_cache = {}    # 备忘录页/气泡的线条图标缓存
         self._bubble_cache = {}       # 到点气泡（左尖/右尖）
         self._wx_icons = {}           # 万象物品图标缓存
@@ -802,25 +903,40 @@ class Renderer:
         cy = int(round(49.0 * ps))
         img.alpha_composite(fr, (cx - fr.width // 2, cy - fr.height // 2))
 
-    def _draw_hotkey_hint(self, d, s, B, P, corner_txt="Ctrl + Alt + H", toggle_txt="Ctrl + Alt + S"):
-        """右下角：快捷键提示（Ctrl+Alt+S 展开/收起 · Ctrl+Alt+H 切换位置）。"""
-        f = self.font(10)
-        fb = self.font(10, True)
-        rad = max(1, int(round(4.5 * s)))
+    def _draw_hotkey_hint(self, d, s, B, P, corner_txt="Ctrl + Alt + H", toggle_txt="Ctrl + Alt + S",
+                          buildbar_txt="Ctrl + Alt + I"):
+        """右下角并排快捷键提示（展开/收起 · 切换位置 · 开启识物）。"""
+        pairs = ((corner_txt, "切换位置"), (toggle_txt, "展开/收起"), (buildbar_txt, "开启识物"))
+        pair_gap = 8.0
+        right = 382.0
+        min_left = 24.0
+        fs = 8.4
+        for _fs in (10.0, 9.6, 9.2, 8.8, 8.4):
+            _f = self.font(_fs)
+            _fb = self.font(_fs, True)
+            _total = 0.0
+            for txt, phrase in pairs:
+                _total += _fb.getlength(txt) / s + 12 + 6 + _f.getlength(phrase) / s
+            if _total + pair_gap * (len(pairs) - 1) <= right - min_left:
+                fs = _fs
+                break
+        f = self.font(fs)
+        fb = self.font(fs, True)
+        rad = max(1, int(round(4.2 * s)))
         ow = max(1, int(round(1.0 * s)))
         y = 686.5
-        x = 380.0
-        for txt, phrase in ((corner_txt, "切换位置"), (toggle_txt, "展开/收起")):
+        x = right
+        for txt, phrase in pairs:
             kw = fb.getlength(txt) / s
             pw = f.getlength(phrase) / s
             x -= pw
             d.text(P(x, y), phrase, font=f, fill=(150, 136, 168, 255), anchor="lm")
             x -= 6
             x -= kw + 12
-            d.rounded_rectangle(B((x, y - 7.5, x + kw + 12, y + 7.5)), rad,
+            d.rounded_rectangle(B((x, y - 7.2, x + kw + 12, y + 7.2)), rad,
                                 fill=(252, 247, 255, 255), outline=(230, 220, 245, 255), width=ow)
             d.text(P(x + (kw + 12) / 2, y - 0.3), txt, font=fb, fill=(108, 92, 128, 255), anchor="mm")
-            x -= 10
+            x -= pair_gap
 
     def _draw_easter_line(self, d, s, P, RAD, text):
         """没有选中条目时，底部只留一行彩蛋文字（不画常驻详情面板）。"""
@@ -849,12 +965,12 @@ class Renderer:
                      cfilters, selected_cid, dropdown, ffilters, selected_fid, scanning=False, scan_toast=None,
                      update_state=None, selected_nid=None, mys=None, tab_scroll=0.0, selected_isle=None, isle_region="H83",
                      memo=None, note_editing=False, wx_kind="recipe", wx_sub="all", wx_selected=None, wxfilters=None,
-                     wx_fpanel_scroll=0, isle_species=None, show_mark=True):
+                     wx_fpanel_scroll=0, isle_species=None, show_mark=True, farm=None, bb=None):
         img = self._expanded(page, view, hover, query, editing, items, explored, owned_map, selected_id,
                              scroll, cfilters, selected_cid, dropdown, ffilters, selected_fid,
                              scanning, scan_toast, update_state or {}, selected_nid, mys, tab_scroll,
                              selected_isle, isle_region, memo, note_editing, wx_kind, wx_sub, wx_selected,
-                             wxfilters, wx_fpanel_scroll, isle_species, show_mark=show_mark)
+                             wxfilters, wx_fpanel_scroll, isle_species, show_mark=show_mark, farm=farm, bb=bb)
         if page in ("recipes", "creatures") and view == "main" and hover == ("scan_help",):
             s = self.S
             B = lambda b: [int(round(v * s)) for v in b]
@@ -876,11 +992,13 @@ class Renderer:
                flower_filters=None, selected_fid=None, scanning=False, scan_toast=None, update_state=None,
                selected_nid=None, mys=None, tab_scroll=0.0, selected_isle=None, isle_region="H83",
                memo=None, note_editing=False, wx_kind="recipe", wx_sub="all", wx_selected=None, wxfilters=None,
-               wx_fpanel_scroll=0, isle_species=None, show_mark=True):
+               wx_fpanel_scroll=0, isle_species=None, show_mark=True, farm=None, bb=None):
         items = items or []
         owned_map = dict(owned or {})
         cf = creature_filters or {}
         ff = flower_filters or {}
+        farm_key = json.dumps(farm or {}, sort_keys=True, ensure_ascii=False, default=str)
+        bb_key = str((bb or {}).get("sig", ""))
         key = (page, view, query, editing, self._items_sig(items), tuple(sorted(explored)),
                tuple(sorted(owned_map.items())), selected_id, scroll,
                tuple(sorted((k, tuple(sorted(v))) for k, v in cf.items())), selected_cid, dropdown,
@@ -891,7 +1009,7 @@ class Renderer:
                tuple(sorted((k, str(v)) for k, v in (memo or {}).items())), bool(note_editing),
                wx_kind, wx_sub, wx_selected,
                tuple(sorted((k, tuple(sorted(v))) for k, v in (wxfilters or {}).items())), int(wx_fpanel_scroll or 0),
-               isle_species, bool(show_mark))
+               isle_species, bool(show_mark), farm_key, bb_key)
         if page == "creatures" and self.cs is not None:
             key += (tuple(sorted(self.cs.obtained)),)
         if self._base_frame is None or key != self._base_key:
@@ -903,11 +1021,12 @@ class Renderer:
                                                  scanning, scan_toast, update_state, selected_nid, mys, tab_scroll,
                                                  selected_isle, isle_region, memo, note_editing,
                                                  wx_kind, wx_sub, wx_selected, wxfilters, wx_fpanel_scroll,
-                                                 isle_species, show_mark=show_mark)
+                                                 isle_species, show_mark=show_mark, farm=farm, bb=bb)
             self._last_args = (page, view, query, editing, items, explored, owned_map, selected_id, scroll,
                                cf, selected_cid, dropdown, ff, selected_fid, scanning, scan_toast, update_state,
                                selected_nid, mys, tab_scroll, selected_isle, isle_region, memo, note_editing,
-                               wx_kind, wx_sub, wx_selected, wxfilters, wx_fpanel_scroll, isle_species, show_mark)
+                               wx_kind, wx_sub, wx_selected, wxfilters, wx_fpanel_scroll, isle_species, show_mark,
+                               farm, bb)
             self._start_prefetch()
         if hover is None:
             return self._base_frame
@@ -918,13 +1037,13 @@ class Renderer:
                                    selected_id, scroll, cf, selected_cid, dropdown, ff, selected_fid,
                                    scanning, scan_toast, update_state, selected_nid, mys, tab_scroll,
                                    selected_isle, isle_region, memo, note_editing, wx_kind, wx_sub, wx_selected,
-                                   wxfilters, wx_fpanel_scroll, isle_species, show_mark=show_mark)
+                                   wxfilters, wx_fpanel_scroll, isle_species, show_mark=show_mark, farm=farm, bb=bb)
             self._frame_cache[fk] = fr
         return fr
 
     def _start_prefetch(self):
         """后台预渲染可见行的 hover 帧，之后鼠标滑过就是零等待。"""
-        if self._last_args and self._last_args[0] in ("starisles", "neighbors", "settings", "miyoushe", "wanxiang"):
+        if self._last_args and self._last_args[0] in ("starisles", "neighbors", "settings", "miyoushe", "wanxiang", "farm"):
             return
         rows = list(self.last_list_rows)
         if not rows:
@@ -959,7 +1078,7 @@ class Renderer:
                   cfilters, selected_cid, dropdown, ffilters, selected_fid, scanning=False, scan_toast=None,
                   update_state=None, selected_nid=None, mys=None, tab_scroll=0.0, selected_isle=None, isle_region="H83",
                   memo=None, note_editing=False, wx_kind="recipe", wx_sub="all", wx_selected=None, wxfilters=None,
-                  wx_fpanel_scroll=0, isle_species=None, show_mark=True):
+                  wx_fpanel_scroll=0, isle_species=None, show_mark=True, farm=None, bb=None):
         s = self.S
         W, H = WIN_W * s, WIN_H * s
 
@@ -988,7 +1107,8 @@ class Renderer:
         _us = update_state or {}
         self._cur_egg = _us.get("egg") or ""
         self._draw_hotkey_hint(d, s, B, P, _us.get("hk_corner") or "Ctrl + Alt + H",
-                               _us.get("hk_toggle") or "Ctrl + Alt + S")
+                               _us.get("hk_toggle") or "Ctrl + Alt + S",
+                               _us.get("hk_buildbar") or "Ctrl + Alt + I")
 
         # ---- 标题栏
         _ab = B((32, 28, 74, 70))
@@ -1130,6 +1250,8 @@ class Renderer:
             d.ellipse(B((_bx - 6.2, _by - 6.2, _bx + 6.2, _by + 6.2)), fill=(255, 255, 255, 255))
             d.ellipse(B((_bx - 4.7, _by - 4.7, _bx + 4.7, _by + 4.7)), fill=(255, 74, 132, 255))
         if page == "settings":
+            if bb and bb.get("view") == "buildbar":
+                return self._bb_mgr_page(img, d, s, W, H, B, P, RAD, hover, bb, scroll)
             return self._settings_page(img, d, s, W, H, B, P, RAD, hover, update_state or {})
         if page == "miyoushe":
             return self._mys_page(img, d, s, W, H, B, P, RAD, hover, mys or {})
@@ -1137,6 +1259,8 @@ class Renderer:
             return self._neighbor_detail(img, d, s, W, H, B, P, RAD, hover, selected_nid)
         if page == "memo":
             return self._memo_page(img, d, s, W, H, B, P, RAD, hover, memo or {}, note_editing)
+        if page == "farm":
+            return self._farm_page(img, d, s, W, H, B, P, RAD, hover, query, editing, farm or {}, scroll)
         if page == "starisles":
             if selected_isle is not None:
                 return self._star_isle_detail(img, d, s, W, H, B, P, RAD, hover, selected_isle, query, scroll,
@@ -2374,6 +2498,533 @@ class Renderer:
             out[-1] = self._ellipsize(font, out[-1] + "…", max_w)
         return out
 
+    def _farm_page(self, img, d, s, W, H, B, P, RAD, hover, query, editing, farm, scroll=0):
+        """农田种植记忆板：田地列表 / 编辑形状 / 种植 / 选择作物 四个视图。
+
+        交互热区写入 self.farm_hit_rects（[(hit_tuple, rect)]，先命中的优先），app._hit 读取。
+        """
+        f = farm or {}
+        view = str(f.get("view") or "list")
+        self.farm_hit_rects = []
+        hit_list = self.farm_hit_rects
+
+        def add_hit(key, rect):
+            hit_list.append((key, tuple(rect)))
+
+        def draw_back():
+            hv = hover == ("ff_back",)
+            d.rounded_rectangle(B(FARM_BACK_RECT), RAD(14),
+                                fill=(255, 240, 248, 255) if hv else (252, 247, 255, 255),
+                                outline=(255, 156, 196, 255) if hv else (233, 221, 247, 255),
+                                width=RAD(1.2) if hv else RAD(1.0))
+            d.text(P(46, 134), "‹", font=self.font(15, True), fill=(186, 84, 136, 255), anchor="lm")
+            d.text(P(64, 134), "返回", font=self.font(11.2, True), fill=PINK_TEXT, anchor="lm")
+            add_hit(("ff_back",), FARM_BACK_RECT)
+
+        def draw_vscroll(track_x, y0, y1, mx, sc):
+            if mx <= 0:
+                return
+            d.rounded_rectangle(B((track_x, y0, track_x + 3.2, y1)), RAD(2), fill=(240, 232, 248, 255))
+            length = float(y1 - y0)
+            th = max(26.0, length * length / (length + float(mx)))
+            frac = max(0.0, min(1.0, float(sc) / float(mx)))
+            ty = y0 + (length - th) * frac
+            d.rounded_rectangle(B((track_x, ty, track_x + 3.2, ty + th)), RAD(2), fill=(255, 154, 196, 255))
+
+        # ==================================================== 田地列表 ====
+        if view == "list":
+            d.text(P(34, 136), "农田", font=self.font(14.5, True), fill=INK, anchor="lm")
+            w1 = self.font(14.5, True).getlength("农田") / s
+            d.text(P(34 + w1 + 8, 137), "画布最大 20×20 · 保存在本机", font=self.font(9.5), fill=INK_SOFT, anchor="lm")
+            nh = hover == ("ff_new",)
+            _rb = B(FARM_NEW_RECT)
+            bt = _round_surface(_rb, RAD(14), (255, 166, 198) if nh else (255, 149, 187),
+                                (255, 124, 170) if nh else (255, 110, 158))
+            img.alpha_composite(bt, (_rb[0], _rb[1]))
+            d = ImageDraw.Draw(img)
+            d.text(P((FARM_NEW_RECT[0] + FARM_NEW_RECT[2]) / 2, (FARM_NEW_RECT[1] + FARM_NEW_RECT[3]) / 2 - 0.5),
+                   "＋ 新建田地", font=self.font(10.5, True), fill=(255, 255, 255, 255), anchor="mm")
+            add_hit(("ff_new",), FARM_NEW_RECT)
+            boards = f.get("boards") or []
+            del_arm = f.get("del_arm")
+            if not boards:
+                d.rounded_rectangle(B((42, 222, 370, 528)), RAD(22), fill=(252, 248, 255, 255),
+                                    outline=(236, 225, 247, 255), width=RAD(1.2))
+                d.text(P(206, 286), "还没有田地", font=self.font(16, True), fill=INK, anchor="mm")
+                d.text(P(206, 326), "点右上角「＋ 新建田地」开始", font=self.font(10.8), fill=PINK_TEXT, anchor="mm")
+                d.text(P(206, 358), "选好画布大小（默认 10×10，最大 20×20）", font=self.font(9.6), fill=INK_SOFT, anchor="mm")
+                d.text(P(206, 380), "确定后，点格子选上鲜花 / 水果 / 蔬菜 / 谷物", font=self.font(9.6), fill=INK_SOFT, anchor="mm")
+                # 小装饰：示意一块田
+                demo = {(0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5),
+                        (1, 0), (1, 2), (1, 4), (1, 5),
+                        (2, 0), (2, 1), (2, 2), (2, 4), (3, 2), (3, 3), (3, 4)}
+                gx0, gy0, cw = 206 - (6 * 18 - 4) / 2.0, 420.0, 14.0
+                for rr in range(4):
+                    for cc in range(6):
+                        px = gx0 + cc * 18.0
+                        py = gy0 + rr * 18.0
+                        on = (rr, cc) in demo
+                        d.rounded_rectangle(B((px, py, px + cw, py + cw)), RAD(4),
+                                            fill=(196, 229, 201, 255) if on else (246, 240, 251, 255),
+                                            outline=(128, 178, 136, 255) if on else (236, 228, 244, 255),
+                                            width=RAD(1.0))
+                d.text(P(206, 500), "田地形状确定后固定，可随时回来看种了什么", font=self.font(8.8), fill=(176, 160, 194, 255), anchor="mm")
+                return img
+            sc = int(scroll or 0)
+            for i, bd in enumerate(boards):
+                y = FARM_LIST_Y0 + i * (FARM_LIST_CARD_H + FARM_LIST_GAP) - sc
+                if y < FARM_LIST_Y0 - 0.01 or y + FARM_LIST_CARD_H > FARM_LIST_VIEW_BOTTOM + 0.01:
+                    continue  # 只画完整可见的卡片，避免半张卡压到标题/页脚
+                bid = bd.get("id")
+                renaming = f.get("rename_id") == bid
+                hcard = (hover == ("ff_board", bid) or hover == ("ff_board_del", bid)
+                         or hover == ("ff_board_rename", bid) or renaming)
+                d.rounded_rectangle(B((32, y, 380, y + 96)), RAD(18),
+                                    fill=(255, 246, 251, 255) if hcard else (255, 253, 255, 255),
+                                    outline=(255, 140, 186, 255) if renaming else (
+                                        (255, 160, 198, 255) if hcard else (240, 226, 249, 255)),
+                                    width=RAD(1.6) if renaming else (RAD(1.3) if hcard else RAD(1.0)))
+                # 缩略图（按画布尺寸自适应，最大 64×64 区域）
+                tx, ty = 46.0, y + 16.0
+                d.rounded_rectangle(B((tx - 4, ty - 4, tx + 68, ty + 68)), RAD(10), fill=(250, 246, 253, 255),
+                                    outline=(235, 226, 246, 255), width=RAD(1.0))
+                shp = bd.get("shape") or []
+                rows_b = len(shp)
+                cols_b = len(shp[0]) if rows_b else 0
+                if rows_b and cols_b:
+                    tc = 64.0 / float(max(rows_b, cols_b))
+                    off_x = tx + (64.0 - cols_b * tc) / 2.0
+                    off_y = ty + (64.0 - rows_b * tc) / 2.0
+                    for rr in range(rows_b):
+                        for cc in range(cols_b):
+                            px = off_x + cc * tc
+                            py = off_y + rr * tc
+                            on = shp[rr][cc]
+                            if on:
+                                if tc >= 4:
+                                    d.rounded_rectangle(B((px + 0.4, py + 0.4, px + tc - 0.4, py + tc - 0.4)), RAD(1.4),
+                                                        fill=(178, 219, 184, 255))
+                                else:
+                                    d.rectangle(B((px, py, px + tc - 0.3, py + tc - 0.3)), fill=(178, 219, 184, 255))
+                            elif tc >= 4:
+                                d.rectangle(B((px + 0.4, py + 0.4, px + tc - 0.4, py + tc - 0.4)), fill=(247, 242, 251, 255))
+                nshape = sum(1 for row in shp for v in row if v)
+                nplant = len(bd.get("plantings") or [])
+                _title = "输入新名字…" if renaming else str(bd.get("name") or "田地")
+                d.text(P(126, y + 30), self._ellipsize(self.font(13.5, True), _title, 180),
+                       font=self.font(13.5, True), fill=(192, 172, 204, 255) if renaming else INK, anchor="lm")
+                _sub = "%d×%d · 点亮 %d 格 · 已种 %d 株" % (rows_b, cols_b, nshape, nplant)
+                d.text(P(126, y + 57), self._ellipsize(self.font(9.0), _sub, 184), font=self.font(9.0),
+                       fill=INK_SOFT, anchor="lm")
+                # 改名按钮
+                rn = farm_rename_btn_rect(y)
+                hvrn = hover == ("ff_board_rename", bid) or renaming
+                d.rounded_rectangle(B(rn), RAD(10),
+                                    fill=(255, 236, 245, 255) if hvrn else (252, 246, 252, 255),
+                                    outline=(255, 146, 188, 255) if hvrn else (242, 224, 240, 255),
+                                    width=RAD(1.2) if hvrn else RAD(1.0))
+                d.text(P((rn[0] + rn[2]) / 2, (rn[1] + rn[3]) / 2 - 0.5), "改名",
+                       font=self.font(8.6, True), fill=(206, 80, 134, 255) if hvrn else (178, 132, 162, 255),
+                       anchor="mm")
+                add_hit(("ff_board_rename", bid), rn)
+                # 删除按钮（两段式：先变成「确认?」再点一次才删除）
+                dr = farm_del_btn_rect(y)
+                hvdel = hover == ("ff_board_del", bid)
+                armed = del_arm == bid
+                d.rounded_rectangle(B(dr), RAD(11),
+                                    fill=(255, 231, 242, 255) if (hvdel or armed) else (252, 243, 250, 255),
+                                    outline=(255, 150, 190, 255) if (hvdel or armed) else (244, 220, 236, 255),
+                                    width=RAD(1.0))
+                d.text(P((dr[0] + dr[2]) / 2, (dr[1] + dr[3]) / 2 - 0.5), "确认?" if armed else "删除",
+                       font=self.font(8.6, True), fill=(206, 80, 134, 255) if armed else (176, 128, 160, 255), anchor="mm")
+                add_hit(("ff_board_del", bid), dr)
+                add_hit(("ff_board", bid), (32, y, 380, y + 96))
+                if armed:
+                    d.text(P(126, y + 76), "再点一次删除这块田（已种内容一起删除）", font=self.font(8.6),
+                           fill=(206, 80, 134, 255), anchor="lm")
+            draw_vscroll(386.0, FARM_LIST_Y0, FARM_LIST_VIEW_BOTTOM, farm_list_max_scroll(len(boards)), sc)
+            return img
+
+        # ==================================================== 编辑田地形状 ====
+        if view == "edit":
+            draw_back()
+            d.text(P(116, 136), "新建田地 · 编辑形状", font=self.font(14.5, True), fill=INK, anchor="lm")
+            draft = f.get("draft")
+            if not isinstance(draft, list) or not draft or not isinstance(draft[0], list):
+                draft = farm_store.empty_shape()
+            rows = max(1, min(farm_store.MAX_DIM, len(draft)))
+            cols = max(1, min(farm_store.MAX_DIM, len(draft[0])))
+            # ---- 画布尺寸控制条：行 − n + / 列 − n + / 快捷 10×10 · 15×15 · 20×20
+            def _step_btn(x, y, label, key, enabled, wide=22.0, h=26.0):
+                hv = enabled and hover == (key,)
+                d.rounded_rectangle(B((x, y, x + wide, y + h)), RAD(8),
+                                    fill=(255, 236, 245, 255) if hv else ((250, 246, 255, 255) if enabled else (245, 240, 251, 255)),
+                                    outline=(255, 150, 190, 255) if hv else ((228, 214, 243, 255) if enabled else (238, 232, 246, 255)),
+                                    width=RAD(1.2) if hv else RAD(1.0))
+                d.text(P(x + wide / 2.0, y + h / 2.0 - 0.5), label,
+                       font=self.font(12.5, True), fill=(206, 80, 134, 255) if enabled else (198, 186, 212, 255), anchor="mm")
+                if enabled:
+                    add_hit(key, (x, y, x + wide, y + h))
+            cy0 = FARM_CTRL_Y0 + 4.0
+            cy1 = FARM_CTRL_Y1 - 4.0
+            fs_lbl = self.font(9.2, True)
+            d.text(P(33, 173), "行", font=fs_lbl, fill=INK_SOFT, anchor="lm")
+            _step_btn(48, cy0, "−", ("ff_rows_dec",), rows > farm_store.MIN_DIM)
+            d.text(P(81, 173), str(rows), font=self.font(11.0, True), fill=INK, anchor="mm")
+            _step_btn(92, cy0, "＋", ("ff_rows_inc",), rows < farm_store.MAX_DIM)
+            d.text(P(124, 173), "列", font=fs_lbl, fill=INK_SOFT, anchor="lm")
+            _step_btn(139, cy0, "−", ("ff_cols_dec",), cols > farm_store.MIN_DIM)
+            d.text(P(172, 173), str(cols), font=self.font(11.0, True), fill=INK, anchor="mm")
+            _step_btn(183, cy0, "＋", ("ff_cols_inc",), cols < farm_store.MAX_DIM)
+            px = 214.0
+            for npre in (10, 15, 20):
+                rect = (px, cy0, px + 44, cy1)
+                act = (rows == npre and cols == npre)
+                hvp = hover == ("ff_preset", npre)
+                if act:
+                    _ab = B(rect)
+                    bt = _round_surface(_ab, RAD(9), (255, 166, 198) if hvp else (255, 149, 187),
+                                        (255, 124, 170) if hvp else (255, 110, 158))
+                    img.alpha_composite(bt, (_ab[0], _ab[1]))
+                    d = ImageDraw.Draw(img)
+                    _tc = (255, 255, 255, 255)
+                else:
+                    d.rounded_rectangle(B(rect), RAD(9),
+                                        fill=(255, 240, 248, 255) if hvp else (250, 246, 255, 255),
+                                        outline=(255, 156, 196, 255) if hvp else (229, 216, 244, 255),
+                                        width=RAD(1.2) if hvp else RAD(1.0))
+                    _tc = (150, 120, 166, 255)
+                d.text(P(px + 22, 173), "%d×%d" % (npre, npre), font=self.font(8.4, True), fill=_tc, anchor="mm")
+                add_hit(("ff_preset", npre), rect)
+                px += 48.0
+            # ---- 自适应网格（1..20 行 × 1..20 列）
+            gx0, gy0, cell, gap, step = farm_grid_geom(rows, cols, FARM_EDIT_GRID_Y)
+            _rd = max(2, min(7, int(round(cell * 0.22))))
+            _ow = max(1.0, cell * 0.032)
+            n_on = 0
+            for r in range(rows):
+                for c in range(cols):
+                    xx = gx0 + c * step
+                    yy = gy0 + r * step
+                    rect = (xx, yy, xx + cell, yy + cell)
+                    on = bool(draft[r][c]) if r < len(draft) and c < len(draft[r]) else False
+                    hv = hover == ("ff_cell", r, c)
+                    if on:
+                        n_on += 1
+                        d.rounded_rectangle(B(rect), RAD(_rd),
+                                            fill=(225, 246, 226, 255) if hv else (206, 236, 209, 255),
+                                            outline=(255, 140, 186, 255) if hv else (126, 178, 136, 255),
+                                            width=RAD(_ow * 1.8) if hv else RAD(_ow))
+                    else:
+                        d.rounded_rectangle(B(rect), RAD(_rd),
+                                            fill=(255, 240, 248, 255) if hv else (251, 247, 254, 255),
+                                            outline=(255, 156, 196, 255) if hv else (234, 225, 243, 255),
+                                            width=RAD(_ow * 1.5) if hv else RAD(_ow))
+                    add_hit(("ff_cell", r, c), rect)
+            _ct = ("已点亮 %d 格 · 画布 %d×%d · 确定后固定" % (n_on, rows, cols)) if n_on else ("还没有点亮格子 · 画布 %d×%d" % (rows, cols))
+            d.text(P(206, 570), _ct, font=self.font(10.2, True),
+                   fill=PINK_TEXT if n_on else INK_SOFT, anchor="mm")
+            _ht = "点格子点亮 / 取消 · − ＋ 改画布保留已点亮格子 · 最多 20×20"
+            d.text(P(206, 591), self._ellipsize(self.font(8.9), _ht, 340), font=self.font(8.9),
+                   fill=INK_SOFT, anchor="mm")
+            ch = hover == ("ff_clear",)
+            d.rounded_rectangle(B(FARM_EDIT_CLEAR_RECT), RAD(15),
+                                fill=(255, 238, 246, 255) if ch else (250, 246, 255, 255),
+                                outline=(255, 156, 196, 255) if ch else (229, 216, 244, 255),
+                                width=RAD(1.3) if ch else RAD(1.0))
+            d.text(P((FARM_EDIT_CLEAR_RECT[0] + FARM_EDIT_CLEAR_RECT[2]) / 2,
+                     (FARM_EDIT_CLEAR_RECT[1] + FARM_EDIT_CLEAR_RECT[3]) / 2 - 0.5),
+                   "清空", font=self.font(12, True), fill=(206, 80, 134, 255), anchor="mm")
+            add_hit(("ff_clear",), FARM_EDIT_CLEAR_RECT)
+            if n_on > 0:
+                dh = hover == ("ff_done",)
+                drb = B(FARM_EDIT_DONE_RECT)
+                bt = _round_surface(drb, RAD(15), (255, 166, 198) if dh else (255, 149, 187),
+                                    (255, 124, 170) if dh else (255, 110, 158))
+                img.alpha_composite(bt, (drb[0], drb[1]))
+                d = ImageDraw.Draw(img)
+                d.text(P((FARM_EDIT_DONE_RECT[0] + FARM_EDIT_DONE_RECT[2]) / 2,
+                         (FARM_EDIT_DONE_RECT[1] + FARM_EDIT_DONE_RECT[3]) / 2 - 0.5),
+                       "确定 · 开始种植", font=self.font(12, True), fill=(255, 255, 255, 255), anchor="mm")
+                add_hit(("ff_done",), FARM_EDIT_DONE_RECT)
+            else:
+                d.rounded_rectangle(B(FARM_EDIT_DONE_RECT), RAD(15), fill=(240, 232, 248, 255))
+                d.text(P((FARM_EDIT_DONE_RECT[0] + FARM_EDIT_DONE_RECT[2]) / 2,
+                         (FARM_EDIT_DONE_RECT[1] + FARM_EDIT_DONE_RECT[3]) / 2 - 0.5),
+                       "确定 · 开始种植", font=self.font(12, True), fill=(178, 162, 194, 255), anchor="mm")
+            return img
+
+        # ==================================================== 种植界面 ====
+        if view == "field":
+            draw_back()
+            cat = self.farm_catalog
+            boards = f.get("boards") or []
+            board = None
+            for b in boards:
+                if b.get("id") == f.get("board_id"):
+                    board = b
+                    break
+            if board is None:
+                d.text(P(206, 320), "田地不存在", font=self.font(13, True), fill=INK_SOFT, anchor="mm")
+                return img
+            name = str(board.get("name") or "田地")
+            d.text(P(116, 136), self._ellipsize(self.font(14.5, True), name, 128), font=self.font(14.5, True),
+                   fill=INK, anchor="lm")
+            shape = board.get("shape") or farm_store.empty_shape()
+            rows = len(shape)
+            cols = len(shape[0]) if rows else 0
+            plantings = [p for p in (board.get("plantings") or []) if p.get("uid") in cat]
+            n_cells = sum(1 for row in shape for v in row if v)
+            n_occ = sum(cat[p["uid"]]["size"] ** 2 for p in plantings)
+            d.text(P(380, 137), "地块 %d 格 · 已种 %d 格" % (n_cells, n_occ), font=self.font(9.0),
+                   fill=INK_SOFT, anchor="rm")
+            # ---- 当前作物按钮 & 橡皮擦
+            brush_uid = f.get("brush")
+            brush_info = cat.get(brush_uid) if brush_uid else None
+            if brush_info is None:
+                brush_uid = None
+            eraser = bool(f.get("eraser"))
+            bhv = hover == ("ff_brush",)
+            br = FARM_BRUSH_RECT
+            if brush_info is not None:
+                d.rounded_rectangle(B(br), RAD(15),
+                                    fill=(255, 243, 250, 255) if bhv else (255, 252, 255, 255),
+                                    outline=(255, 138, 180, 255) if bhv else (255, 176, 208, 255),
+                                    width=RAD(1.5) if bhv else RAD(1.2))
+                ic = self._wx_icon(brush_info, 24)
+                if ic is not None:
+                    img.alpha_composite(ic, P(br[0] + 8, br[1] + 7))
+                    d = ImageDraw.Draw(img)
+                nm = self._ellipsize(self.font(10.6, True), brush_info["name"], 116)
+                d.text(P(br[0] + 38, (br[1] + br[3]) / 2 - 0.5), nm, font=self.font(10.6, True), fill=INK, anchor="lm")
+                if brush_info["size"] == 2:
+                    bx = br[2] - 46
+                    d.rounded_rectangle(B((bx, br[1] + 11, br[2] - 22, br[1] + 28)), RAD(7),
+                                        fill=(255, 235, 209, 255), outline=(212, 160, 86, 255), width=RAD(1.0))
+                    d.text(P((bx + br[2] - 22) / 2, br[1] + 19), "2×2", font=self.font(7.8, True),
+                           fill=(150, 100, 32, 255), anchor="mm")
+                _cyb = (br[1] + br[3]) / 2.0
+                d.line([P(br[2] - 16, _cyb - 2.5), P(br[2] - 11, _cyb + 2.5), P(br[2] - 6, _cyb - 2.5)],
+                       fill=(200, 130, 164, 255), width=RAD(1.7), joint="curve")
+            else:
+                _bb = B(br)
+                bt = _round_surface(_bb, RAD(15), (255, 166, 198) if bhv else (255, 149, 187),
+                                    (255, 124, 170) if bhv else (255, 110, 158))
+                img.alpha_composite(bt, (_bb[0], _bb[1]))
+                d = ImageDraw.Draw(img)
+                d.text(P((br[0] + br[2]) / 2, (br[1] + br[3]) / 2 - 0.5), "＋ 选择作物",
+                       font=self.font(11.2, True), fill=(255, 255, 255, 255), anchor="mm")
+            add_hit(("ff_brush",), br)
+            er = FARM_ERASER_RECT
+            ehv = hover == ("ff_eraser",)
+            if eraser:
+                _eb = B(er)
+                bt = _round_surface(_eb, RAD(15), (255, 166, 198) if ehv else (255, 149, 187),
+                                    (255, 124, 170) if ehv else (255, 110, 158))
+                img.alpha_composite(bt, (_eb[0], _eb[1]))
+                d = ImageDraw.Draw(img)
+                d.text(P((er[0] + er[2]) / 2, (er[1] + er[3]) / 2 - 0.5), "橡皮擦 · 开",
+                       font=self.font(10.4, True), fill=(255, 255, 255, 255), anchor="mm")
+            else:
+                d.rounded_rectangle(B(er), RAD(15),
+                                    fill=(255, 240, 248, 255) if ehv else (248, 243, 253, 255),
+                                    outline=(255, 156, 196, 255) if ehv else (233, 221, 247, 255),
+                                    width=RAD(1.3) if ehv else RAD(1.0))
+                d.text(P((er[0] + er[2]) / 2, (er[1] + er[3]) / 2 - 0.5), "橡皮擦",
+                       font=self.font(10.4, True), fill=(126, 110, 146, 255), anchor="mm")
+            add_hit(("ff_eraser",), er)
+            # ---- 自适应网格（行×列，最大 20×20）
+            gx0, gy0, cell, gap, step = farm_grid_geom(rows, cols, FARM_FIELD_GRID_Y)
+            _base_rd = max(2, min(7, int(round(cell * 0.22))))
+            _ow = max(1.0, cell * 0.032)
+            occ = {}
+            for p in plantings:
+                sz = cat[p["uid"]]["size"]
+                for dr in range(sz):
+                    for dc in range(sz):
+                        occ[(p["r"] + dr, p["c"] + dc)] = p
+            for r in range(rows):
+                for c in range(cols):
+                    xx = gx0 + c * step
+                    yy = gy0 + r * step
+                    rect = (xx, yy, xx + cell, yy + cell)
+                    if not shape[r][c]:
+                        d.rounded_rectangle(B(rect), RAD(_base_rd), fill=(251, 248, 254, 255),
+                                            outline=(244, 238, 249, 255), width=RAD(_ow))
+                        continue
+                    hv = hover == ("ff_cell", r, c)
+                    if (r, c) not in occ:
+                        d.rounded_rectangle(B(rect), RAD(_base_rd),
+                                            fill=(255, 240, 248, 255) if hv else (250, 247, 254, 255),
+                                            outline=(255, 150, 190, 255) if hv else (233, 222, 244, 255),
+                                            width=RAD(_ow * 1.6) if hv else RAD(_ow))
+                    else:
+                        d.rounded_rectangle(B(rect), RAD(_base_rd), fill=(255, 253, 255, 255),
+                                            outline=(243, 235, 250, 255), width=RAD(_ow * 0.8))
+                    add_hit(("ff_cell", r, c), rect)
+            hov_p = None
+            if hover and hover[0] == "ff_cell" and len(hover) >= 3:
+                hov_p = occ.get((hover[1], hover[2]))
+            # 先画 1×1，再画 2×2 果王（跨四格大图标）
+            icon_1 = max(8, int(round(cell * 0.92)))
+            for p in plantings:
+                info = cat[p["uid"]]
+                if info["size"] != 1:
+                    continue
+                xx = gx0 + p["c"] * step
+                yy = gy0 + p["r"] * step
+                cx = xx + cell / 2.0
+                cy = yy + cell / 2.0
+                if hov_p is p:
+                    _ov = max(1.2, cell * 0.05)
+                    d.rounded_rectangle(B((xx - _ov, yy - _ov, xx + cell + _ov, yy + cell + _ov)),
+                                        RAD(_base_rd + 1), outline=(255, 130, 180, 255), width=RAD(max(1.6, _ow * 1.9)))
+                ic = self._wx_icon(info, icon_1)
+                if ic is not None:
+                    img.alpha_composite(ic, (int(round(cx * s - ic.width / 2)), int(round(cy * s - ic.height / 2))))
+                    d = ImageDraw.Draw(img)
+            big_w = cell * 2 + gap
+            icon_2 = max(16, int(round(big_w * 0.92)))
+            _rd2 = max(3, min(10, int(round(big_w * 0.15))))
+            for p in plantings:
+                info = cat[p["uid"]]
+                if info["size"] != 2:
+                    continue
+                xx = gx0 + p["c"] * step
+                yy = gy0 + p["r"] * step
+                hv_p = hov_p is p
+                d.rounded_rectangle(B((xx, yy, xx + big_w, yy + big_w)), RAD(_rd2), fill=(255, 252, 255, 255),
+                                    outline=None if hv_p else (224, 184, 112, 255), width=RAD(max(1.0, _ow)))
+                ic = self._wx_icon(info, icon_2)
+                if ic is not None:
+                    img.alpha_composite(ic, (int(round((xx + big_w / 2.0) * s - ic.width / 2)),
+                                             int(round((yy + big_w / 2.0) * s - ic.height / 2))))
+                    d = ImageDraw.Draw(img)
+                if hv_p:
+                    _ov = max(1.2, cell * 0.05)
+                    d.rounded_rectangle(B((xx - _ov, yy - _ov, xx + big_w + _ov, yy + big_w + _ov)), RAD(_rd2 + 1),
+                                        outline=(255, 130, 180, 255), width=RAD(max(1.8, _ow * 2.0)))
+            # ---- 状态行 + 悬停说明
+            msg = str(f.get("msg") or "")
+            fh = self.font(9.6)
+            if msg:
+                st_txt, st_col = msg, (214, 78, 132, 255)
+            elif eraser:
+                st_txt, st_col = "橡皮擦：点格子清除整株（果王 2×2 一起清除）", INK_SOFT
+            elif brush_info is not None:
+                if brush_info["size"] == 2:
+                    st_txt, st_col = "果王占 2×2：点左上角空格放置（4 格都要在田地里且为空）", (176, 116, 46, 255)
+                else:
+                    st_txt, st_col = "点格子种下「%s」，可连续点多个格子" % brush_info["name"], PINK_TEXT
+            else:
+                st_txt, st_col = "先点「选择作物」，再点格子记录种了什么", INK_SOFT
+            d.text(P(206, 584), self._ellipsize(fh, st_txt, 334), font=fh, fill=st_col, anchor="mm")
+            fh2 = self.font(9.4)
+            if hov_p is not None:
+                hi = cat[hov_p["uid"]]
+                htxt = "已种：%s · %s%s" % (hi["name"], hi["tier"], " · 占 2×2" if hi["size"] == 2 else "")
+                hcol = INK
+            elif hover and hover[0] == "ff_cell" and len(hover) >= 3:
+                hcol = INK_SOFT
+                if eraser:
+                    htxt = "空格 · 点一下不会有变化"
+                elif brush_info is not None:
+                    if brush_info["size"] == 2:
+                        htxt = "空格 · 点它作为果王左上角（需 2×2 都为空）"
+                    else:
+                        htxt = "空格 · 点一下种下「%s」" % brush_info["name"]
+                else:
+                    htxt = "空格 · 点一下打开选择作物"
+            else:
+                htxt, hcol = "每一格都会记住你种下的植物 · 自动保存", (176, 160, 194, 255)
+            d.text(P(206, 616), self._ellipsize(fh2, htxt, 338), font=fh2, fill=hcol, anchor="mm")
+            return img
+
+        # ==================================================== 选择作物 ====
+        if view == "picker":
+            draw_back()
+            d.text(P(116, 136), "选择作物", font=self.font(14.5, True), fill=INK, anchor="lm")
+            items = f.get("items") or []
+            d.text(P(380, 137), "共 %d 种" % len(items), font=self.font(9.2), fill=INK_SOFT, anchor="rm")
+            eh = editing or hover == ("ff_search",)
+            d.rounded_rectangle(B(FARM_SEARCH_RECT), RAD(15), fill=(255, 252, 255, 255),
+                                outline=(255, 150, 190, 255) if eh else (236, 226, 248, 255),
+                                width=RAD(1.5) if eh else RAD(1.0))
+            if not editing:
+                if query:
+                    d.text(P(52, 176), self._ellipsize(self.font(10.5), query, 286), font=self.font(10.5),
+                           fill=INK, anchor="lm")
+                else:
+                    d.text(P(52, 176), "搜索鲜花 / 水果 / 蔬菜 / 谷物…", font=self.font(10.5),
+                           fill=(176, 160, 194, 255), anchor="lm")
+                if query:
+                    clh = hover == ("ff_search_clear",)
+                    d.ellipse(B((350, 166, 370, 186)), fill=(255, 234, 243, 255) if clh else (246, 240, 250, 255))
+                    d.text(P(360, 175.5), "×", font=self.font(11, True), fill=(190, 110, 146, 255), anchor="mm")
+                    add_hit(("ff_search_clear",), FARM_SEARCH_CLEAR_RECT)
+            add_hit(("ff_search",), FARM_SEARCH_RECT)
+            cat_cur = str(f.get("cat") or "all")
+            fcb = self.font(10.2, True)
+            x = 32.0
+            for key, label in farm_store.FARM_CATS:
+                cw = fcb.getlength(label) / s + 22
+                rect = (x, FARM_CAT_Y0, x + cw, FARM_CAT_Y1)
+                active = (cat_cur == key)
+                hvc = hover == ("ff_cat", key)
+                if active:
+                    _ab = B(rect)
+                    bt = _round_surface(_ab, RAD(15), (255, 166, 198) if hvc else (255, 149, 187),
+                                        (255, 124, 170) if hvc else (255, 110, 158))
+                    img.alpha_composite(bt, (_ab[0], _ab[1]))
+                    d = ImageDraw.Draw(img)
+                    d.text(P((rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2 - 0.5), label, font=fcb,
+                           fill=(255, 255, 255, 255), anchor="mm")
+                else:
+                    d.rounded_rectangle(B(rect), RAD(15),
+                                        fill=(255, 240, 248, 255) if hvc else (248, 243, 253, 255),
+                                        outline=(255, 156, 196, 255) if hvc else (233, 221, 247, 255),
+                                        width=RAD(1.2) if hvc else RAD(1.0))
+                    d.text(P((rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2 - 0.5), label,
+                           font=self.font(10.2), fill=(110, 94, 128, 255), anchor="mm")
+                add_hit(("ff_cat", key), rect)
+                x += cw + 6
+            sc = int(scroll or 0)
+            for idx, uid in enumerate(items):
+                info = self.farm_catalog.get(uid)
+                if info is None:
+                    continue
+                row, col = divmod(idx, FARM_PICK_COLS)
+                cx0 = FARM_PICK_X0 + col * (FARM_PICK_CARD_W + FARM_PICK_GAP)
+                cy0 = FARM_PICK_TOP + row * FARM_PICK_ROW_H - sc
+                if cy0 < FARM_PICK_TOP - 0.01 or cy0 + FARM_PICK_CARD_H > FARM_PICK_BOTTOM + 0.01:
+                    continue  # 只画完整可见的卡片
+                rect = (cx0, cy0, cx0 + FARM_PICK_CARD_W, cy0 + FARM_PICK_CARD_H)
+                hv = hover == ("ff_pick", uid)
+                d.rounded_rectangle(B(rect), RAD(14), fill=(255, 244, 250, 255) if hv else (255, 253, 255, 255),
+                                    outline=(255, 150, 192, 255) if hv else (240, 228, 248, 255),
+                                    width=RAD(1.6) if hv else RAD(1.0))
+                ic = self._wx_icon(info, 54)
+                if ic is not None:
+                    img.alpha_composite(ic, P(cx0 + (FARM_PICK_CARD_W - 54) / 2, cy0 + 7))
+                    d = ImageDraw.Draw(img)
+                nm = self._ellipsize(self.font(9.4), info["name"], 74)
+                d.text(P(cx0 + FARM_PICK_CARD_W / 2, cy0 + 78), nm, font=self.font(9.4), fill=INK, anchor="mm")
+                if info["size"] == 2:
+                    bx0 = cx0 + FARM_PICK_CARD_W - 37
+                    d.rounded_rectangle(B((bx0, cy0 + 6, cx0 + FARM_PICK_CARD_W - 5, cy0 + 22)), RAD(7),
+                                        fill=(255, 236, 211, 255), outline=(216, 164, 90, 255), width=RAD(1.0))
+                    d.text(P((bx0 + cx0 + FARM_PICK_CARD_W - 5) / 2, cy0 + 14.2), "2×2",
+                           font=self.font(7.6, True), fill=(152, 100, 30, 255), anchor="mm")
+                add_hit(("ff_pick", uid), rect)
+            draw_vscroll(386.0, FARM_PICK_TOP, FARM_PICK_BOTTOM, farm_picker_max_scroll(len(items)), sc)
+            if not items:
+                d.text(P(206, 420), "没有找到相关植物", font=self.font(12.5, True), fill=INK_SOFT, anchor="mm")
+                d.text(P(206, 448), "换一个分类或关键词试试", font=self.font(9.5), fill=(176, 160, 194, 255), anchor="mm")
+            return img
+
+        d.text(P(206, 300), "农田", font=self.font(14.5, True), fill=INK, anchor="mm")
+        return img
+
     def _memo_page(self, img, d, s, W, H, B, P, RAD, hover, memo, note_editing=False):
         from memo import fmt_hms
         m = memo or {}
@@ -2664,7 +3315,9 @@ class Renderer:
         cy = field_card(cy, "获取方式", f.get("acquire", ""))
         cy = field_card(cy, "成熟 / 周期", f.get("maturity", ""))
         cy = field_card(cy, "详情 / 备注", f.get("note", ""))
-        d.text(P(40, 638), "资料：万象收藏 · 植物202", font=self.font(8.8), fill=(184, 168, 196, 255), anchor="lm")
+        _plant_total = self.wx.total_imported("plant") if self.wx is not None else 0
+        d.text(P(40, 638), "资料：万象收藏 · 植物" + (str(_plant_total) if _plant_total else ""),
+               font=self.font(8.8), fill=(184, 168, 196, 255), anchor="lm")
         d.text(P(372, 638), "编号 %s" % (it.get("source_id", "") or "—"), font=self.font(8.8),
                fill=(184, 168, 196, 255), anchor="rm")
         return img
@@ -3621,9 +4274,154 @@ class Renderer:
             return 0
         return int(self.wx.kind_meta(key).get("planned", 0) or 0)
 
+    def _bb_mgr_page(self, img, d, s, W, H, B, P, RAD, hover, bb, scroll=0):
+        """设置 · 识物未收录管理页：未收录/待确认图标列表，可命名或删除。"""
+        self.bbm_hit_rects = []
+        hit_list = self.bbm_hit_rects
+
+        def add_hit(key, rect):
+            hit_list.append((key, tuple(float(v) for v in rect)))
+
+        # 返回按钮
+        hvb = hover == ("bbm_back",)
+        d.rounded_rectangle(B(BBM_BACK_RECT), RAD(14),
+                            fill=(255, 238, 246, 255) if hvb else (252, 247, 255, 255),
+                            outline=(255, 150, 192, 255) if hvb else (233, 221, 247, 255),
+                            width=RAD(1.2) if hvb else RAD(1.0))
+        d.text(P(46, 134), "‹", font=self.font(15, True), fill=(186, 84, 136, 255), anchor="lm")
+        d.text(P(64, 134), "返回", font=self.font(11.2, True), fill=PINK_TEXT, anchor="lm")
+        add_hit(("bbm_back",), BBM_BACK_RECT)
+
+        items = list(bb.get("items") or [])
+        editing_id = bb.get("editing_id")
+        d.text(P(116, 134), "设置 · 识物未收录", font=self.font(13.6, True), fill=INK, anchor="lm")
+        d.text(P(384, 135), "共 %d 个" % len(items), font=self.font(9.0), fill=INK_SOFT, anchor="rm")
+        d.text(P(38, 168), self._ellipsize(self.font(8.8),
+                                           "识别时未收录/不确定的图标会自动记在这里，命名后同样的图标会直接显示该名字。", 344),
+               font=self.font(8.8), fill=INK_SOFT, anchor="lm")
+
+        if not items:
+            d.rounded_rectangle(B((42, 226, 370, 492)), RAD(20), fill=(252, 248, 255, 255),
+                                outline=(236, 225, 247, 255), width=RAD(1.2))
+            d.text(P(206, 302), "还没有未收录图标", font=self.font(14.5, True), fill=INK, anchor="mm")
+            d.text(P(206, 342), "开启识物后，遇到认不出的图标", font=self.font(9.6), fill=INK_SOFT, anchor="mm")
+            d.text(P(206, 364), "会自动记录到这里", font=self.font(9.6), fill=INK_SOFT, anchor="mm")
+            d.text(P(206, 408), "给它们起个名字，之后就能直接认出来了", font=self.font(9.2), fill=INK_SOFT, anchor="mm")
+        else:
+            sc = max(0, int(scroll or 0))
+            for idx, it in enumerate(items):
+                y = BBM_LIST_TOP + idx * (BBM_ROW_H + BBM_ROW_GAP) - sc
+                if y < BBM_LIST_TOP - 0.01 or y + BBM_ROW_H > BBM_LIST_BOTTOM + 0.01:
+                    continue
+                iid = it.get("id")
+                editing = editing_id == iid
+                d.rounded_rectangle(B((32, y, 380, y + BBM_ROW_H)), RAD(16),
+                                    fill=(255, 247, 252, 255) if editing else (255, 253, 255, 255),
+                                    outline=(255, 140, 186, 255) if editing else (240, 226, 249, 255),
+                                    width=RAD(1.6) if editing else RAD(1.0))
+                # 缩略图（游戏图标原样 72×72 存 PNG）
+                thumb = it.get("thumb")
+                if thumb is not None:
+                    try:
+                        tim = thumb.resize((56, 56), Image.Resampling.LANCZOS).convert("RGBA")
+                        img.alpha_composite(tim, P(48, y + 12))
+                        d = ImageDraw.Draw(img)
+                    except Exception:
+                        thumb = None
+                if thumb is None:
+                    d.rounded_rectangle(B((48, y + 16, 104, y + 62)), RAD(12),
+                                        fill=(96, 88, 80, 255), outline=(236, 226, 244, 255), width=RAD(1.0))
+                    d.text(P(76, y + 39), "?", font=self.font(15, True), fill=(255, 244, 250, 255), anchor="mm")
+                topn = str(it.get("top_name") or "")
+                lvl = str(it.get("level") or "unknown")
+                if lvl == "maybe" and topn:
+                    title = "疑似：" + topn
+                elif lvl == "maybe":
+                    title = "疑似图标 · 待确认"
+                else:
+                    title = "未收录"
+                can_confirm = (lvl == "maybe" and bool(topn))
+                d.text(P(120, y + 24), self._ellipsize(self.font(11.6, True), title, 168),
+                       font=self.font(11.6, True), fill=INK, anchor="lm")
+                if can_confirm:
+                    sub = "出现 %d 次 · 点「确定」直接采用疑似名" % int(it.get("count", 1) or 1)
+                else:
+                    sub = "出现 %d 次 · 点右侧「命名」确认" % int(it.get("count", 1) or 1)
+                d.text(P(120, y + 49), self._ellipsize(self.font(8.8), sub, 170),
+                       font=self.font(8.8), fill=INK_SOFT, anchor="lm")
+                # 疑似条目：顶部并排「确定」「命名」，确定为直接用疑似名；未收录只有「命名」
+                if can_confirm:
+                    rc = (300, y + 12, 332, y + 36)
+                    hvc = hover == ("bbm_confirm", iid)
+                    d.rounded_rectangle(B(rc), RAD(10),
+                                        fill=(255, 132, 178, 255) if hvc else (255, 154, 192, 255),
+                                        outline=(255, 110, 164, 255) if hvc else (255, 132, 178, 255),
+                                        width=RAD(1.1))
+                    d.text(P((rc[0] + rc[2]) / 2.0, (rc[1] + rc[3]) / 2.0 - 0.5), "确定",
+                           font=self.font(8.6, True), fill=(255, 255, 255, 255), anchor="mm")
+                    add_hit(("bbm_confirm", iid), rc)
+                    rn = (336, y + 12, 368, y + 36)
+                    _rn_fs = 8.6
+                else:
+                    rn = (300, y + 12, 368, y + 36)
+                    _rn_fs = 9.4
+                # 命名按钮
+                hvn = hover == ("bbm_name", iid)
+                d.rounded_rectangle(B(rn), RAD(10),
+                                    fill=(255, 150, 190, 255) if hvn else (255, 238, 246, 255),
+                                    outline=(255, 120, 170, 255) if hvn else (255, 178, 210, 255),
+                                    width=RAD(1.1))
+                d.text(P((rn[0] + rn[2]) / 2.0, (rn[1] + rn[3]) / 2.0 - 0.5), "命名",
+                       font=self.font(_rn_fs, True),
+                       fill=(255, 255, 255, 255) if hvn else PINK_TEXT, anchor="mm")
+                add_hit(("bbm_name", iid), rn)
+                # 删除按钮
+                rd = (300, y + 42, 368, y + 66)
+                hvd = hover == ("bbm_del", iid)
+                d.rounded_rectangle(B(rd), RAD(10),
+                                    fill=(255, 236, 244, 255) if hvd else (250, 246, 255, 255),
+                                    outline=(255, 150, 190, 255) if hvd else (232, 220, 246, 255),
+                                    width=RAD(1.0))
+                d.text(P(334, y + 53.5), "删除", font=self.font(9.0, True),
+                       fill=(200, 70, 124, 255) if hvd else (154, 130, 170, 255), anchor="mm")
+                add_hit(("bbm_del", iid), rd)
+            mx = bb_mgr_max_scroll(len(items))
+            if mx > 0:
+                _sx = 385.6
+                _len = BBM_LIST_BOTTOM - BBM_LIST_TOP
+                _th = max(28.0, _len * _len / (_len + float(mx)))
+                _frac = max(0.0, min(1.0, float(sc) / float(mx)))
+                _ty = BBM_LIST_TOP + (_len - _th) * _frac
+                d.rounded_rectangle(B((_sx, BBM_LIST_TOP, _sx + 3.2, BBM_LIST_BOTTOM)), RAD(2), fill=(242, 233, 249, 255))
+                d.rounded_rectangle(B((_sx, _ty, _sx + 3.2, _ty + _th)), RAD(2), fill=(255, 154, 196, 255))
+
+        # 底部命名占位条（命名时原生 EDIT 覆盖在 BBM_EDIT_RECT 上）
+        eh = bool(editing_id)
+        d.rounded_rectangle(B((32, 598, 380, 640)), RAD(15),
+                            fill=(255, 248, 253, 255) if eh else (251, 247, 255, 255),
+                            outline=(255, 148, 190, 255) if eh else (234, 224, 246, 255),
+                            width=RAD(1.3) if eh else RAD(1.0))
+        if not eh:
+            d.text(P(206, 619), "点右侧「命名」，在这里输入名字并回车保存", font=self.font(8.8),
+                   fill=(172, 156, 190, 255), anchor="mm")
+        else:
+            d.text(P(354.5, 619.5), "回车保存", font=self.font(8.4, True), fill=PINK_TEXT, anchor="mm")
+        return img
+
     def _settings_page(self, img, d, s, W, H, B, P, RAD, hover, st):
         d.text(P(34, 133), "设置", font=self.font(16, True), fill=INK, anchor="lm")
         self.settings_toggle_rects = {}
+
+        # 右上入口：设 置 → 识 物 未 收 录（显示待处理数量）
+        _bc = int(st.get("bb_unknown_count", 0) or 0)
+        _bhov = hover == ("bbm_open",)
+        d.rounded_rectangle(B(BBM_OPEN_RECT), RAD(14),
+                            fill=(255, 238, 246, 255) if _bhov else (251, 246, 255, 255),
+                            outline=(255, 150, 192, 255) if _bhov else (233, 221, 247, 255),
+                            width=RAD(1.2) if _bhov else RAD(1.0))
+        _btxt = ("识物未收录 %d ›" % _bc) if _bc else "识物未收录 ›"
+        d.text(P((BBM_OPEN_RECT[0] + BBM_OPEN_RECT[2]) / 2.0, 132), _btxt, font=self.font(10.0, True),
+               fill=PINK_TEXT if (_bc or _bhov) else (150, 120, 166, 255), anchor="mm")
 
         # ---------- 在线更新（精简：当前版本 / 检查更新 / 状态） ----------
         _pb = B((32, 148, 380, 238))

@@ -31,6 +31,8 @@ from ui import Renderer
 import updater
 import miyoushe
 import neighbor_links
+import farm_store
+import buildbar
 
 APP_NAME = "星布谷地小助手"
 APP_CLASS = "XingBuGuDiHelperWindow"
@@ -479,6 +481,48 @@ class NoteBox(SearchBox):
         return user32.CallWindowProcW(self._old_edit_proc, hwnd, msg, wparam, lparam)
 
 
+class BuildbarNameBox(SearchBox):
+    """识物未收录命名输入（单行原生 EDIT；回车/失焦提交，Esc 取消）。"""
+    CLASS = "XingBuGuDiBuildbarNameEdit"
+
+
+class FarmNameBox(SearchBox):
+    """农田改名输入（单行原生 EDIT；回车/失焦提交，Esc 取消且不保存改过的文字）。"""
+    CLASS = "XingBuGuDiFarmNameEdit"
+
+    def __init__(self, app):
+        super().__init__(app)
+        self._cancel = False
+
+    def _edit_subproc(self, hwnd, msg, wparam, lparam):
+        try:
+            if msg == WM_KEYDOWN and wparam in (VK_ESCAPE, VK_RETURN):
+                self._cancel = (wparam == VK_ESCAPE)
+                self.close()
+                return 0
+            if msg == WM_CHAR and wparam in (VK_ESCAPE, VK_RETURN):
+                return 0
+        except Exception:
+            _log_error()
+        return user32.CallWindowProcW(self._old_edit_proc, hwnd, msg, wparam, lparam)
+
+    def close(self):
+        cancel = self._cancel
+        self._cancel = False
+        if cancel and self.open and self.edit:
+            # Esc 取消：清空文字再走通用关闭回调，这样 on_close("") 不会把编辑中的内容保存
+            self._ignore = True
+            try:
+                user32.SetWindowTextW(self.edit, "")
+            finally:
+                self._ignore = False
+        return super().close()
+
+    def select_all(self):
+        if self.edit:
+            user32.SendMessageW(self.edit, EM_SETSEL, 0, -1)
+
+
 # ================================================================ 主窗口 ====
 class OverlayApp:
     def __init__(self):
@@ -490,7 +534,22 @@ class OverlayApp:
         self.isles = StarStore()
         self.memo = MemoStore()
         self.memo.tick(time.time())
+        self.farm_catalog = farm_store.build_catalog(self.wx)
+        self.farm = farm_store.FarmStore(self.farm_catalog)
+        self.farm_view = "list"       # list | edit | field | picker
+        self.farm_board_id = None
+        self.farm_draft = None        # 新建田地时的画布草稿（默认 10×10，最大 20×20）
+        self.farm_brush = None        # 当前选中的作物 uid
+        self.farm_eraser = False      # 橡皮擦模式
+        self.farm_msg = ""            # 种植界面临时提示（如果王放不下）
+        self.farm_cat = "all"         # 选择作物分类
+        self.farm_items = []          # 选择作物当前结果（uid 列表）
+        self.farm_del_arm = None      # 列表删除二次确认的田地 id
+        self.farm_rename_id = None    # 列表中正在改名的田地 id
         self.r = Renderer(self.store, self.cs, self.fs, self.ns, self.isles, self.wx)
+        self.buildbar = buildbar.BuildbarOverlay(self.wx)
+        self.settings_view = "main"   # main | buildbar（设置·识物未收录管理）
+        self.bb_edit_id = None        # 正在命名的未收录记录 id
         self.view = "main"          # main | picker
         self.page = "memo" if self.memo.state == "done" else "recipes"  # recipes | ... | memo
         self.state = "expanded"     # expanded | collapsed
@@ -568,6 +627,12 @@ class OverlayApp:
         self.time_box.on_close = self._on_time_edit_done
         self.note_box = NoteBox(self)
         self.note_box.on_close = self._on_note_done
+        self.bb_name_box = BuildbarNameBox(self)
+        self.bb_name_box.on_change = lambda _text: None
+        self.bb_name_box.on_close = self._on_bb_name_done
+        self.farm_name_box = FarmNameBox(self)
+        self.farm_name_box.on_change = lambda _text: None
+        self.farm_name_box.on_close = self._on_farm_name_done
         self._last_top = 0.0
         # ---- 米游社（星球名片 / 手动签到）
         self.mys = miyoushe.MiYouSheService()
@@ -597,6 +662,9 @@ class OverlayApp:
             self.items = self.isles.query(self.isle_region, self.query)
         elif self.page == "wanxiang":
             self.items = self.wx.query(self.wx_kind, "all", self.query, self.wxfilters)
+        elif self.page == "farm":
+            self.items = []
+            self.farm_items = farm_store.filter_catalog(self.farm_catalog, self.query, self.farm_cat)
         else:
             self.items = self.store.query_recipes(self.query, self.store.owned, self.store.explored)
         if reset_scroll:
@@ -623,6 +691,16 @@ class OverlayApp:
                 self.selected_id = None
 
     def _max_scroll(self):
+        if self.page == "farm":
+            if self.farm_view == "picker":
+                return ui.farm_picker_max_scroll(len(self.farm_items))
+            if self.farm_view == "list":
+                return ui.farm_list_max_scroll(len(self.farm.boards))
+            return 0
+        if self.page == "settings":
+            if self.settings_view == "buildbar":
+                return ui.bb_mgr_max_scroll(len(self.buildbar.cache.unknowns))
+            return 0
         if self.page in ("settings", "neighbors", "miyoushe", "memo"):
             return 0
         if self.page == "starisles":
@@ -653,6 +731,58 @@ class OverlayApp:
         d["time_editing"] = bool(self.time_box.open)
         return d
 
+    def _farm_snapshot(self):
+        if self.farm_view == "list":
+            return {"view": "list", "boards": self.farm.boards, "del_arm": self.farm_del_arm,
+                    "rename_id": self.farm_rename_id}
+        if self.farm_view == "edit":
+            return {"view": "edit", "draft": self.farm_draft}
+        if self.farm_view == "picker":
+            return {"view": "picker", "items": self.farm_items, "cat": self.farm_cat}
+        b = self.farm.get(self.farm_board_id)
+        return {"view": "field", "boards": [b] if b else [], "board_id": self.farm_board_id,
+                "brush": self.farm_brush, "eraser": bool(self.farm_eraser), "msg": self.farm_msg}
+
+    def _bb_snapshot(self):
+        items = []
+        for u in self.buildbar.cache.unknowns:
+            items.append({"id": u.get("id"), "count": u.get("count", 1), "level": u.get("level", "unknown"),
+                          "top_name": u.get("top_name", ""), "top_uid": u.get("top_uid", ""),
+                          "thumb": u.get("thumb_img")})
+        sig = json.dumps([(x["id"], x["count"], x["level"], x["top_name"]) for x in items], ensure_ascii=False)
+        sig += "|" + str(self.settings_view) + "|" + str(self.bb_edit_id or "")
+        return {"view": self.settings_view, "editing_id": self.bb_edit_id, "items": items, "sig": sig}
+
+    def _on_bb_name_done(self, text):
+        eid = self.bb_edit_id
+        self.bb_edit_id = None
+        name = (text or "").strip()[:24]
+        if eid and name:
+            try:
+                self.buildbar.cache.name_unknown(eid, name)
+            except Exception:
+                _log_error()
+        self.hover = None
+        try:
+            self._refresh()
+        except Exception:
+            pass
+
+    def _on_farm_name_done(self, text):
+        bid = self.farm_rename_id
+        self.farm_rename_id = None
+        name = farm_store.clean_board_name(text)
+        if bid is not None and name:
+            try:
+                self.farm.rename_board(bid, name)
+            except Exception:
+                _log_error()
+        self.hover = None
+        try:
+            self._refresh()
+        except Exception:
+            pass
+
     def _compose_frame(self):
         mys_state = self._mys_view()
         if self.state == "collapsed":
@@ -671,7 +801,8 @@ class OverlayApp:
                              memo=self._memo_snapshot(), note_editing=self.note_box.open,
                              wx_kind=self.wx_kind, wx_sub=self.wx_sub, wx_selected=self.wx_selected,
                              wxfilters=self.wxfilters, wx_fpanel_scroll=self.wx_filter_scroll,
-                             isle_species=self.selected_isle_species, show_mark=False)
+                             isle_species=self.selected_isle_species, show_mark=False,
+                             farm=self._farm_snapshot(), bb=self._bb_snapshot())
 
     def _refresh(self):
         self.detail_anim = None
@@ -950,6 +1081,13 @@ class OverlayApp:
         if self._in(x, y, ui.TAB_STRIP_RECT):
             return ("tabstrip",)
         if self.page == "settings":
+            if self.settings_view == "buildbar":
+                for _hk, _hr in self.r.bbm_hit_rects:
+                    if self._in(x, y, _hr):
+                        return _hk
+                return None
+            if self._in(x, y, ui.BBM_OPEN_RECT):
+                return ("bbm_open",)
             if self._in(x, y, ui.SET_UPD_BTN):
                 return ("update_primary",)
             for _bk, _br in ui.MEMO_BUBBLE_RECTS.items():
@@ -985,6 +1123,11 @@ class OverlayApp:
                 return ("memo_cancel",)
             if self._in(x, y, ui.MEMO_NOTE_RECT):
                 return ("memo_note",)
+            return None
+        if self.page == "farm":
+            for _hk, _hr in self.r.farm_hit_rects:
+                if self._in(x, y, _hr):
+                    return _hk
             return None
         if self.page == "starisles":
             if self.selected_isle is not None:
@@ -1079,6 +1222,254 @@ class OverlayApp:
                 return ("row", rid)
         return None
 
+    # ---- 农田记忆板动作
+    def _farm_resize_draft(self, rows, cols):
+        """调整新建田地的画布大小（1..20 行/列），保留左上对齐的已点亮格子，超出部分裁掉。"""
+        rows = max(farm_store.MIN_DIM, min(farm_store.MAX_DIM, int(rows)))
+        cols = max(farm_store.MIN_DIM, min(farm_store.MAX_DIM, int(cols)))
+        old = self.farm_draft if isinstance(self.farm_draft, list) else []
+        new = [[0] * cols for _ in range(rows)]
+        for r in range(min(rows, len(old))):
+            row = old[r]
+            if isinstance(row, list):
+                for c in range(min(cols, len(row))):
+                    if row[c]:
+                        new[r][c] = 1
+        self.farm_draft = new
+
+    def _farm_activate(self, hit):
+        kind = hit[0]
+        if kind != "ff_board_rename" and self.farm_name_box.open:
+            self.farm_name_box.close()
+        if kind == "ff_new":
+            self.farm_view = "edit"
+            self.farm_draft = farm_store.empty_shape()
+            self.farm_board_id = None
+            self.farm_msg = ""
+            self.farm_del_arm = None
+            self.farm_rename_id = None
+            self.hover = None
+            self._refresh()
+            return
+        if kind == "ff_back":
+            if self.search.open:
+                self.search.close()
+            if self.farm_view == "picker":
+                self.farm_view = "field"
+                self.query = ""
+                self.scroll = 0
+            else:
+                # 从编辑/种植返回列表；未确定的新田地草稿丢弃，已确定的田地在 FarmStore 里已保存
+                self.farm_view = "list"
+                self.farm_board_id = None
+                self.farm_draft = None
+                self.farm_msg = ""
+                self.farm_rename_id = None
+                self.query = ""
+                self.scroll = 0
+            self.hover = None
+            self._refresh()
+            return
+        if kind == "ff_board":
+            bid = hit[1]
+            if self.farm.get(bid) is None:
+                return
+            self.farm_view = "field"
+            self.farm_board_id = bid
+            self.farm_brush = None
+            self.farm_eraser = False
+            self.farm_msg = ""
+            self.farm_del_arm = None
+            self.farm_rename_id = None
+            self.scroll = 0
+            self.hover = None
+            self._refresh()
+            return
+        if kind == "ff_board_rename":
+            bid = hit[1]
+            if self.farm_view != "list":
+                return
+            idx = None
+            for i, b in enumerate(self.farm.boards):
+                if b.get("id") == bid:
+                    idx = i
+                    break
+            if idx is None:
+                return
+            if self.farm_name_box.open:
+                self.farm_name_box.close()
+            self.farm_rename_id = bid
+            self.farm_del_arm = None
+            self.hover = None
+            self._refresh()
+            y = ui.FARM_LIST_Y0 + idx * (ui.FARM_LIST_CARD_H + ui.FARM_LIST_GAP) - self.scroll
+            l, t, r, b = ui.farm_rename_edit_rect(y)
+            fx, fy, _, _ = self._frame_rect()
+            self.farm_name_box.open_with(str(self.farm.boards[idx].get("name") or ""),
+                                         (int(round(fx + l)), int(round(fy + t)),
+                                          int(round(r - l)), int(round(b - t))))
+            if self.farm_name_box.edit:
+                user32.SendMessageW(self.farm_name_box.edit, EM_SETLIMITTEXT, farm_store.NAME_MAX, 0)
+            self.farm_name_box.select_all()
+            self.farm_name_box.set_cue("输入田地名字，回车保存")
+            return
+        if kind == "ff_board_del":
+            bid = hit[1]
+            if self.farm_del_arm == bid:
+                self.farm.remove_board(bid)
+                self.farm_del_arm = None
+            else:
+                self.farm_del_arm = bid
+            self.hover = None
+            self._refresh()
+            return
+        if kind == "ff_clear":
+            if self.farm_view == "edit":
+                if isinstance(self.farm_draft, list) and self.farm_draft and isinstance(self.farm_draft[0], list):
+                    _r = len(self.farm_draft)
+                    _c = len(self.farm_draft[0])
+                else:
+                    _r = _c = farm_store.DEFAULT_DIM
+                self.farm_draft = [[0] * _c for _ in range(_r)]
+                self.farm_msg = ""
+                self.hover = None
+                self._refresh()
+            return
+        if kind in ("ff_rows_dec", "ff_rows_inc", "ff_cols_dec", "ff_cols_inc"):
+            if self.farm_view != "edit" or not isinstance(self.farm_draft, list) or not self.farm_draft:
+                return
+            rows = len(self.farm_draft)
+            cols = len(self.farm_draft[0]) if isinstance(self.farm_draft[0], list) else 0
+            if kind == "ff_rows_dec":
+                rows -= 1
+            elif kind == "ff_rows_inc":
+                rows += 1
+            elif kind == "ff_cols_dec":
+                cols -= 1
+            else:
+                cols += 1
+            self._farm_resize_draft(rows, cols)
+            self.farm_msg = ""
+            self.hover = None
+            self._refresh()
+            return
+        if kind == "ff_preset":
+            if self.farm_view != "edit":
+                return
+            n = int(hit[1])
+            self._farm_resize_draft(n, n)
+            self.farm_msg = ""
+            self.hover = None
+            self._refresh()
+            return
+        if kind == "ff_done":
+            if self.farm_view != "edit" or not self.farm_draft:
+                return
+            if not any(any(row) for row in self.farm_draft):
+                return
+            b = self.farm.add_board(self.farm_draft)
+            if b is None:
+                return
+            self.farm_view = "field"
+            self.farm_board_id = b["id"]
+            self.farm_draft = None
+            self.farm_brush = None
+            self.farm_eraser = False
+            self.farm_msg = ""
+            self.farm_del_arm = None
+            self.farm_rename_id = None
+            self.scroll = 0
+            self.hover = None
+            self._refresh()
+            return
+        if kind == "ff_brush":
+            self.farm_view = "picker"
+            self.farm_cat = "all"
+            self.query = ""
+            self.scroll = 0
+            self.farm_del_arm = None
+            self._reload_items(reset_scroll=True)
+            self.hover = None
+            self._refresh()
+            return
+        if kind == "ff_eraser":
+            self.farm_eraser = not self.farm_eraser
+            self.farm_msg = ""
+            self.hover = None
+            self._refresh()
+            return
+        if kind == "ff_cat":
+            if self.search.open:
+                self.search.close()
+            self.farm_cat = str(hit[1] or "all")
+            self.query = ""
+            self._reload_items(reset_scroll=True)
+            self.hover = None
+            self._refresh()
+            return
+        if kind == "ff_search":
+            self._open_search()
+            return
+        if kind == "ff_search_clear":
+            if self.search.open:
+                self.search.close()
+            self.query = ""
+            self._reload_items(reset_scroll=True)
+            self.hover = None
+            self._refresh()
+            return
+        if kind == "ff_pick":
+            uid = hit[1]
+            if uid not in self.farm_catalog:
+                return
+            if self.search.open:
+                self.search.close()
+            self.farm_brush = uid
+            self.farm_eraser = False
+            self.farm_msg = ""
+            self.farm_view = "field"
+            self.query = ""
+            self.farm_cat = "all"
+            self.scroll = 0
+            self.hover = None
+            self._refresh()
+            return
+        if kind == "ff_cell":
+            r, c = hit[1], hit[2]
+            if self.farm_view == "edit":
+                if (isinstance(self.farm_draft, list) and 0 <= r < len(self.farm_draft)
+                        and 0 <= c < len(self.farm_draft[r])):
+                    self.farm_draft[r][c] = 0 if self.farm_draft[r][c] else 1
+                    self.farm_msg = ""
+                    self.hover = None
+                    self._refresh()
+                return
+            if self.farm_view != "field" or self.farm_board_id is None:
+                return
+            board = self.farm.get(self.farm_board_id)
+            if board is None:
+                return
+            if not board["shape"][r][c]:
+                return
+            if self.farm_eraser:
+                if self.farm.clear(self.farm_board_id, r, c):
+                    self.farm_msg = ""
+                else:
+                    self.farm_msg = "这一格是空的"
+            elif self.farm_brush:
+                ok, msg = self.farm.place(self.farm_board_id, self.farm_brush, r, c)
+                self.farm_msg = "" if ok else msg
+            else:
+                # 还没选作物就点田里格子：直接打开选择器
+                self.farm_view = "picker"
+                self.farm_cat = "all"
+                self.query = ""
+                self.scroll = 0
+                self._reload_items(reset_scroll=True)
+            self.hover = None
+            self._refresh()
+            return
+
     def _switch_page(self, target):
         """切换到指定页面（内容页签 / 顶栏米游社、设置图标共用）。返回是否真的切了页。"""
         if target == self.page:
@@ -1091,6 +1482,10 @@ class OverlayApp:
             self.time_box.close()
         if self.note_box.open:
             self.note_box.close()
+        if self.bb_name_box.open:
+            self.bb_name_box.close()
+        if self.farm_name_box.open:
+            self.farm_name_box.close()
         self.page = target
         self.view = "main"
         self.dropdown = None
@@ -1105,6 +1500,17 @@ class OverlayApp:
         self._wx_detail_from_neighbor = None
         self.wxfilters = {}
         self.wx_filter_scroll = 0
+        self.farm_view = "list"
+        self.farm_board_id = None
+        self.farm_draft = None
+        self.farm_brush = None
+        self.farm_eraser = False
+        self.farm_msg = ""
+        self.farm_cat = "all"
+        self.farm_del_arm = None
+        self.farm_rename_id = None
+        self.settings_view = "main"
+        self.bb_edit_id = None
         self.hover = None
         self._reload_items(reset_scroll=True)
         if target == "neighbors" and self._neighbor_resume_nid in self.ns.by_id:
@@ -1158,6 +1564,10 @@ class OverlayApp:
                 self.time_box.close()
             if self.note_box.open:
                 self.note_box.close()
+            if self.bb_name_box.open:
+                self.bb_name_box.close()
+            if self.farm_name_box.open:
+                self.farm_name_box.close()
             self.state = "collapsed"
             self.hover = None
             self.drag = None
@@ -1192,6 +1602,65 @@ class OverlayApp:
             mx = float(ui.max_tab_scroll())
             self.tab_scroll = max(0.0, min(mx, self.tab_scroll + (step if hit[1] == "right" else -step)))
             self.hover = None
+            self._refresh()
+            return
+        if isinstance(kind, str) and kind.startswith("ff_"):
+            self._farm_activate(hit)
+            return
+        if kind == "bbm_open":
+            if self.page != "settings":
+                return
+            self.settings_view = "buildbar"
+            self.bb_edit_id = None
+            self.scroll = 0
+            self.hover = None
+            self._refresh()
+            return
+        if kind == "bbm_back":
+            if self.bb_name_box.open:
+                self.bb_name_box.close()
+            self.bb_edit_id = None
+            self.settings_view = "main"
+            self.scroll = 0
+            self.hover = None
+            self._refresh()
+            return
+        if kind == "bbm_name":
+            uid = hit[1]
+            if not any(u.get("id") == uid for u in self.buildbar.cache.unknowns):
+                return
+            self.bb_edit_id = uid
+            self.hover = None
+            self._refresh()
+            x, y, _, _ = self._frame_rect()
+            l, t, r, b = ui.BBM_EDIT_RECT
+            self.bb_name_box.open_with("", (x + l, y + t, r - l, b - t))
+            self.bb_name_box.set_cue("输入图标名字，回车保存")
+            return
+        if kind == "bbm_confirm":
+            uid = hit[1]
+            if self.bb_name_box.open:
+                self.bb_name_box.close()
+            try:
+                self.buildbar.cache.confirm_unknown(uid)
+            except Exception:
+                _log_error()
+            if self.bb_edit_id == uid:
+                self.bb_edit_id = None
+            self.hover = None
+            self.scroll = min(self.scroll, self._max_scroll())
+            self._refresh()
+            return
+        if kind == "bbm_del":
+            uid = hit[1]
+            try:
+                self.buildbar.cache.remove_unknown(uid)
+            except Exception:
+                _log_error()
+            if self.bb_edit_id == uid:
+                self.bb_edit_id = None
+            self.hover = None
+            self.scroll = min(self.scroll, self._max_scroll())
             self._refresh()
             return
         if kind == "isle_region":
@@ -1931,11 +2400,13 @@ class OverlayApp:
             "error": self.upd_error,
             "hk_corner": self._hotkey_label("corner"),
             "hk_toggle": self._hotkey_label("toggle"),
+            "hk_buildbar": "Ctrl + Alt + I",   # 识物热键固定，只显示不可改键
             "hk_capture": self.hk_capture or "",
             "hk_status": self.hk_status,
             "set_open": self.set_open or "",
             "memo_bubble": self.memo.bubble_secs,
             "egg": ui.EASTER_EGGS[self.egg_idx % max(1, len(ui.EASTER_EGGS))],
+            "bb_unknown_count": len(self.buildbar.cache.unknowns),
         }
 
     def _post_update(self):
@@ -2169,7 +2640,10 @@ class OverlayApp:
         if self.search.open:
             return
         x, y, _, _ = self._frame_rect()
-        if self.page == "starisles":
+        if self.page == "farm" and self.farm_view == "picker":
+            l, t, r, b = ui.FARM_SEARCH_EDIT_RECT
+            cue = "搜索鲜花 / 水果 / 蔬菜 / 谷物…"
+        elif self.page == "starisles":
             l, t, r, b = ui.ISLE_SEARCH_EDIT_RECT
             cue = "搜索本区星屿 / 物种 / 道具…"
         elif self.page == "wanxiang":
@@ -2348,6 +2822,12 @@ class OverlayApp:
             if msg == WM_HOTKEY and wparam == HOTKEY_ID2:
                 self._toggle_minimize()
                 return 0
+            if msg == WM_HOTKEY and wparam == buildbar.HK_TOGGLE_ID:
+                try:
+                    self.buildbar.toggle()
+                except Exception:
+                    _log_error()
+                return 0
             if msg == WM_SCAN_CAPTURED:
                 self._apply_state()
                 return 0
@@ -2410,6 +2890,8 @@ class OverlayApp:
                 return 0
             if msg == WM_MOUSEWHEEL:
                 if self.state == "expanded" and (self.view == "main" or (self.page == "wanxiang" and self.view == "search")):
+                    if self.farm_name_box.open:
+                        self.farm_name_box.close()
                     delta = ctypes.c_short((wparam >> 16) & 0xFFFF).value
                     if self.page == "wanxiang" and self.view == "search":
                         mx = max(0, int(getattr(self.r, "wx_fpanel_max_scroll", 0) or 0))
@@ -2429,6 +2911,10 @@ class OverlayApp:
                         _step = (ui.ISLE_TILE_H + ui.ISLE_TILE_GY) if self.selected_isle is not None else (ui.ISLE_CARD_H + ui.ISLE_CARD_GY)
                     elif self.page == "wanxiang":
                         _step = ui.WX_CARD_H + ui.WX_CARD_GY
+                    elif self.page == "farm":
+                        _step = 100.0
+                    elif self.page == "settings" and self.settings_view == "buildbar":
+                        _step = ui.BBM_ROW_H + ui.BBM_ROW_GAP
                     else:
                         _step = ui.ROW_H
                     ns = self.scroll - (delta / 120.0) * _step
@@ -2448,6 +2934,10 @@ class OverlayApp:
                     self.time_box.close()
                 if self.note_box.open:
                     self.note_box.close()
+                if self.bb_name_box.open:
+                    self.bb_name_box.close()
+                if self.farm_name_box.open:
+                    self.farm_name_box.close()
                 hit = self._hit(x, y)
                 if hit:
                     if hit[0] == "memo_slider":
@@ -2457,7 +2947,7 @@ class OverlayApp:
                     elif hit[0] in ("tab", "tabstrip") and ui.max_tab_scroll() > 0:
                         self.tab_drag = {"x": x, "scroll0": self.tab_scroll, "moved": False, "hit": hit}
                         user32.SetCapture(hwnd)
-                    elif hit[0] in ("row", "check"):
+                    elif hit[0] in ("row", "check", "ff_pick"):
                         self.drag = {"hit": hit, "x": x, "y": y, "scroll0": self.scroll, "moved": False}
                         user32.SetCapture(hwnd)
                     elif hit[0] == "tabstrip":
@@ -2549,6 +3039,22 @@ class OverlayApp:
                         f.write(time.strftime("%F %T ") + "RegisterHotKey(%s) failed: %s\n" % (_which, ctypes.get_last_error()))
                 except Exception:
                     pass
+        self._buildbar_hotkeys = []
+        for _bid, _mods, _vk, _label in (
+                (buildbar.HK_TOGGLE_ID, MOD_CONTROL | MOD_ALT, ord("I"), "buildbar toggle Ctrl+Alt+I"),):
+            if user32.RegisterHotKey(self.hwnd, _bid, _mods | MOD_NOREPEAT, _vk):
+                self._buildbar_hotkeys.append(_bid)
+            else:
+                try:
+                    with open(os.path.join(HERE, "app_error.log"), "a", encoding="utf-8") as f:
+                        f.write(time.strftime("%F %T ") + "RegisterHotKey(%s) failed: %s\n" % (_label, ctypes.get_last_error()))
+                except Exception:
+                    pass
+        try:
+            self.buildbar.prepare()
+            self.buildbar.start()
+        except Exception:
+            _log_error()
 
         threading.Thread(target=self._update_check_worker, args=(True,), daemon=True).start()   # 启动后后台静默检查更新
         next_auto_update = time.time() + AUTO_UPDATE_INTERVAL
@@ -2574,6 +3080,10 @@ class OverlayApp:
                 self.time_box.close()
             if self.note_box.open and user32.GetForegroundWindow() != self.note_box.hwnd:
                 self.note_box.close()
+            if self.bb_name_box.open and user32.GetForegroundWindow() != self.bb_name_box.hwnd:
+                self.bb_name_box.close()
+            if self.farm_name_box.open and user32.GetForegroundWindow() != self.farm_name_box.hwnd:
+                self.farm_name_box.close()
             if self.scan_toast is not None and not self.scanning and now > self.scan_toast_until:
                 self.scan_toast = None
                 self._refresh()
@@ -2581,6 +3091,7 @@ class OverlayApp:
                 self._refresh()
             if (self.state == "expanded" and self.detail_anim is None and self._cur_frame is not None
                     and not self.search.open and not self.time_box.open and not self.note_box.open
+                    and not self.bb_name_box.open and not self.farm_name_box.open
                     and mono_now >= self._mark_next):
                 self._mark_next = mono_now + self.MARK_FRAME_SEC
                 self._update_layered(self._cur_frame)
@@ -2592,7 +3103,8 @@ class OverlayApp:
                 self.mys_logout_arm_until = 0.0
                 if self.page == "miyoushe":
                     self._refresh()
-            if now - self._last_top > 2.0 and not self.search.open and not self.time_box.open and not self.note_box.open:
+            if (now - self._last_top > 2.0 and not self.search.open and not self.time_box.open
+                    and not self.note_box.open and not self.bb_name_box.open and not self.farm_name_box.open):
                 user32.SetWindowPos(self.hwnd, wintypes.HWND(-1), 0, 0, 0, 0,
                                     SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE)
                 self._last_top = now
@@ -2611,6 +3123,12 @@ class OverlayApp:
                 time.sleep(0.012)
         for _id in HOTKEY_IDS.values():
             user32.UnregisterHotKey(self.hwnd, _id)
+        for _bid in getattr(self, "_buildbar_hotkeys", []):
+            user32.UnregisterHotKey(self.hwnd, _bid)
+        try:
+            self.buildbar.stop()
+        except Exception:
+            pass
         if self.bubble_hwnd:
             user32.DestroyWindow(self.bubble_hwnd)
             self.bubble_hwnd = None

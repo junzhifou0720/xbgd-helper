@@ -1,19 +1,19 @@
 {
- "version": "0.23.0",
- "tag": "v0.23.0",
- "date": "2026-12-25",
- "notes": "v0.23.0 万象库全面打通\n\n- 万象收藏新增图鉴外道具 83 件（种子 80 + 肥料 3）；菜谱新增菜品分类、食材标记、含番茄与荤素筛选；生物新增甲虫子类；植物、家具、服饰字段补齐。\n- 全库统一品阶：普通 / 无 / 优良 / 珍稀 / 特级五档，七类万象卡片显示 C/D/B/A/S 统一角标；菜谱 164 道、生物 317 种真实品阶补齐，筛选与详情均支持。\n- 菜谱颜色筛选重新启用：红 / 绿 / 黄 / 蓝四色可选可保存，自动匹配同色蔬菜 / 水果（红 7 / 绿 6 / 黄 6 / 蓝 1 道）。\n- 友邻喜恶词条 94 / 111 条可点击，直达万象详情 / 筛选 / 搜索；星屿详情六类格子可点，底部滑出物种词条（166 个物种）。\n- 菜谱、图鉴、鲜花与万象共用统一数据（2538 条）；全部图片改为无损 WebP 瘦身（约 190.6 → 156.1 MB）；详情面板动画优化。\n- 发布渠道：GitHub Releases 与 Gitee 发行版同步 v0.23.0。",
+ "version": "0.24.0",
+ "tag": "v0.24.0",
+ "date": "2026-12-31",
+ "notes": "v0.24.0 农田与识物上线\n\n- 新增「农田」种植记忆板：田地画布可自定义 1~20×20（默认 10×10、最大 20×20、支持非正方形），记录 178 种可种植物（鲜花 93 / 水果 30 / 蔬菜 40 / 谷物 15），支持 2×2 梦幻果王、连续种植、橡皮擦、自动保存与田地改名。\n- 新增底栏道具识物浮层：Ctrl+Alt+I 开关，在游戏底部道具栏上方只读显示名字标签（粉框确定 / 橙色 ≈ 疑似 / 灰框未收录），置顶、点击穿透、不抢焦点、不影响游戏操作；滑动或切换分类停稳后自动识别，本地指纹缓存越用越快。\n- 设置新增「识物未收录」管理：自动记录未收录 / 疑似图标，可命名、删除；疑似条目可一键「确定」直接采用候选名；悬停高亮不再闪烁或整排重识别，仅复核真正变化的卡片。\n- 新增第 14 花系「矮牵牛」6 色：白 / 红 / 紫基础色 + 朝颜 / 浅紫 / 浅蓝杂交色；同步鲜花页、万象收藏（植物 208 / 花卉 93 / 全库 2544 条）与农田选择器；3 条社区杂交配方已标注「待实证」。\n- 设置页「版本更新内容」整理为 5 条一句话简介；窗口底部快捷键提示并排加入「Ctrl+Alt+I 开启识物」。\n- 发布渠道：GitHub Releases 与 Gitee 发行版同步 v0.24.0。\n\n完整包下载：\n- GitHub Releases：https://github.com/junzhifou0720/xbgd-helper/releases/tag/v0.24.0\n- Gitee 发行版：https://gitee.com/junzhifou0720/xbgd-helper/releases/tag/v0.24.0\n  （Gitee 单附件上限 100MB，完整包超过时会拆成 .zip.001 / .zip.002 并附「解压说明.txt」）\n\n问题反馈 QQ：1246513492\n作者：君知否 ｜ 开发协作：DSH\n",
  "launcher": "星布谷地小助手.exe",
  "files": [
   {
    "path": "app.py",
-   "sha256": "71930817ba01ea449ad678fc4dbb3ff07dde5874b173f1ff905462215e299a86",
-   "size": 113513
+   "sha256": "7fe6f5d68f3495651a87a418b820d9af19cef2641e03f690db880e1ed8837623",
+   "size": 134483
   },
   {
    "path": "ui.py",
-   "sha256": "91a8ac09575cf8c7f3dd655f508a9f15a4ef639332ac4e7d385530031840c8ec",
-   "size": 241745
+   "sha256": "8d2945d14937ba4d594180c374c795c90cc059b0ed67962237107c1eec4749bd",
+   "size": 288637
   },
   {
    "path": "store.py",
@@ -27,8 +27,8 @@
   },
   {
    "path": "flowers.py",
-   "sha256": "63a1296c757406fe0fa7ea8936c4f64915305d06c011c69595b0a3ff476e836b",
-   "size": 6193
+   "sha256": "fca3eb5ec4ecc4260236e4bbfef884a0ddceef3ab15ce3e140e591f058d8de73",
+   "size": 6474
   },
   {
    "path": "neighbors.py",
@@ -76,9 +76,19 @@
    "size": 6880
   },
   {
+   "path": "farm_store.py",
+   "sha256": "f7eabd1c3398bd8852ef105e05b5c24eb6ee724836676e6b64ef1a4595c1dc0d",
+   "size": 11864
+  },
+  {
+   "path": "buildbar.py",
+   "sha256": "b287a809999e73e666484b992ddaaa17dbd73d9357ac5ea0946996f6349f6216",
+   "size": 46003
+  },
+  {
    "path": "version.py",
-   "sha256": "49b2cd1245d6e47f2ea1d316f1783a148b70711f54aa350af1118480fd3dd2c0",
-   "size": 135
+   "sha256": "5e6d624ff8375ae22ec3341bda7ed4c60f83f6a9f4afd639713a6c94f7ee83dd",
+   "size": 132
   },
   {
    "path": "update_config.json",
@@ -87,8 +97,8 @@
   },
   {
    "path": "README.md",
-   "sha256": "897e9a5faba2163f15917fac22cc90e2fb8811e16ee96bf551acbb7a0cd2e5ff",
-   "size": 131552
+   "sha256": "618ec2280abb602969c46e205334c328e419e533451b93bc5d6aeb9862269da5",
+   "size": 168105
   },
   {
    "path": "LICENSE",
@@ -1582,8 +1592,8 @@
   },
   {
    "path": "data/wanxiang/items.json",
-   "sha256": "fcdfd1d48b8b629a4e166ba522e35aa755f056780870a0df9872bfb351db39d2",
-   "size": 1546491
+   "sha256": "581bee94cd348a92bf313e00f1190d6dde208066078aa7fbd283c240fa1ae1f5",
+   "size": 1551547
   },
   {
    "path": "data/wanxiang/creature/001.webp",
@@ -13039,6 +13049,36 @@
    "path": "data/wanxiang/plant/P202.webp",
    "sha256": "6469a5d4abd5389a90012b2dc5cedce6ff6afdedbdb5d7c804e3db4f1c15d1ad",
    "size": 19288
+  },
+  {
+   "path": "data/wanxiang/plant/P203.webp",
+   "sha256": "af89ba97039be19d8c143bc68208ee447547102eb36fbbd7dd987b158c403b86",
+   "size": 18194
+  },
+  {
+   "path": "data/wanxiang/plant/P204.webp",
+   "sha256": "ad930814b7dda4c8cd3a50e3c70c75b6c14d5461959718cc7f6c8c8cba956847",
+   "size": 18612
+  },
+  {
+   "path": "data/wanxiang/plant/P205.webp",
+   "sha256": "a240cdd4a2f88b8a84fe7a3de46f03775f43783a72e84c6b09f9d29fc22b2ab6",
+   "size": 18400
+  },
+  {
+   "path": "data/wanxiang/plant/P206.webp",
+   "sha256": "bd89ffab6ad23849375ea73b8eb76c32880e1ecb4fbc683ae4ec4b3391f40263",
+   "size": 21694
+  },
+  {
+   "path": "data/wanxiang/plant/P207.webp",
+   "sha256": "53848941ec8b4538bbe236f8a71d6ef73db35111bdb6d0b0f8ce6813341415d4",
+   "size": 21758
+  },
+  {
+   "path": "data/wanxiang/plant/P208.webp",
+   "sha256": "90c55c5ad0bf9f4f497131fa3e2e64b0844a416cd5bc465e872117afdae315ff",
+   "size": 22084
   },
   {
    "path": "data/wanxiang/recipe/001.webp",

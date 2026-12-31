@@ -26,7 +26,7 @@ DIST = os.path.join(HERE, "dist")
 TOP = "星布谷地小助手"
 
 FILES = ["app.py", "ui.py", "store.py", "creatures.py", "flowers.py", "neighbors.py", "scan.py", "winocr.ps1",
-         "updater.py", "miyoushe.py", "starisles.py", "memo.py", "wanxiang.py", "neighbor_links.py", "version.py",
+         "updater.py", "miyoushe.py", "starisles.py", "memo.py", "wanxiang.py", "neighbor_links.py", "farm_store.py", "buildbar.py", "version.py",
          "update_config.json", "README.md", "LICENSE"]
 DATA_FILES = ["neighbors.json", "star_isles.json", "app_icon_store.webp", "scan_help_example.jpg", "whale_tail_mark.png"]
 DATA_DIRS = ["neighbor_avatars", "neighbor_standees", "neighbor_items"]
